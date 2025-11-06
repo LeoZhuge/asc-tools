@@ -1,0 +1,3 @@
+[{"arch": "dav-m220", "fun": "set_tensora", "argstype": ["void*", "void*"], "auto_gen":true, "fp-ceiling": null, "attr":[]},
+{"arch": "dav-m220", "fun": "set_tensorb", "argstype": ["void*"], "auto_gen":true, "fp-ceiling": null, "attr":[]},
+{"arch": "dav-m220", "fun": "get_tensorc", "argstype": ["void*"], "auto_gen":true, "fp-ceiling": null, "attr":[]}]

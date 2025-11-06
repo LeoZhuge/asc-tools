@@ -1,0 +1,120 @@
+# 02_npu_check
+
+## 概述
+
+Ascend C Tools提供了npu check工具，用于检查kernel源码实现逻辑，功能包含：内存检查、多线程检查、生命周期管理、地址依赖管理、同步事件管理等。
+
+## 环境准备
+
+[环境搭建](快速入门.md)
+
+## 使用方法
+
+基于Ascend C编程语言开发的算子通过[cpu_debug](01_cpu_debug.md)在CPU域执行同时，npu check工具对算子实现进行检查，算子的执行过程和检索到的Error以*_npuchk.log文件的形式保存在CPU域算子可执行文件执行路径下npuchk文件夹内。通过执行以下命令，一键式生成检查结果。
+
+  ``` bash
+  # 未指定log文件，自动在当前路径下搜索log文件，其中git_clone_path为本代码仓克隆路径
+  python3 ${git_clone_path}/asc-tools/npuchk/ascendc_npuchk_report.py
+
+  # 指定log文件
+  python3 ${git_clone_path}/asc-tools/npuchk/ascendc_npuchk_report.py npuchk/xxx_npuchk.log
+
+  # 指定log_path路径及cpu二进制文件bin_path路径，在路径下搜索log文件并解析
+  python3 ${git_clone_path}/asc-tools/npuchk/ascendc_npuchk_report.py ${log_path} ${bin_path}
+  ```
+
+- 检测到Error：命令行执行完毕后，失败结果打屏。例如错误码ErrorRead3及相关失败信息如下： (TODO: 当前打屏有intrinsic指令，待确认是否暴露)
+
+  ``` bash
+  [V] [ErrorRead3] on read 0x7f328c11b010 0x800B
+  Rule：读取越界，长度超出经AscendC框架的alloc_buf申请实际有效的数据（开始/结尾）
+  ### vadd((__ubuf__ half*)7f328c11b810, (__ubuf__ half*)0xf328c11b010, (__ubuf__*)0x7f328c11b410, (uint8_t)1, (uint8_t)1, (uint8_t)1, (uint8_t)1, (uint8_t)8, (uint8_t)8, (uint8_t)8);
+
+  ---------------------- ERROR STATISTICS ----------------------
+  1， ErrorRead3，读取越界，长度超出经AscendC框架的alloc_buf申请实际有效的数据（开始/结尾）
+  ```
+
+- 未检测到Error：命令执行完毕，无打屏；
+
+若检测到Error，可在log中查看详细的执行过程。根据日志信息，划分为以下几个功能点。
+
+### 异常检测
+
+npu check对内存读写、指令同步、Tensor操作的合法性进行检测，常见的失败类型及对应字段如下，
+
+#### 关键Error字段
+
+- **ErrorRead1:**
+    非法内存读取数据：整段内存未经过AscendC框架的alloc_buf申请或已free；
+- **ErrorRead2:**
+    [可疑问题]读取无效数据；读取的内存部分/全部从未被写过，读取的数据可能是无效数据；
+- **ErrorRead3:**
+    读取越界，长度超出AscendC框架的alloc_buf申请实际有效的数据（开始/结尾）；
+- **ErrorRead4:**
+    读取地址非32字节对齐
+- **ErrorWrite1:**
+    非法内存写入数据，未经过AscendC框架的alloc_buf申请过或者已经free了；
+- **ErrorWrite2:**
+    写入越界，长度超出经AscendC框架的alloc_buf申请实际有效的数据（开始/结尾）；
+- **ErrorWrite3:**
+    [可疑问题]重复写入，前一次写入的内存没有被取走，重复写入；
+- **ErrorWrite4:**
+    写入地址非32字节对齐
+- **ErrorSync1:**
+    写入存在同步问题，pipe内缺少pipe barrier或pipe间缺少set/wait；
+- **ErrorSync2:**
+    读取存在同步问题，pipe内缺少pipe barrier或pipe间缺少set/wait；
+- **ErrorSync3:**
+    set/wait使用不配对，缺少set或者wait；
+- **ErrorSync4:**
+    出现set/wait的eventID重复，比如mte2:set0/set0，vector:set0/wait0；
+- **ErrorLeak:**
+    内存泄漏，存在申请内存未释放问题；
+- **ErrorFree:**
+    内存重复释放，调用free_buf释放过，再次调用free_buf；
+- **ErrorBuffer0:**
+    tensor内存未使用AscendC框架的InitBuffer进行初始化；
+- **ErrorBuffer1:**
+    tensor的que类型与初始化时不一致；
+- **ErrorBuffer2:**
+    VECIN/VECOUT/VECCALC的操作不合规；
+- **ErrorBuffer3:**
+    tensor的操作内存不合法，可能原因：内存未分配/内存越界；
+- **ErrorBuffer4:**
+    TBufPool资源池未使用AscendC框架的InitBufPool接口初始化；
+
+### enque/deque错误场景检查
+
+对于VECIN/VECOUT/VECCALC类型的Tensor，判断Tensor出现在搬运/计算指令时是否处于正确的状态，以保证同步的正确性，对于异常的状态，需要在日志中记录。
+
+### 内存统计
+
+每次申请/释放接口统计当前状态的内存使用率，内存使用到的大小峰值。
+
+### GM内存多核踩踏检查
+
+基于GM全局内存的管理机制，记录每个核操作的GM地址范围，发现多核写入地址范围有重叠的情况，记录错误；支持Atomic场景下，对于重叠地址不记录错误。
+
+
+## 使用示例
+
+
+### 步骤一
+
+参考[01_cpu_debug](01_cpu_debug.md)一键式构造CPU域可执行文件并执行，xxx_npuchk.log文件保存在执行路径下npuchk文件夹中。
+
+``` bash
+# SOC_VERSION：昇腾AI处理器型号
+bash run.sh -r cpu -v [SOC_VERSION]
+```
+
+### 步骤二
+
+由于用例为多核用例，每个核都会生成一个相应的log文件，以0核为例，生成log文件为add_custom_0_0_vec_npuchk.log，执行如下命令进行检查。
+
+``` shell
+python3 ${git_clone_path}/asc-tools/npuchk/ascendc_npuchk_report.py npuchk/add_custom_0_0_vec_npuchk.log
+```
+
+  - 若不指定xxx_npuchk.log，脚本将会自动检索路径下的以_npuchk.log为后缀的文件进行检查。
+  - 当前用例无报错，因此执行结果无打屏。
