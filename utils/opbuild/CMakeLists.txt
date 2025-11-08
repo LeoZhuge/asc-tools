@@ -22,6 +22,13 @@ if(BUILD_OPEN_PROJECT)
     ${ASCEND_CANN_PACKAGE_PATH}/include/experiment/metadef
     ${CMAKE_CURRENT_SOURCE_DIR}/common
   )
+else()
+  target_include_directories(op_build PRIVATE
+    ${TOP_DIR}/abl/libc_sec/include
+    ${TOP_DIR}/abl/mmpa/inc
+    ${TOP_DIR}/abl/slog/inc/toolchain
+    ${CMAKE_CURRENT_SOURCE_DIR}/common
+  )
 endif()
 
 #target_link_directories(op_build PRIVATE ${PKG_PATH}/lib64 ${CMAKE_INSTALL_PREFIX}/lib)
