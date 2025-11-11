@@ -5,9 +5,9 @@
 # This file is a part of the CANN Open Software.
 # Licensed under CANN Open Software License Agreement Version 2.0 (the "License").
 # Please refer to the License for details. You may not use this file except in compliance with the License.
-# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
-# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
-# See LICENSE in the root of the software repository for the full text of the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING
+# BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. See LICENSE in the root of
+# the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
 # 公共脚本操作库
@@ -434,6 +434,7 @@ add_prereq_check() {
     local usergroup="$4"
     local docker_root="$5"
     local ret
+
     for type in ${ENV_SHELL_TYPES}; do
         local shell_path_pair shell_path shell_path_real
 
@@ -441,7 +442,7 @@ add_prereq_check() {
         __index_list "${shell_path_pair}" 0 "shell_path" 1 "shell_path_real"
         [ ! -f "${shell_path_real}" ] && continue
 
-        local common_path=${install_path}/${package}/bin/prereq_check.${type}
+        local common_path=${install_path}/bin/prereq_check.${type}
         local path_regex="\/\(.\+\/\)\?${package}\/bin\/prereq_check.${type}"
         if [ -f "${common_path}" ]; then
             chmod u+w ${common_path}

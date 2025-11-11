@@ -18,6 +18,7 @@
 #define MC62CM12AA_PV_FACTORY_H
 #include <string>
 #include <vector>
+#include <cstdint>
 #include <unordered_map>
 #include "k3_pvwrap.h"
 

@@ -7,7 +7,7 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
-PACKAGE=asc_tools
+PACKAGE=asc-tools
 CUR_DIR=`dirname ${BASH_SOURCE[0]}`
 
 # shell_include("build/release/scripts/package/setenv_common.bash")
@@ -74,7 +74,7 @@ if [ -d ${show_kernel_debug_data_tool_path} ]; then
     prepend_env PATH "$show_kernel_debug_data_tool_path"
 fi
 
-toolkit_lib_path="${INSTALL_DIR}/${PACKAGE}/tools/adump/lib64/"
-if [ -d ${toolkit_lib_path} ]; then
-    prepend_env LD_LIBRARY_PATH "$toolkit_lib_path"
+asc-tools_lib_path="${INSTALL_DIR}/${PACKAGE}/tools/adump/lib64/"
+if [ -d ${asc-tools_lib_path} ]; then
+    prepend_env LD_LIBRARY_PATH "$asc-tools_lib_path"
 fi

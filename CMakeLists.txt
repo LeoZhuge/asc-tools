@@ -8,7 +8,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 if(BUILD_OPEN_PROJECT)
     cmake_minimum_required(VERSION 3.16.0)
-    project(ascendc-tools)
+    project(asc-tools)
 
     find_package(Python3 3.7 COMPONENTS Interpreter)
     set(HI_PYTHON ${Python3_EXECUTABLE})

@@ -67,9 +67,9 @@ function(pack_built_in)
       message(WARNING "Unknown architecture: ${CMAKE_SYSTEM_PROCESSOR}")
   endif ()
 
-  set(script_prefix ${CMAKE_SOURCE_DIR}/scripts/package/asc_tools/scripts)
+  set(script_prefix ${CMAKE_SOURCE_DIR}/scripts/package/asc-tools/scripts)
   install(DIRECTORY ${script_prefix}/
-      DESTINATION asc_tools/script
+      DESTINATION asc-tools/script
       FILE_PERMISSIONS
       OWNER_READ OWNER_WRITE OWNER_EXECUTE  # 文件权限
       GROUP_READ GROUP_EXECUTE
@@ -91,7 +91,7 @@ function(pack_built_in)
   )
 
   install(FILES ${SCRIPTS_FILES}
-      DESTINATION asc_tools/script
+      DESTINATION asc-tools/script
   )
   set(COMMON_FILES
       ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/install_common_parser.sh
@@ -125,10 +125,10 @@ function(pack_built_in)
       DESTINATION conf
   )
   install(FILES ${CONF_FILES}
-      DESTINATION asc_tools/conf
+      DESTINATION asc-tools/conf
   )
   install(FILES ${PACKAGE_FILES}
-      DESTINATION asc_tools/script
+      DESTINATION asc-tools/script
       PERMISSIONS
       OWNER_READ OWNER_WRITE OWNER_EXECUTE  # 文件权限
       GROUP_READ GROUP_EXECUTE
@@ -145,17 +145,22 @@ function(pack_built_in)
       DESTINATION latest_manager
   )
   set(BIN_FILES
-      ${CMAKE_SOURCE_DIR}/scripts/package/asc_tools/scripts/prereq_check.bash
-      ${CMAKE_SOURCE_DIR}/scripts/package/asc_tools/scripts/prereq_check.csh
-      ${CMAKE_SOURCE_DIR}/scripts/package/asc_tools/scripts/prereq_check.fish
-      ${CMAKE_SOURCE_DIR}/scripts/package/asc_tools/scripts/setenv.bash
-      ${CMAKE_SOURCE_DIR}/scripts/package/asc_tools/scripts/setenv.csh
-      ${CMAKE_SOURCE_DIR}/scripts/package/asc_tools/scripts/setenv.fish
+      ${CMAKE_SOURCE_DIR}/scripts/package/asc-tools/scripts/prereq_check.bash
+      ${CMAKE_SOURCE_DIR}/scripts/package/asc-tools/scripts/prereq_check.csh
+      ${CMAKE_SOURCE_DIR}/scripts/package/asc-tools/scripts/prereq_check.fish
+      ${CMAKE_SOURCE_DIR}/scripts/package/asc-tools/scripts/setenv.bash
+      ${CMAKE_SOURCE_DIR}/scripts/package/asc-tools/scripts/setenv.csh
+      ${CMAKE_SOURCE_DIR}/scripts/package/asc-tools/scripts/setenv.fish
   )
   install(FILES ${BIN_FILES}
-      DESTINATION asc_tools/bin
+      DESTINATION asc-tools/bin
   )
-
+  set(CONF_FILES 
+    ${CMAKE_SOURCE_DIR}/scripts/package/common/cfg/path.cfg
+  )
+  install(FILES ${CONF_FILES}
+    DESTINATION asc-tools/conf
+  )
   string(FIND "${ASCEND_COMPUTE_UNIT}" ";" SEMICOLON_INDEX)
   if (SEMICOLON_INDEX GREATER -1)
       # 截取分号前的字串

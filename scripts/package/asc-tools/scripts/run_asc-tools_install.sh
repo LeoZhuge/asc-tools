@@ -12,8 +12,7 @@ INSTALL_TYPE_RUN=run
 INSTALL_TYPE_DEV=devel
 DEFAULT_USERNAME=${USER}
 DEFAULT_USERGROUP=`groups | cut -d" " -f1`
-# PACKAGE_NAME=toolkit
-PACKAGE_NAME=asc_tools
+PACKAGE_NAME=asc-tools
 LEVEL_INFO="INFO"
 LEVEL_WARN="WARNING"
 LEVEL_ERROR="ERROR"
@@ -31,14 +30,14 @@ LOG_RELATIVE_PATH=var/log/ascend_seclog # install log path and operation log pat
 log() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${logFile}"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content" >> "${logFile}"
 }
 
 log_and_print() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content"
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${logFile}"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content" >> "${logFile}"
 }
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -49,7 +48,7 @@ else
 fi
 
 ##########################################################################
-log $LEVEL_INFO "step into run_toolkit_install.sh ..."
+log $LEVEL_INFO "step into run_asc-tools_install.sh ..."
 
 if [ $# -ne 4 ]; then
     log_and_print $LEVEL_ERROR "input params number error."
@@ -91,7 +90,7 @@ progress_bar(){
 }
 
 copyVersionInfo() {
-    # copy version.info to ${install_dir}/toolkit
+    # copy version.info to ${install_dir}/asc-tools
     if [ -f "${VERSION_INFO}" ]; then
         cp -f "${VERSION_INFO}" "${install_dir}/${PACKAGE_NAME}"
         if [ $? -ne 0 ]; then

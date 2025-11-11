@@ -17,6 +17,7 @@
 #ifndef ASCEND310B1_PV_FACTORY_H
 #define ASCEND310B1_PV_FACTORY_H
 #include <unordered_map>
+#include <cstdint>
 #include "k3_pvwrap.h"
 #include "pv_factory_base.h"
 
