@@ -83,7 +83,7 @@
     <file_info value="ascendc_scripts" copy_type="delivery" src_path="lib/host/" dst_path="tools/ascendc_tools" install_path="tools/ascendc_tools" install_mod="550" feature="ascendc">
         <file value="ascendc_npuchk_report.py"/>
     </file_info>
-    <file_info value="op_build" copy_type="delivery" src_path="lib/host/" dst_path="tools/opbuild" install_path="tools/opbuild" install_mod="555" feature="ascendc">
+    <file_info value="op_build" copy_type="delivery" src_path="lib/host/" dst_path="lib" install_path="tools/opbuild" install_mod="555" feature="ascendc">
         <file value="op_build"/>
     </file_info>
 </block>

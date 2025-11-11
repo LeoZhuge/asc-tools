@@ -150,7 +150,7 @@ elif [ -d "${DEFAULT_TOOLKIT_INSTALL_DIR}" ];then
 elif [ -d "${DEFAULT_INSTALL_DIR}" ];then
     ASCEND_CANN_PACKAGE_PATH=${DEFAULT_INSTALL_DIR}
 else
-    log "Error: Please set the asc_tools package installation directory through parameter -p|--package-path."
+    log "Error: Please set the asc-tools package installation directory through parameter -p|--package-path."
     exit 1
 fi
 

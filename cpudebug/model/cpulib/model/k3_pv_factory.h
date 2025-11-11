@@ -16,6 +16,7 @@
 #ifndef ASCENDC_K3_PV_FACTORY_H
 #define ASCENDC_K3_PV_FACTORY_H
 #include <unordered_map>
+#include <cstdint>
 #include "k3_pvwrap.h"
 #include "kernel_utils.h"
 #include "pv_factory_base.h"

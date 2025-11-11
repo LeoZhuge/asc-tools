@@ -8,15 +8,14 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 INSTALL_TYPE_ALL=full # run/devel/docker
-# PACKAGE_NAME=toolkit
-PACKAGE_NAME=asc_tools
+PACKAGE_NAME=asc-tools
 LEVEL_INFO="INFO"
 LEVEL_WARN="WARNING"
 LEVEL_ERROR="ERROR"
 
 INSTALL_LOG_FILE=ascend_install.log
 SHELL_DIR=$(readlink -f $(cd "$(dirname "$0")" || exit;pwd))
-UNINSTALL_SHELL="$SHELL_DIR/run_toolkit_uninstall.sh"
+UNINSTALL_SHELL="$SHELL_DIR/run_asc-tools_uninstall.sh"
 COMMON_SHELL="$SHELL_DIR/common.sh"
 COMMON_INC="$SHELL_DIR/common_func.inc"
 INSTALL_INFO_FILE=$(cd "$SHELL_DIR/../" || exit;pwd)/ascend_install.info
@@ -42,20 +41,20 @@ export input_install_path=""
 log() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${logFile}"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content" >> "${logFile}"
 }
 
 log_and_print() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content"
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${logFile}"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content" >> "${logFile}"
 }
 
 print_log() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content"
 }
 
 logOperation() {
@@ -202,7 +201,7 @@ checkInstallPath() {
 removeInstallPath() {
     isDirEmpty "${install_dir:?}/$PACKAGE_NAME"
     if [ $? -eq 0 ]; then
-        # remove toolkit
+        # remove asc-tools
         rm -rf "${install_dir:?}/$PACKAGE_NAME"
     fi
     isDirEmpty "${install_dir}"
@@ -243,12 +242,12 @@ uninstallRun() {
         "$_uninstall_shell_path" --uninstall "$install_dir" ${_install_type} $quiet
     fi
     if [ $? -eq 0 ]; then
-        log_and_print $LEVEL_INFO "Toolkit package uninstalled successfully! Uninstallation takes effect immediately."
+        log_and_print $LEVEL_INFO "Asc-Tookit package uninstalled successfully! Uninstallation takes effect immediately."
 
         rm -f "$INSTALL_INFO_FILE"
         removeInstallPath
     else
-        log_and_print $LEVEL_ERROR "Toolkit package uninstall failed!"
+        log_and_print $LEVEL_ERROR "Asc-Tookit package uninstall failed!"
         return 1
     fi
     return 0

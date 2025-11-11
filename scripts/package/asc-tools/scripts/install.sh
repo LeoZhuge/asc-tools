@@ -10,8 +10,8 @@
 INSTALL_TYPE_ALL=full # run/devel/docker
 INSTALL_TYPE_RUN=run
 INSTALL_TYPE_DEV=devel
-# PACKAGE_NAME=toolkit
-PACKAGE_NAME=asc_tools
+# PACKAGE_NAME=asc-tools
+PACKAGE_NAME=asc-tools
 LEVEL_INFO="INFO"
 LEVEL_WARN="WARNING"
 LEVEL_ERROR="ERROR"
@@ -20,8 +20,8 @@ INSTALL_INFO_FILE=ascend_install.info
 INSTALL_LOG_FILE=ascend_install.log
 DEFAULT_INSTALL_PATH_FOR_ROOT="/usr/local/Ascend"
 SHELL_DIR=$(readlink -f $(cd "$(dirname "$0")" || exit; pwd))
-INSTALL_SHELL="$SHELL_DIR/run_toolkit_install.sh"
-UNINSTALL_SHELL="$SHELL_DIR/run_toolkit_uninstall.sh"
+INSTALL_SHELL="$SHELL_DIR/run_asc-tools_install.sh"
+UNINSTALL_SHELL="$SHELL_DIR/run_asc-tools_uninstall.sh"
 COMMON_SHELL="$SHELL_DIR/common.sh"
 COMMON_INC="$SHELL_DIR/common_func.inc"
 VERSION_INC="$SHELL_DIR/version_cfg.inc"
@@ -61,20 +61,20 @@ fi
 log() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${logFile}"
+    echo "[Asc-Tools] [${cur_date}] [$1]: $content" >> "${logFile}"
 }
 
 log_and_print() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content"
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${logFile}"
+    echo "[Asc-Tools] [${cur_date}] [$1]: $content"
+    echo "[Asc-Tools] [${cur_date}] [$1]: $content" >> "${logFile}"
 }
 
 print_log() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content"
+    echo "[Asc-Tools] [${cur_date}] [$1]: $content"
 }
 
 logOperation() {
@@ -124,14 +124,14 @@ rotateLog() {
 # start info before shell executing
 startLog() {
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [INFO]: Start Time: $cur_date"
-    echo "[Toolkit] [${cur_date}] [INFO]: Start Time: $cur_date" >> "${logFile}"
+    echo "[Asc-Tools] [${cur_date}] [INFO]: Start Time: $cur_date"
+    echo "[Asc-Tools] [${cur_date}] [INFO]: Start Time: $cur_date" >> "${logFile}"
 }
 
 exitLog() {
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [INFO]: End Time: $cur_date"
-    echo "[Toolkit] [${cur_date}] [INFO]: End Time: $cur_date" >> "${logFile}"
+    echo "[Asc-Tools] [${cur_date}] [INFO]: End Time: $cur_date"
+    echo "[Asc-Tools] [${cur_date}] [INFO]: End Time: $cur_date" >> "${logFile}"
     exit $1
 }
 
@@ -237,7 +237,7 @@ logBaseVersion() {
     log_and_print $LEVEL_WARN "base version was destroyed or not exist."
 }
 
-# update install info to toolkit_install.info
+# update install info to asc-tools_install.info
 updateInstallInfo() {
     if [ ! -f "${installInfo}" ]; then
         touch "${installInfo}"
@@ -501,7 +501,7 @@ initConfPath() {
     installInfo="${install_dir}/$PACKAGE_NAME/$INSTALL_INFO_FILE" # install info path
 }
 
-# create install path and sub directory toolkit
+# create install path and sub directory asc-tools
 createInstallPath() {
     if [ ! -z "${pkg_version_dir}" ]; then
         local _ppath=$(dirname "$install_dir")
@@ -523,7 +523,7 @@ createInstallPath() {
     if [ ! -d "${install_dir}/${PACKAGE_NAME}" ]; then
         createFolder "${install_dir}/${PACKAGE_NAME}" $username:$usergroup 750
         if [ $? -ne 0 ]; then
-            log_and_print $LEVEL_ERROR "Create asc_tools path failed in install path."
+            log_and_print $LEVEL_ERROR "Create asc-tools path failed in install path."
             exitLog 1
         fi
     fi
@@ -534,7 +534,7 @@ removeLatestInstallPath() {
 
     isDirEmpty "${_install_dir:?}/$PACKAGE_NAME"
     if [ $? -eq 0 ]; then
-        # remove toolkit
+        # remove asc-tools
         rm -rf "${_install_dir:?}/$PACKAGE_NAME"
     fi
     isDirEmpty "$_install_dir"
@@ -560,7 +560,7 @@ removeInstallShell()
 {
     local _script_path="$install_dir/$PACKAGE_NAME/script"
     local _install_shell="$_script_path/install.sh"
-    local _pkg_install_shell="$_script_path/run_toolkit_install.sh"
+    local _pkg_install_shell="$_script_path/run_asc-tools_install.sh"
 
     chmod +w "$_script_path"
     [ -f "$_install_shell" ] && rm -f "$_install_shell"
@@ -586,9 +586,9 @@ installRun() {
     if [ $? -eq 0 ]; then
         log_and_print $LEVEL_INFO "InstallPath: $install_dir"
         if [ ${install} = y ]; then
-            log_and_print $LEVEL_INFO "Toolkit package installed successfully! The new version takes effect immediately."
+            log_and_print $LEVEL_INFO "Asc-Tools package installed successfully! The new version takes effect immediately."
         else
-            log_and_print $LEVEL_INFO "Toolkit package upgraded successfully! The new version takes effect immediately."
+            log_and_print $LEVEL_INFO "Asc-Tools package upgraded successfully! The new version takes effect immediately."
         fi
         local _install_path="${input_install_path}"
         if [ ! -z "$pkg_version_dir" ]; then
@@ -611,9 +611,9 @@ installRun() {
             removeInstallPath
         fi
         if [ ${install} = y ]; then
-            log_and_print $LEVEL_ERROR "Toolkit package install failed, please retry!"
+            log_and_print $LEVEL_ERROR "Asc-Tools package install failed, please retry!"
         else
-            log_and_print $LEVEL_ERROR "Toolkit package upgrade failed, please retry!"
+            log_and_print $LEVEL_ERROR "Asc-Tools package upgrade failed, please retry!"
         fi
         return 1
     fi
@@ -626,7 +626,7 @@ uninstallRun() {
     fi
 
     chattr -i -R "${install_dir}/$PACKAGE_NAME" > /dev/null 2>&1
-    old_uninstall_shell="${install_dir}/$PACKAGE_NAME/script/run_toolkit_uninstall.sh"
+    old_uninstall_shell="${install_dir}/$PACKAGE_NAME/script/run_asc-tools_uninstall.sh"
     if [ ! -f "${old_uninstall_shell}" ]; then
         log_and_print $LEVEL_ERROR "ERR_NO:0X0080;ERR_DES: uninstall shell not exist."
         return 1
@@ -640,14 +640,14 @@ uninstallRun() {
     fi
     "${_uninstall_shell_path}" --uninstall "${install_dir}" "${install_mode}" $quiet
     if [ $? -eq 0 ]; then
-        log_and_print $LEVEL_INFO "Toolkit package uninstalled successfully! Uninstallation takes effect immediately."
+        log_and_print $LEVEL_INFO "Asc-Tools package uninstalled successfully! Uninstallation takes effect immediately."
 
         if [ $uninstall = y ]; then
             rm -f "${installInfo}"
             removeInstallPath
         fi
     else
-        log_and_print $LEVEL_ERROR "Toolkit package uninstall failed!"
+        log_and_print $LEVEL_ERROR "Asc-Tools package uninstall failed!"
         return 1
     fi
     return 0
@@ -657,15 +657,15 @@ uninstallLatest() {
     local _install_path=$(readlink -f "${docker_root_path}${input_install_path}")
     local upgrade_version_dir
 
-    get_package_upgrade_version_dir "upgrade_version_dir" "${_install_path}" "asc_tools"
+    get_package_upgrade_version_dir "upgrade_version_dir" "${_install_path}" "asc-tools"
     if [ -z "$upgrade_version_dir" ]; then
-        log_and_print $LEVEL_ERROR "Toolkit has not bean installed, upgrade failed."
+        log_and_print $LEVEL_ERROR "Asc-Tools has not bean installed, upgrade failed."
         return 1
     fi
 
-    local _uninstall_shell_path="$_install_path/$upgrade_version_dir/$PACKAGE_NAME/script/run_toolkit_uninstall.sh"
+    local _uninstall_shell_path="$_install_path/$upgrade_version_dir/$PACKAGE_NAME/script/run_asc-tools_uninstall.sh"
     if [ -z "$_uninstall_shell_path" ]; then
-        log_and_print $LEVEL_ERROR "ERR_NO:0X0080;ERR_DES: asc_tools uninstall shell not exist."
+        log_and_print $LEVEL_ERROR "ERR_NO:0X0080;ERR_DES: asc-tools uninstall shell not exist."
         return 1
     fi
     local _install_info="$_install_path/$upgrade_version_dir/$PACKAGE_NAME/$INSTALL_INFO_FILE"
@@ -682,13 +682,13 @@ uninstallLatest() {
 
     "$_uninstall_shell_path" --uninstall "$_install_path/$upgrade_version_dir" "$install_mode" $quiet
     if [ $? -eq 0 ]; then
-        log_and_print $LEVEL_INFO "Toolkit package uninstalled successfully! Uninstallation takes effect immediately."
+        log_and_print $LEVEL_INFO "Asc-Tools package uninstalled successfully! Uninstallation takes effect immediately."
         if [ -f "$_install_info" ]; then
             rm -f "$_install_info"
         fi
         removeLatestInstallPath "$_install_path/$upgrade_version_dir"
     else
-        log_and_print $LEVEL_ERROR "Toolkit package uninstall failed!"
+        log_and_print $LEVEL_ERROR "Asc-Tools package uninstall failed!"
         return 1
     fi
     return 0
@@ -704,9 +704,9 @@ uninstallOldRun() {
     [ ! -z "$_pkg_version_dir" ] && return 0
     [ ! -f "$_install_info" ] && return 0
 
-    local _uninstall_shell_path=$(readlink -f "$_install_path/$PACKAGE_NAME/script/run_toolkit_uninstall.sh")
+    local _uninstall_shell_path=$(readlink -f "$_install_path/$PACKAGE_NAME/script/run_asc-tools_uninstall.sh")
     if [ -z "$_uninstall_shell_path" ]; then
-        log_and_print $LEVEL_ERROR "Toolkit uninstall shell not exist."
+        log_and_print $LEVEL_ERROR "Asc-Tools uninstall shell not exist."
         return 1
     fi
     local _install_type=$(getInstallParam "Install_Type" "${_install_info}")
@@ -717,7 +717,7 @@ uninstallOldRun() {
 
     "$_uninstall_shell_path" --uninstall "$_install_path" "$_install_type" $quiet
     if [ $? -eq 0 ]; then
-        log_and_print $LEVEL_INFO "Toolkit old package uninstalled successfully! Uninstallation takes effect immediately."
+        log_and_print $LEVEL_INFO "Asc-Tools old package uninstalled successfully! Uninstallation takes effect immediately."
 
         if [ -f "$_install_info" ]; then
             rm -f "$_install_info"
@@ -731,7 +731,7 @@ uninstallOldRun() {
             rm -rf "$_install_path"
         fi
     else
-        log_and_print $LEVEL_ERROR "Toolkit old package uninstall failed!"
+        log_and_print $LEVEL_ERROR "Asc-Tools old package uninstall failed!"
         return 1
     fi
     return 0
@@ -760,7 +760,7 @@ checkUninstallState() {
     if [ $install = y -a ! $quiet = y ]; then
         version1=$(getVersionInRunFile)
         version2=$(getVersionInstalled $install_dir/$PACKAGE_NAME)
-        print_log $LEVEL_INFO "Toolkit package has been installed on the path $install_dir, the version is" \
+        print_log $LEVEL_INFO "Asc-Tools package has been installed on the path $install_dir, the version is" \
             "${version2}, and the version of this package is ${version1}," \
             "do you want to continue? [y/n] "
         while true; do
@@ -1043,7 +1043,7 @@ done
 if [ "$feature_type" != "all" ]; then
     contain_feature "ret" "$feature_type" "$FILELIST_PATH"
     if [ "$ret" = "false" ]; then
-        log_and_print $LEVEL_WARN "WARNING" "Toolkit package doesn't contain features $feature_type, skip installation."
+        log_and_print $LEVEL_WARN "WARNING" "Asc-Tools package doesn't contain features $feature_type, skip installation."
         exit 0
     fi
 fi

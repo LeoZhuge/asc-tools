@@ -10,7 +10,7 @@
 SHELL_DIR=$(cd "$(dirname "$0")" || exit;pwd)
 COMMON_SHELL_PATH="$SHELL_DIR/common.sh"
 LOG_PATH="/var/log/ascend_seclog/ascend_install.log"
-PACKAGE=asc_tools
+PACKAGE=asc-tools
 LEVEL_INFO="INFO"
 LEVEL_WARN="WARNING"
 LEVEL_ERROR="ERROR"
@@ -24,14 +24,14 @@ usergroup=$(groups | cut -d" " -f1)
 log() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${log_file}"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content" >> "${log_file}"
 }
 
 log_and_print() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content"
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${log_file}"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content" >> "${log_file}"
 }
 
 checkPip() {
@@ -119,12 +119,12 @@ installOpPython() {
         return 0
     fi
 
-    installWhlPackage "${install_path}/${PACKAGE}/tools/msobjdump-0.1.0-py3-none-any.whl"
+    installWhlPackage "${install_path}/tools/msobjdump-0.1.0-py3-none-any.whl"
     if [ $? -ne 0 ]; then
         return 1
     fi
 
-    installWhlPackage "${install_path}/${PACKAGE}/tools/show_kernel_debug_data-0.1.0-py3-none-any.whl"
+    installWhlPackage "${install_path}/tools/show_kernel_debug_data-0.1.0-py3-none-any.whl"
     if [ $? -ne 0 ]; then
         return 1
     fi
@@ -144,12 +144,12 @@ installAllPython() {
         return 0
     fi
 
-    installWhlPackage "${install_path}/${PACKAGE}/tools/msobjdump-0.1.0-py3-none-any.whl"
+    installWhlPackage "${install_path}/tools/msobjdump-0.1.0-py3-none-any.whl"
     if [ $? -ne 0 ]; then
         return 1
     fi
 
-    installWhlPackage "${install_path}/${PACKAGE}/tools/show_kernel_debug_data-0.1.0-py3-none-any.whl"
+    installWhlPackage "${install_path}/tools/show_kernel_debug_data-0.1.0-py3-none-any.whl"
     if [ $? -ne 0 ]; then
         return 1
     fi
@@ -197,7 +197,7 @@ createPythonLocalDirSoftlink() {
     [ -z "$_py_dirs" ] && return
 
     createPythonLocalDir "$install_path/$PACKAGE"
-    # create softlink python/site-packages to toolkit/python/site-packages
+    # create softlink python/site-packages to Asc-Tools/python/site-packages
     local _py_pkg_path="$install_path/$PACKAGE/python/site-packages"
     for item in ${_py_dirs[@]}; do
         if [ -d "${_py_pkg_path}/${item}" ] || [ -f "${_py_pkg_path}/${item}" ]; then
@@ -233,7 +233,7 @@ installPyWhlLocal() {
         cp -Rfp "$_temp_install_path/$dir" "$_py_install_path"
     done
 
-    # create softlink python/site-packages to toolkit/python/site-packages
+    # create softlink python/site-packages to Asc-Tools/python/site-packages
     createPythonLocalDirSoftlink "$_py_dirs"
     # remove temp
     rm -rf "$_temp_install_path"

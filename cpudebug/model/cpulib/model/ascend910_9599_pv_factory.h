@@ -18,6 +18,7 @@
 #define ASCEND910_9599_PV_FACTORY_H
 #include <string>
 #include <vector>
+#include <cstdint>
 #include <unordered_map>
 #include "k3_pvwrap.h"
 

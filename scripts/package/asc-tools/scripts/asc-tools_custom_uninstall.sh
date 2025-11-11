@@ -10,8 +10,7 @@
 SHELL_DIR=$(cd "$(dirname "$0")" || exit;pwd)
 COMMON_SHELL_PATH="$SHELL_DIR/common.sh"
 LOG_PATH="/var/log/ascend_seclog/ascend_install.log"
-# PACKAGE=toolkit
-PACKAGE=asc_tools
+PACKAGE=asc-tools
 LEVEL_INFO="INFO"
 LEVEL_WARN="WARNING"
 LEVEL_ERROR="ERROR"
@@ -21,14 +20,14 @@ source "${COMMON_SHELL_PATH}"
 log() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${log_file}"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content" >> "${log_file}"
 }
 
 log_and_print() {
     local content=`echo "$@" | cut -d" " -f2-`
     cur_date=`date +"%Y-%m-%d %H:%M:%S"`
-    echo "[Toolkit] [${cur_date}] [$1]: $content"
-    echo "[Toolkit] [${cur_date}] [$1]: $content" >> "${log_file}"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content"
+    echo "[Asc-Tookit] [${cur_date}] [$1]: $content" >> "${log_file}"
 }
 
 removeDir() {
@@ -197,7 +196,7 @@ uninstallMsprofPython() {
 
 uninstallPython() {
     local _py_path="$install_path/$PACKAGE/python"
-    # remove python softlink in toolkit
+    # remove python softlink in asc-tools
     if [ -d "$_py_path" ]; then
         rm -rf "$_py_path"
     fi

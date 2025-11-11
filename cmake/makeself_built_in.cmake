@@ -32,9 +32,9 @@ if(NOT INSTALL_RESULT EQUAL 0)
 endif()
 
 # 生成安装配置文件
-set(CSV_OUTPUT ${CPACK_CMAKE_BINARY_DIR}/filelist.csv)
+set(CSV_OUTPUT ${STAGING_DIR}/filelist.csv)
 execute_process(
-    COMMAND python3 ${CPACK_CMAKE_SOURCE_DIR}/scripts/package/package.py --pkg_name asc_tools --chip_name ${CPACK_SOC} --os_arch linux-${CPACK_ARCH}
+    COMMAND python3 ${CPACK_CMAKE_SOURCE_DIR}/scripts/package/package.py --pkg_name ${CPACK_PACKAGE_NAME} --os_arch linux-${CPACK_ARCH}
     WORKING_DIRECTORY ${CPACK_CMAKE_BINARY_DIR}
     OUTPUT_VARIABLE result
     ERROR_VARIABLE error
@@ -60,17 +60,17 @@ set(NN_VERSION_OUT_PUT
 
 configure_file(
     ${SCENE_OUT_PUT}
-    ${STAGING_DIR}/asc_tools/
+    ${STAGING_DIR}/asc-tools/
     COPYONLY
 )
 configure_file(
     ${CSV_OUTPUT}
-    ${STAGING_DIR}/asc_tools/script/
+    ${STAGING_DIR}/asc-tools/script/
     COPYONLY
 )
 configure_file(
     ${NN_VERSION_OUT_PUT}
-    ${STAGING_DIR}/asc_tools/
+    ${STAGING_DIR}/asc-tools/
     COPYONLY
 )
 # makeself打包
@@ -84,8 +84,8 @@ message(STATUS "package: ${package_name}")
 
 execute_process(COMMAND bash ${MAKESELF_EXE}
         --header ${MAKESELF_HEADER_EXE}
-        --help-header asc_tools/script/help.info
-        ${makeself_param_string} asc_tools/script/install.sh
+        --help-header asc-tools/script/help.info
+        ${makeself_param_string} asc-tools/script/install.sh
         WORKING_DIRECTORY ${STAGING_DIR}
         RESULT_VARIABLE EXEC_RESULT
         ERROR_VARIABLE  EXEC_ERROR

@@ -12,8 +12,7 @@ COMMON_SHELL_PATH="$SHELL_DIR/common.sh"
 COMMON_INC_PATH="$SHELL_DIR/common_func.inc"
 FILELIST_PATH="$SHELL_DIR/filelist.csv"
 VERSION_INFO="$SHELL_DIR/../version.info"
-# PACKAGE=toolkit
-PACKAGE=asc_tools
+PACKAGE=asc-tools
 
 source "${COMMON_SHELL_PATH}"
 source "${COMMON_INC_PATH}"
@@ -68,6 +67,9 @@ removeToolSoftLink()
         [ -L "$_src_dir/$tool_file" ] && continue
         removeSoftLink "$_dst_dir" "$tool_file"
     done
+    if [ -d "$_install_path/$_latest_dir/tools" ]; then
+        rm -f "$install_path/$latest_dir/tools"
+    fi
 }
 
 removeCanndevSoftLink() {

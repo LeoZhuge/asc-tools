@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<config name="asc_tools" copy_type="delivery" src_path="" dst_path="asc_tools" install_type="all" install_mod="550" install_own="$username:$usergroup">
+<config name="asc-tools" copy_type="delivery" src_path="" dst_path="asc-tools" install_type="all" install_mod="550" install_own="$username:$usergroup">
     <package_info>
         <product_name>cann</product_name>
         <func_name>asc-tools</func_name>
         <suffix>run</suffix>
-        <install_script>asc_tools/script/install.sh</install_script>
-        <help>asc_tools/script/help.info</help>
-        <version>package/asc_tools/version.xml</version>
-        <cleanup>asc_tools/script/cleanup.sh</cleanup>
+        <install_script>asc-tools/script/install.sh</install_script>
+        <help>asc-tools/script/help.info</help>
+        <version>package/asc-tools/version.xml</version>
+        <cleanup>asc-tools/script/cleanup.sh</cleanup>
         <parallel>true</parallel>
         <check_features>true</check_features>
     </package_info>
@@ -15,20 +15,25 @@
     <dir_info value="asc_tools_version" install_mod="550">
         <path value="$(TARGET_ENV)/include/version"/>
         <path value="$(TARGET_ENV)/conf"/>
-        <path value="bin"/>
     </dir_info>
 
-    <generate_info value="asc_tools_version.h" dst_path="asc_tools" install_path="$(TARGET_ENV)/include/version" install_mod="440" install_type="devel" generator="version_header">
+    <generate_info value="asc_tools_version.h" dst_path="asc-tools" install_path="$(TARGET_ENV)/include/version" install_mod="440" install_type="devel" generator="version_header">
        <ASC_TOOLS_VERSION>$(VERSION_DIR)</ASC_TOOLS_VERSION>
        <ASC_TOOLS_TIMESTAMP>$(TIMESTAMP_NO)</ASC_TOOLS_TIMESTAMP>
     </generate_info>
-    <generate_info value="scene.info" dst_path="asc_tools" install_path="asc_tools" install_mod="440">
+    <generate_info value="scene.info" dst_path="asc-tools" install_path="asc-tools" install_mod="440">
         <os>$(OS_NAME)</os>
         <os_version>$(OS_VER)</os_version>
         <arch>$(ARCH)</arch>
     </generate_info>
-    <version_info install="true" install_path="asc_tools" install_own="$username:$usergroup" install_mod="750"/>
-    <file_info value="asc_tools_script" copy_type="source" src_path="" dst_path="asc_tools" install_path="asc_tools">
+
+    <block_info dependtree="false" dst_path="asc-tools" block_conf_path="ascend">
+        <block name="EngineeringCommon"/>
+        <block name="EngineeringFiles"/>
+    </block_info>
+
+    <version_info install="true" install_path="asc-tools" install_own="$username:$usergroup" install_mod="750"/>
+    <file_info value="asc_tools_script" copy_type="source" src_path="" dst_path="asc-tools" install_path="asc-tools">
         <file value="script" entity="true"/>
         <file value="bin" entity="true"/>
         <file value="version.info" dst_path="."/>
