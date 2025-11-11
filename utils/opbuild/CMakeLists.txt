@@ -8,6 +8,7 @@
 #
 add_executable(op_build op_build.cpp op_generator.cpp op_generator_factory.cpp op_cfg_generator.cpp
   op_proto_generator.cpp op_aclnn_generator.cpp op_custom_registry_generator.cpp op_aclnn_fallback_generator.cpp
+  op_cpu_cfg_generator.cpp
 )
 
 #target_compile_options(op_build PRIVATE -g -D_GLIBCXX_USE_CXX11_ABI=0)
@@ -18,6 +19,7 @@ if(BUILD_OPEN_PROJECT)
     ${ASCEND_CANN_PACKAGE_PATH}/include
     ${ASCEND_CANN_PACKAGE_PATH}/include/experiment
     ${ASCEND_CANN_PACKAGE_PATH}/include/base
+    ${ASCEND_CANN_PACKAGE_PATH}/pkg_inc/base
     ${ASCEND_CANN_PACKAGE_PATH}/include/ge
     ${ASCEND_CANN_PACKAGE_PATH}/include/experiment/metadef
     ${CMAKE_CURRENT_SOURCE_DIR}/common
@@ -27,7 +29,7 @@ else()
     ${TOP_DIR}/abl/libc_sec/include
     ${TOP_DIR}/abl/mmpa/inc
     ${TOP_DIR}/abl/slog/inc/toolchain
-    ${CMAKE_CURRENT_SOURCE_DIR}/common
+    ${TOP_DIR}/asc/asc-devkit/tools/build/common
   )
 endif()
 
@@ -48,7 +50,7 @@ target_link_libraries(op_build PRIVATE
 )
 
 install(TARGETS op_build
-  RUNTIME DESTINATION tools/opbuild OPTIONAL
+  RUNTIME DESTINATION lib OPTIONAL
 )
 
 if(NOT BUILD_OPEN_PROJECT)
