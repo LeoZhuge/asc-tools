@@ -21,7 +21,7 @@
 
 namespace ops {
 static std::string g_outputPath = ".";
-static std::string g_cpuArg = ".";
+static std::string g_cpuArg = "--aicore";
 static std::vector<std::string> g_errorInfo;
 std::mutex g_opbuildMtx;
 std::mutex g_opbuildCPUMtx;
