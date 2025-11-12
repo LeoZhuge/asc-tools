@@ -101,10 +101,6 @@ function(pack_built_in)
       ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/version_cfg.inc
   )
 
-  foreach(script_file IN LISTS COMMON_FILES)
-    execute_process(COMMAND chmod +x ${script_file})
-  endforeach()
-
   set(PACKAGE_FILES
       ${COMMON_FILES}
       ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/multi_version.inc
