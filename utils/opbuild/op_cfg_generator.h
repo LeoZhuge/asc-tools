@@ -38,6 +38,10 @@ public:
     void GenInitValue(std::ofstream& outfile, const std::string& type, const size_t ind, OpParamDef& def) const;
     void GenVectorInitValue(std::ofstream& outfile, OpParamDef& def, const std::vector<ge::DataType>& dataTypeVec,
         const std::string& typeName) const;
+    void ParseSingleComputeUnitOfOp(OpDef& opsDef, std::string& opType, OpAICoreConfig& aicoreConfig,
+        bool enableFallBack, std::ofstream& outfile) const;
+    void GetOutFilePtr(std::string& genPath, std::string& socVer, std::ofstream& outfile,
+        const std::string resolvedGenPath, std::map<std::string, std::string>& cfgFileStreams) const;
     explicit CfgGenerator(std::vector<std::string>& ops);
     opbuild::Status GenerateCode(void) override;
     ~CfgGenerator() override = default;
