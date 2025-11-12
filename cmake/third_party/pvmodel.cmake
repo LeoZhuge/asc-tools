@@ -14,15 +14,16 @@ if(pvmodel_FOUND AND NOT FORCE_REBUILD_CANN_3RD)
 else()
     file(GLOB SIMULATOR_PKG
         LIST_DIRECTORIES True
-        ${CANN_3RD_LIB_PATH}/simulator*.tar.gz
+        ${SIMULATOR_LIB_PATH}/simulator*.tar.gz
     )
 
     if(NOT EXISTS ${SIMULATOR_PKG})
-        set(SIMULATOR_FILE simulator_debug_8.5.0_linux-x86_64.tar.gz)
-        set(SIMULATOR_DIR ${CANN_3RD_LIB_PATH}/${SIMULATOR_FILE})
+        set(SIMULATOR_FILE simulator_8.5.0.alpha001_linux-${CMAKE_SYSTEM_PROCESSOR}.tar.gz)
+        set(SIMULATOR_DIR ${SIMULATOR_LIB_PATH}/${SIMULATOR_FILE})
+        set(SIMULATOR_VERSION 8.5.0.alpha001)
         execute_process(COMMAND rm -rf ${SIMULATOR_DIR})
 
-        set(SIMULATOR_URL "https://ascend-cann.obs.cn-north-4.myhuaweicloud.com/CANN/20251021_newest/${SIMULATOR_FILE}")
+        set(SIMULATOR_URL "https://mirrors.huaweicloud.com/artifactory/cann-run/${SIMULATOR_VERSION}/inner/${CMAKE_SYSTEM_PROCESSOR}/${SIMULATOR_FILE}")
         message(STATUS "Pvmodel pkg not found in ${SIMULATOR_PKG}, downloading pvmodel from ${SIMULATOR_URL}")
         file(DOWNLOAD
             ${SIMULATOR_URL}

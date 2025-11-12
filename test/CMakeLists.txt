@@ -6,14 +6,14 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
-cmake_minimum_required(VERSION 3.14.1)
+cmake_minimum_required(VERSION 3.16.0)
+project(ascendc_tools_test)
 
 set(ASCENDC_TOOLS_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 set(CMAKE_MODULE_PATH
     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/module
     ${ASCENDC_TOOLS_ROOT_DIR}/cmake/module
-    ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/cmake/modules
     ${CMAKE_MODULE_PATH}
 )
 

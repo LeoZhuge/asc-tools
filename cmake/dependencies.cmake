@@ -31,15 +31,14 @@ set(CMAKE_MODULE_PATH
 )
 message(STATUS "CMAKE_MODULE_PATH            :${CMAKE_MODULE_PATH}")
 
+set(PVMODEL_PATH ${PROJECT_SOURCE_DIR}/libraries/simulator)
 
 find_package(alog MODULE REQUIRED)
 find_package(securec MODULE REQUIRED)
 find_package(mmpa MODULE REQUIRED)
 find_package(metadef MODULE REQUIRED)
 
-# if(ENABLE_TEST)
-#   find_package(pvmodel MODULE REQUIRED)
-# endif()
+find_package(pvmodel MODULE REQUIRED)
 # find_package(mmpa REQUIRED)
 # find_package(c_sec REQUIRED)
 # find_package(error_manager REQUIRED)

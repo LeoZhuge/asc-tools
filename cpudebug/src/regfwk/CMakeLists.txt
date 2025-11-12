@@ -6,6 +6,9 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
+cmake_minimum_required(VERSION 3.16.0)
+project(ascendc_stubreg)
+
 gen_intris(tar_intri
   ${CPULIB_GEN_DIR}/stub_fun.h
   ${CPULIB_GEN_DIR}/intri_fun.cc
@@ -26,7 +29,7 @@ if(BUILD_OPEN_PROJECT)
     ${CPULIB_SRC_DIR}/include
     ${CPULIB_SRC_DIR}/model/cpulib
     ${CPULIB_GEN_DIR}
-    # ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base # 3.1 4.2.1
+    ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base # 3.1 4.2.1
     ${ASCEND_CANN_PACKAGE_PATH}/include
     ${ASCEND_CANN_PACKAGE_PATH}/include/experiment/metadef
     ${ASCEND_CANN_PACKAGE_PATH}/include/base
@@ -44,11 +47,12 @@ else()
   )
 endif()
 
-target_link_libraries(tikicpulib_stubreg PRIVATE dl
+target_link_libraries(tikicpulib_stubreg PRIVATE
   $<BUILD_INTERFACE:intf_pub>
   $<BUILD_INTERFACE:tikcfw_headers>
   $<BUILD_INTERFACE:mmpa_headers>
   c_sec
+  dl
 )
 
 if(BUILD_OPEN_PROJECT)

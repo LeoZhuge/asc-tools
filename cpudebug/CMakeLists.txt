@@ -6,6 +6,9 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
+cmake_minimum_required(VERSION 3.16.0)
+project(ascendc_cpulib)
+
 if(BUILD_OPEN_PROJECT)
   set(ASCENDC_FRAMEWORK_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -19,6 +22,12 @@ if(BUILD_OPEN_PROJECT)
     $<BUILD_INTERFACE:${ASCEND_CANN_PACKAGE_PATH}/compiler/tikcpp/tikcfw/interface>
     $<BUILD_INTERFACE:${ASCEND_CANN_PACKAGE_PATH}/compiler/tikcpp/tikcfw/impl>
     $<BUILD_INTERFACE:${ASCEND_CANN_PACKAGE_PATH}/compiler/include>
+
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/utils>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/utils/impl/utils>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/utils/impl>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/utils/include>
+
     $<INSTALL_INTERFACE:include>
     $<INSTALL_INTERFACE:include/ascendc>
     $<INSTALL_INTERFACE:include/ascendc/include>
@@ -27,9 +36,9 @@ if(BUILD_OPEN_PROJECT)
     $<INSTALL_INTERFACE:include/ascendc/include/basic_api/interface>
   )
 
-  include(cmake/intf_pub_linux.cmake)
-  include(cmake/dependencies.cmake)
-  include(cmake/third_party/pvmodel.cmake)
+  # include(cmake/intf_pub_linux.cmake)
+  # include(cmake/dependencies.cmake)
+  # include(cmake/third_party/pvmodel.cmake)
 endif()
 
 set(PRODUCT_TYPE_LIST ascend610 ascend910 ascend310p ascend910B1 ascend310B1 ascend610Lite ascend910_9599 bs9sx2aa mc61am21aa mc62cm12aa)

@@ -6,8 +6,8 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
-project(tikcpp_ut)
-cmake_minimum_required(VERSION 3.14.1)
+cmake_minimum_required(VERSION 3.16.0)
+project(ascendc_ut)
 
 set(TIKCPP_PRODUCT_TYPE_LIST ascend910 ascend610 ascend310p ascend910B1_AIC ascend910B1_AIV ascend310B1 ascend610Lite ascend910_9599_AIV_BASIC
 ascend910_9599_AIV_FRAMEWORK ascend910_9599_AIV_MICRO ascend910_9599_AIV_SIMT ascend910_9599_AIC
@@ -24,7 +24,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(LOCAL_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(ASCENDC_SYS_DIR ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux)
 
-include(${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/cmake/dependencies.cmake)
+# include(${ASCENDC_TOOLS_ROOT_DIR}/cmake/dependencies.cmake)
 
 ####################################################################
 ####################################################################
@@ -465,6 +465,7 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
         c_sec
         mmpa
         error_manager
+        dl
         -Wl,--as-needed
     )
 
