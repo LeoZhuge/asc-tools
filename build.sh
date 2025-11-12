@@ -13,7 +13,7 @@ set -e
 
 CURRENT_DIR=$(dirname $(readlink -f ${BASH_SOURCE[0]}))
 BUILD_DIR=${CURRENT_DIR}/build
-OUTPUT_DIR=${CURRENT_DIR}/output
+OUTPUT_DIR=${CURRENT_DIR}/build_out
 USER_ID=$(id -u)
 CPU_NUM=$(($(cat /proc/cpuinfo | grep "^processor" | wc -l)))
 JOB_NUM="-j${CPU_NUM}"
@@ -21,11 +21,8 @@ ASAN="false"
 COV="false"
 CUSTOM_OPTION="-DCMAKE_INSTALL_PREFIX=${OUTPUT_DIR} -DBUILD_OPEN_PROJECT=ON -DCMAKE_BUILD_TYPE=Debug"
 
-export BASE_PATH=$(
-  cd "$(dirname $0)"
-  pwd
-)
 CANN_3RD_LIB_PATH=${CURRENT_DIR}/thirdparty
+SIMULATOR_LIB_PATH=${CURRENT_DIR}/thirdparty
 
 if [ "${USER_ID}" != "0" ]; then
     DEFAULT_TOOLKIT_INSTALL_DIR="${HOME}/Ascend/ascend-toolkit/latest"
@@ -48,7 +45,7 @@ function set_env()
 function clean()
 {
     if ls ${BUILD_DIR}/simulator*.tar.gz 1> /dev/null 2>&1; then
-        cp -r ${BUILD_DIR}/simulator*.tar.gz ${CANN_3RD_LIB_PATH}
+        cp -r ${BUILD_DIR}/simulator*.tar.gz ${SIMULATOR_LIB_PATH}
     fi
 
     if [ -n "${BUILD_DIR}" ];then
@@ -74,7 +71,7 @@ function cmake_config()
 function build()
 {
     local target="$1"
-    cmake --build . --target ${target} ${JOB_NUM} --verbose
+    cmake --build . --target ${target} ${JOB_NUM}
 }
 
 function build_package(){
@@ -154,7 +151,7 @@ else
     exit 1
 fi
 
-CUSTOM_OPTION="${CUSTOM_OPTION} -DASCEND_CANN_PACKAGE_PATH=${ASCEND_CANN_PACKAGE_PATH}  -DCANN_3RD_LIB_PATH=${CANN_3RD_LIB_PATH}"
+CUSTOM_OPTION="${CUSTOM_OPTION} -DASCEND_CANN_PACKAGE_PATH=${ASCEND_CANN_PACKAGE_PATH} -DCANN_3RD_LIB_PATH=${CANN_3RD_LIB_PATH}  -DSIMULATOR_LIB_PATH=${SIMULATOR_LIB_PATH}"
 
 set_env
 
@@ -167,16 +164,3 @@ if [ -n "${TEST}" ];then
 else
     build_package
 fi
-
-if [ ! -d "../build_out" ]; then
-    # 如果目录不存在，创建目录
-    mkdir -p "../build_out"
-    # 可选：检查创建是否成功
-    if [ $? -ne 0 ]; then
-        echo "Failed to create directory: build_out"
-        exit 1
-    fi
-fi
-
-cp ${OUTPUT_DIR}/*.run ../build_out/
-echo "Copy run from ${OUTPUT_DIR}/ to build_out/"

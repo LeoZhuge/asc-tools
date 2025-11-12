@@ -6,6 +6,9 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
+cmake_minimum_required(VERSION 3.16.0)
+project(ascendc_cceprint)
+
 gen_cce_stub(tar_cce ${CPULIB_GEN_DIR}/stub_fun.h
   ${CPULIB_GEN_DIR}/cce_stub.cc)
 add_dependencies(tar_cce tar_stub)

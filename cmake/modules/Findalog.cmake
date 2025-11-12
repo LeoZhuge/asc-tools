@@ -9,7 +9,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------
 
-if (slog_FOUND)
+if (alog_FOUND)
     message(STATUS "Package slog has been found.")
     return()
 endif()
@@ -17,7 +17,7 @@ endif()
 set(_cmake_targets_defined "")
 set(_cmake_targets_not_defined "")
 set(_cmake_expected_targets "")
-foreach(_cmake_expected_target IN ITEMS slog alog alog_headers)
+foreach(_cmake_expected_target IN ITEMS alog slog_headers)
     list(APPEND _cmake_expected_targets "${_cmake_expected_target}")
     if(TARGET "${_cmake_expected_target}")
         list(APPEND _cmake_targets_defined "${_cmake_expected_target}")
@@ -45,18 +45,18 @@ unset(_cmake_targets_defined)
 unset(_cmake_targets_not_defined)
 unset(_cmake_expected_targets)
 
-find_path(_INCLUDE_DIR
-    NAMES base/alog_pub.h
-    NO_CMAKE_SYSTEM_PATH
-    NO_CMAKE_FIND_ROOT_PATH)
+# find_path(_INCLUDE_DIR
+#     NAMES experiment/slog/toolchain/slog.h
+#     NO_CMAKE_SYSTEM_PATH
+#     NO_CMAKE_FIND_ROOT_PATH)
 
-find_library(slog_a_SHARED_LIBRARY
+find_library(slog_SHARED_LIBRARY
     NAMES libascendalog.so
     PATH_SUFFIXES lib64
     NO_CMAKE_SYSTEM_PATH
     NO_CMAKE_FIND_ROOT_PATH)
 
-find_library(alog_a_SHARED_LIBRARY
+find_library(alog_SHARED_LIBRARY
     NAMES libascendalog.so
     PATH_SUFFIXES lib64
     NO_CMAKE_SYSTEM_PATH
@@ -67,49 +67,49 @@ find_package_handle_standard_args(alog
     FOUND_VAR
         alog_FOUND
     REQUIRED_VARS
-        _INCLUDE_DIR
-        slog_a_SHARED_LIBRARY
-        alog_a_SHARED_LIBRARY
+        # _INCLUDE_DIR
+        slog_SHARED_LIBRARY
+        alog_SHARED_LIBRARY
 )
 
 if(alog_FOUND)
-    set(alog_a_INCLUDE_DIR "${_INCLUDE_DIR}")
+    # set(slog_INCLUDE_DIR "${_INCLUDE_DIR}/experiment")
     include(CMakePrintHelpers)
     message(STATUS "Variables in alog module:")
-    cmake_print_variables(alog_a_INCLUDE_DIR)
-    cmake_print_variables(slog_a_SHARED_LIBRARY)
-    cmake_print_variables(alog_a_SHARED_LIBRARY)
+    # cmake_print_variables(slog_INCLUDE_DIR)
+    cmake_print_variables(slog_SHARED_LIBRARY)
+    cmake_print_variables(alog_SHARED_LIBRARY)
 
     add_library(slog SHARED IMPORTED)
     set_target_properties(slog PROPERTIES
         INTERFACE_COMPILE_DEFINITIONS "LOG_CPP;PROCESS_LOG"
-        INTERFACE_LINK_LIBRARIES "alog_headers"
-        IMPORTED_LOCATION "${slog_a_SHARED_LIBRARY}"
+        INTERFACE_LINK_LIBRARIES "slog_headers"
+        IMPORTED_LOCATION "${slog_SHARED_LIBRARY}"
     )
 
     add_library(alog SHARED IMPORTED)
     set_target_properties(alog PROPERTIES
         INTERFACE_COMPILE_DEFINITIONS "LOG_CPP;PROCESS_LOG"
-        INTERFACE_LINK_LIBRARIES "alog_headers"
-        IMPORTED_LOCATION "${alog_a_SHARED_LIBRARY}"
+        INTERFACE_LINK_LIBRARIES "slog_headers"
+        IMPORTED_LOCATION "${alog_SHARED_LIBRARY}"
     )
 
-    add_library(alog_headers INTERFACE IMPORTED)
-    set_target_properties(alog_headers PROPERTIES
-        INTERFACE_INCLUDE_DIRECTORIES "${alog_a_INCLUDE_DIR};${alog_a_INCLUDE_DIR}/base"
-    )
+    add_library(slog_headers INTERFACE IMPORTED)
+    # set_target_properties(slog_headers PROPERTIES
+    #     INTERFACE_INCLUDE_DIRECTORIES "${slog_INCLUDE_DIR};${slog_INCLUDE_DIR}/slog;${slog_INCLUDE_DIR}/slog/toolchain"
+    # )
 
     include(CMakePrintHelpers)
-    cmake_print_properties(TARGETS slog
-        PROPERTIES INTERFACE_COMPILE_DEFINITIONS INTERFACE_LINK_LIBRARIES IMPORTED_LOCATION
-    )
+    # cmake_print_properties(TARGETS slog
+    #     PROPERTIES INTERFACE_COMPILE_DEFINITIONS INTERFACE_LINK_LIBRARIES IMPORTED_LOCATION
+    # )
     cmake_print_properties(TARGETS alog
         PROPERTIES INTERFACE_COMPILE_DEFINITIONS INTERFACE_LINK_LIBRARIES IMPORTED_LOCATION
     )
-    cmake_print_properties(TARGETS alog_headers
+    cmake_print_properties(TARGETS slog_headers
         PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
     )
 endif()
 
 # Cleanup temporary variables.
-set(_INCLUDE_DIR)
+# set(_INCLUDE_DIR)

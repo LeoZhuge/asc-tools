@@ -113,3 +113,46 @@ target_link_directories(intf_pub_aicpu INTERFACE)
 target_link_libraries(intf_pub_aicpu INTERFACE
   -lpthread
 )
+
+#########mmpa_headers#########
+
+### start 
+# find_path(_INCLUDE_DIR
+#     NAMES experiment/mmpa/mmpa_api.h
+#     NO_CMAKE_SYSTEM_PATH
+#     NO_CMAKE_FIND_ROOT_PATH)
+
+# set(mmpa_INCLUDE_DIR "${_INCLUDE_DIR}/experiment")
+
+# add_library(mmpa_headers INTERFACE IMPORTED)
+# set_target_properties(mmpa_headers PROPERTIES
+#     INTERFACE_INCLUDE_DIRECTORIES "${mmpa_INCLUDE_DIR};${mmpa_INCLUDE_DIR}/mmpa;${mmpa_INCLUDE_DIR}/mmpa/sub_inc"
+# )
+
+### end
+
+# #########metadef_headers#########
+
+# set(TILE_FWK_OPS_ROOT_PATH ${CMAKE_CURRENT_LIST_DIR})
+# set(metadef_PREFIX ${TILE_FWK_OPS_ROOT_PATH}/../../../../metadef)
+
+# add_library(metadef_headers INTERFACE IMPORTED)
+
+# target_include_directories(metadef_headers INTERFACE
+#     ${metadef_PREFIX}
+#     ${metadef_PREFIX}/inc
+#     ${metadef_PREFIX}/inc/common
+#     ${metadef_PREFIX}/inc/exe_graph
+#     ${metadef_PREFIX}/inc/external
+#     ${metadef_PREFIX}/inc/external/exe_graph/runtime
+#     ${metadef_PREFIX}/inc/external/ge
+#     ${metadef_PREFIX}/inc/graph
+#     ${metadef_PREFIX}/inc/graph/utils
+#     ${metadef_PREFIX}/inc/register
+#     ${metadef_PREFIX}/third_party/transformer
+#     ${metadef_PREFIX}/third_party/transformer/inc
+#     ${metadef_PREFIX}/graph
+#     ${metadef_PREFIX}/graph/debug
+#     ${metadef_PREFIX}/register
+#     ${metadef_PREFIX}/register/op_tiling
+# )

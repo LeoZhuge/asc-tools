@@ -6,16 +6,18 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
-if(BUILD_OPEN_PROJECT)
-    cmake_minimum_required(VERSION 3.16.0)
-    project(asc-tools)
 
-    find_package(Python3 3.7 COMPONENTS Interpreter)
+cmake_minimum_required(VERSION 3.16.0)
+project(asc-tools)
+
+if(BUILD_OPEN_PROJECT)
+    find_package(Python3 COMPONENTS Interpreter)
     set(HI_PYTHON ${Python3_EXECUTABLE})
 
     include(cmake/package.cmake)
     include(cmake/dependencies.cmake)
     include(cmake/intf_pub_linux.cmake)
+    include(cmake/third_party/pvmodel.cmake)
 endif()
 
 add_subdirectory(cpudebug)

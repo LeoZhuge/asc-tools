@@ -253,9 +253,6 @@ installOpPythonLocal() {
 
 installAllPythonLocal() {
 
-    installPyWhlLocal "hccl_parser-0.1-py3-none-any.whl"
-    [ $? -ne 0 ] && return 1
-
     installPyWhlLocal "msobjdump-0.1.0-py3-none-any.whl"
     [ $? -ne 0 ] && return 1
     installPyWhlLocal "show_kernel_debug_data-0.1.0-py3-none-any.whl"

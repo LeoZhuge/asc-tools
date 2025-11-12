@@ -6,7 +6,7 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
-cmake_minimum_required(VERSION 3.14.1)
+cmake_minimum_required(VERSION 3.16.0)
 project(tikcpp)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -160,7 +160,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             $<$<STREQUAL:${product_type},ascend610Lite>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
             $<$<STREQUAL:${product_type},bs9sx2aa>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
             $<$<STREQUAL:${product_type},mc61am21aa>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
-            # ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base  # 3.1 4.2.1
+            ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base  # 3.1 4.2.1
             ${ASCEND_CANN_PACKAGE_PATH}/include
             ${ASCEND_CANN_PACKAGE_PATH}/include/experiment/metadef
             ${ASCEND_CANN_PACKAGE_PATH}/include/base
@@ -197,6 +197,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
 
 
     target_compile_options(tikcpp_debug_${product_type} PRIVATE
+        -w
         -Wextra
         -Wfloat-equal
         -fPIC
@@ -237,7 +238,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend610Lite>:pem_davinci_ascend610Lite>
         $<$<STREQUAL:${product_type},bs9sx2aa>:pem_davinci_ascend610Lite>
         $<$<STREQUAL:${product_type},mc61am21aa>:pem_davinci_ascend610Lite>
-        $<$<NOT:$<STREQUAL:${TARGET_SYSTEM_NAME},Windows>>:error_manager>
+        # $<$<NOT:$<STREQUAL:${TARGET_SYSTEM_NAME},Windows>>:error_manager>
         -Wl,--as-needed
     )
 
