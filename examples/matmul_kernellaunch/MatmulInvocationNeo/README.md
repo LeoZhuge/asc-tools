@@ -1,4 +1,6 @@
 <!--声明：本文使用[Creative Commons License version 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)许可协议，转载、引用或修改等操作请遵循此许可协议。-->
+# Kernel直调执行  
+
 ## 目录结构介绍
 ```
 ├── MatmulInvocationNeo
@@ -29,11 +31,6 @@
   应用程序通过ASCENDC_CPU_DEBUG 宏区分代码逻辑运行于CPU侧还是NPU侧。
 
 ## 运行样例算子
-  - 打开样例目录   
-    以命令行方式下载样例代码，master分支为例。
-    ```bash
-    cd ${git_clone_path}/samples/operator/ascendc/0_introduction/11_matmul_kernellaunch/MatmulInvocationNeo
-    ```
   - 配置环境变量
 
     请根据当前环境上CANN开发套件包的[安装方式](https://hiascend.com/document/redirect/CannCommunityInstSoftware)，选择对应配置环境变量的命令。
@@ -56,9 +53,8 @@
     bash run.sh -r [RUN_MODE] -v  [SOC_VERSION]
     ```
     - RUN_MODE：编译方式，可选择CPU调试，NPU仿真，NPU上板。支持参数为[cpu / sim / npu]。
-    - SOC_VERSION：昇腾AI处理器型号，如果无法确定具体的[SOC_VERSION]，则在安装昇腾AI处理器的服务器执行npu-smi info命令进行查询，在查询到的“Name”前增加Ascend信息，例如"Name"对应取值为xxxyy，实际配置的[SOC_VERSION]值为Ascendxxxyy。支持以下产品型号：
-      - Atlas 推理系列产品AI Core
-      - Atlas A2训练系列产品/Atlas 800I A2推理产品
+    - SOC_VERSION：昇腾AI处理器型号，如果无法确定具体的[SOC_VERSION]，则在安装昇腾AI处理器的服务器执行npu-smi info命令进行查询，在查询到的“Name”前增加Ascend信息，例如"Name"对应取值为xxxyy，实际配置的[SOC_VERSION]值为Ascendxxxyy。支持的AI处理器：
+      - Ascend 910B
 
     示例如下，Ascendxxxyy请替换为实际的AI处理器型号。
 
@@ -69,6 +65,4 @@
 ## 更新说明
 | 时间       | 更新事项     |
 | ---------- | ------------ |
-| 2023/05/21 | 更新本readme |
-| 2024/07/31 | 修改本readme中的形状说明错误 |
-| 2024/11/11 | 样例目录调整 |
+| 2025/11/11 | 新增readme |

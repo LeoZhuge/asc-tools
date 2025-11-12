@@ -1,10 +1,12 @@
 <!--声明：本文使用[Creative Commons License version 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)许可协议，转载、引用或修改等操作请遵循此许可协议。-->
+# Matmul算子样例  
+
 ## 概述
 本样例介绍Matmul算子的核函数直调方法。
 
 ## 目录结构介绍
 ```
-└── 11_matmul_kernellaunch          // 使用核函数直调的方式调用Matmul自定义算子。
+└── matmul_kernellaunch          // 使用核函数直调的方式调用Matmul自定义算子。
     └── MatmulInvocationNeo         // Kernel Launch方式调用核函数样例。
 ```
 
@@ -37,32 +39,13 @@ C = A * B + Bias
 <tr><td rowspan="1" align="center">核函数名</td><td colspan="4" align="center">matmul_custom</td></tr>
 </table>
 
-## 支持的产品型号
-本样例支持如下产品型号：
-- Atlas 推理系列产品AI Core
-- Atlas A2训练系列产品/Atlas 800I A2推理产品
+## 支持的AI处理器
+- Ascend 910B
 
 ## 编译运行样例算子
-针对自定义算子工程，编译运行包含如下步骤：
-- 编译自定义算子工程；
-- 调用执行自定义算子；
-
-详细操作如下所示。
-
-### 1. 获取源码包
-编译运行此样例前，请参考[准备：获取样例代码](../README.md#codeready)获取源码包。
-
-### 2. 编译运行样例工程
-- [MatmulInvocationNeo样例运行](./MatmulInvocationNeo/README.md)
+详细操作请参考[MatmulInvocationNeo样例运行](./MatmulInvocationNeo/README.md)。
 
 ## 更新说明
 | 时间       | 更新事项                 |
 | ---------- | ------------------------ |
-| 2024/05/21 | 新增readme               |
-| 2024/05/27 | 更新readme               |
-| 2024/06/06 | 删除MatmulInvocation样例 |
-| 2024/11/11 | 样例目录调整 |
-
-## 已知issue
-
-  暂无
+| 2025/11/11 | 新增readme               |
