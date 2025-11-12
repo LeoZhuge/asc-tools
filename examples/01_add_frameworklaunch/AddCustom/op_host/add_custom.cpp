@@ -67,9 +67,7 @@ public:
         this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
         this->AICore()
             .SetTiling(optiling::TilingFunc)
-            .AddConfig("ascend910")
-            .AddConfig("ascend310p")
-            .AddConfig("ascend310b")
+            .AddConfig("ascend910c")
             .AddConfig("ascend910b");
     }
 };
