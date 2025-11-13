@@ -21,7 +21,6 @@
 #include <sstream>
 #include <sys/stat.h>
 #include "ascendc_tool_log.h"
-#include "op_build_params.h"
 
 namespace {
 using namespace std;
@@ -44,16 +43,6 @@ std::string ConvertName(const char* s)
     }
     return result;
 }
-
-void Split(const std::string& str, const char delimiter, std::vector<std::string>& result)
-{
-    std::stringstream ss(str);
-    std::string tmp;
-    while (std::getline(ss, tmp, delimiter)) {
-        result.push_back(tmp);
-    }
-}
-
 } // Anonymous Namespace
 
 namespace ops {
@@ -899,7 +888,6 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
     outfile << "uint32_t socSupportList[] = {";
     string str;
     std::map<ge::AscendString, OpAICoreConfig> map = opDef.AICore().GetAICoreConfigs();
-    std::unordered_set<std::string> socSupportSet;
     const std::string opType = opDef.GetOpType().GetString();
     for (auto iter = map.begin(); iter != map.end(); ++iter) {
         std::string socVer = iter->first.GetString();
@@ -907,38 +895,15 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
         if (it == SOC_SUPPORT_MAP.end()) {
             std::string soc = "Invalid socVersion ";
             soc.append(socVer);
-            soc += " of op " + opType +
-                ", please check whether AddConfig are correctly configured in Opdef.";
+            soc += " of op " + opType;
             Generator::SetErrorMessage(soc);
             return;
         }
-        socSupportSet.insert(it->second);
         str.append(it->second);
         if (iter != std::prev(map.end())) {
             str.append(",");
         }
         socSupportListLen++;
-    }
-    auto computeUnitCfg = opbuild::Params::GetInstance().Optional("compute_unit");
-    if (computeUnitCfg.size() != 0) {
-        std::vector<std::string> computeUnits;
-        Split(computeUnitCfg, ';', computeUnits);
-        for (uint32_t i = 0; i < computeUnits.size(); ++i) {
-            std::string socVer = computeUnits[i];
-            auto it = SOC_SUPPORT_MAP.find(socVer);
-            if (it == SOC_SUPPORT_MAP.end()) {
-                std::string soc = "Invalid socVersion ";
-                soc.append(socVer);
-                soc += " of op " + opType;
-                Generator::SetErrorMessage(soc);
-                return;
-            }
-            if (socSupportSet.find(it->second) == socSupportSet.end()) {
-                str.append(",");
-                str.append(it->second);
-                socSupportListLen++;
-            }
-        }
     }
     outfile << str;
     outfile << "};\n";
@@ -1093,10 +1058,7 @@ void AclnnOpGenerator::AclnnOpGenOpSupportListAll(OpDef& opDef, ofstream& outfil
     if (socSize == 0U) {
         std::string localopType = opDef.GetOpType().GetString();
         Generator::SetErrorMessage(
-            "The soc version of op " + localopType + 
-            " is not configured, at least one soc version must be configured."
-            " Check whether the soc version is added to the op proto type"
-            " definition in the host implementation(Opdef, through AddConfig).");
+            "The soc version of op " + localopType + " is not configured, at least one soc version must be configured.");
         return;
     }
     outfile << "OpSocSupportInfo opSocSupportList[" << socSize << "] = {";
