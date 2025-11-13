@@ -46,7 +46,6 @@ unset(_cmake_targets_not_defined)
 unset(_cmake_expected_targets)
 
 find_path(_INCLUDE_DIR
-    # NAMES mmpa/mmpa_api.h # 3.1 4.2.1
     NAMES mmpa/mmpa_api.h
     PATH_SUFFIXES experiment
     NO_CMAKE_SYSTEM_PATH
@@ -75,7 +74,6 @@ find_package_handle_standard_args(mmpa
 )
 
 if(mmpa_FOUND)
-    # set(mmpa_INCLUDE_DIR "${_INCLUDE_DIR}")  # 3.1 4.2.1
     set(mmpa_INCLUDE_DIR "${_INCLUDE_DIR}")
     include(CMakePrintHelpers)
     message(STATUS "Variables in mmpa module:")

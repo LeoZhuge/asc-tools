@@ -12,6 +12,19 @@ set -x CUR_DIR (realpath (dirname (status --current-filename)))
 
 # shell_include("build/release/scripts/package/setenv_common.fish")
 
+function prepend_env
+    set -l name $argv[1]
+    set -l value $argv[2..-1]
+    set -l MYPATH
+    set -l path
+    for path in $$name
+        if not contains "$path" $value
+            set MYPATH $MYPATH $path
+        end
+    end
+    set -gx $name $value $MYPATH
+end
+
 function get_install_dir
     set -lx version_dir (cat "$CUR_DIR/../version.info" | grep "version_dir" | cut -d"=" -f2)
     if test "-$version_dir" = "-"

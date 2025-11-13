@@ -101,7 +101,6 @@ find_package_handle_standard_args(pvmodel_ascend910
 )
 
 if(pvmodel_ascend910_FOUND)
-# if(1)
     message(STATUS "Variables in pvmodel module:")
     cmake_print_variables(ascend910_LIBRARY)
     cmake_print_variables(ascend310p_LIBRARY)

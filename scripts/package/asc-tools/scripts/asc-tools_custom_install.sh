@@ -209,7 +209,7 @@ createPythonLocalDirSoftlink() {
 
 installPyWhlLocal() {
     local _whl_name="$1"
-    local _py_whl_path="$install_path/$PACKAGE/tools/$_whl_name"
+    local _py_whl_path="$install_path/tools/$_whl_name"
     local _py_install_path="$install_path/python/site-packages"
 
     local _temp_install_path="$_py_install_path/temp"

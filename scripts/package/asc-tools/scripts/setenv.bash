@@ -11,6 +11,22 @@ CUR_DIR=`dirname ${BASH_SOURCE[0]}`
 
 # shell_include("build/release/scripts/package/setenv_common.bash")
 
+prepend_env() {
+    local name="$1"
+    local value="$2"
+    local env_value="$(eval echo "\${${name}}" | tr ':' '\n' | grep -v "^${value}$" | tr '\n' ':' | sed 's/:$/\n/')"
+    if [ "$env_value" = "" ]; then
+        read $name <<EOF
+$value
+EOF
+    else
+        read $name <<EOF
+$value:$env_value
+EOF
+    fi
+    export $name
+}
+
 version_dir=`cat "$CUR_DIR/../version.info" | grep "version_dir" | cut -d"=" -f2`
 if [ -z "$version_dir" ]; then
     INSTALL_DIR=`realpath ${CUR_DIR}/../..`
