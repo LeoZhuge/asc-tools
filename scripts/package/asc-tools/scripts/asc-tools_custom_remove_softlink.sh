@@ -68,8 +68,24 @@ removeToolSoftLink()
         [ -L "$_src_dir/$tool_file" ] && continue
         removeSoftLink "$_dst_dir" "$tool_file"
     done
-    if [ -d "$_install_path/$_latest_dir/tools" ]; then
-        rm -f "$install_path/$latest_dir/tools"
+    if [ -d "$install_path/$latest_dir/tools/ascendc_tools" ]; then
+        if [ -z "$(ls -A "$install_path/$latest_dir/tools/ascendc_tools")" ]; then
+            rm -f "$install_path/$latest_dir/tools/ascendc_tools/"
+        else
+            rm -f "$install_path/$latest_dir/tools/ascendc_tools/ascendc_npuchk_report.py"
+        fi
+    fi
+    if [ -d "$install_path/$latest_dir/tools/msobjdump" ]; then
+        rm -f "$install_path/$latest_dir/tools/msobjdump"
+    fi
+    if [ -d "$install_path/$latest_dir/tools/opbuild" ]; then
+        rm -f "$install_path/$latest_dir/tools/opbuild"
+    fi
+    if [ -d "$install_path/$latest_dir/tools/show_kernel_debug_data" ]; then
+        rm -f "$install_path/$latest_dir/tools/show_kernel_debug_data"
+    fi
+    if [ -d "$install_path/$latest_dir/tools/tikicpulib" ]; then
+        rm -f "$install_path/$latest_dir/tools/tikicpulib"
     fi
 }
 
