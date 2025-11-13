@@ -20,13 +20,13 @@
 #include "op_generator_factory.h"
 #include "ascendc_tool_log.h"
 #include "op_build_error_codes.h"
+#include "op_build_params.h"
 
 namespace {
-constexpr uint32_t ARG_NUM_BIN = 0;
 constexpr uint32_t ARG_NUM_LIB = 1;
 constexpr uint32_t ARG_NUM_PATH = 2;
 constexpr uint32_t ARG_NUM_VALID = 3;
-const std::string DEFAULT_CPU_MODE = "--aicore";
+constexpr uint32_t ARG_NUM_MAX = 16;
 }
 
 #ifndef UT_TEST
@@ -35,18 +35,18 @@ int main(int argc, char* argv[])
 #else
 int opbuild_main(int argc, std::vector<std::string> args)
 {
-    char* argv[argc];
+    char* argv[ARG_NUM_MAX];
     for (int ind = 0; ind < args.size() && ind < argc; ind++) {
         argv[ind] = (char*)args[ind].c_str();
     }
 #endif
-    if (static_cast<uint32_t>(argc) < ARG_NUM_VALID) {
-        ASCENDLOGE("usage: %s <op shared library> <output directory>", argv[ARG_NUM_BIN]);
+    if (!opbuild::Params::GetInstance().Parse(argc, argv)) {
         return 1;
     }
-    void* handle = dlopen(argv[ARG_NUM_LIB], RTLD_NOW | RTLD_GLOBAL);
+
+    void* handle = dlopen(opbuild::Params::GetInstance().Required(ARG_NUM_LIB).c_str(), RTLD_NOW | RTLD_GLOBAL);
     if (!handle) {
-        ASCENDLOGE("dlopen error : [%s] : %s", argv[ARG_NUM_LIB], dlerror());
+        ASCENDLOGE("dlopen error : [%s] : %s", opbuild::Params::GetInstance().Required(ARG_NUM_LIB).c_str(), dlerror());
         return 1;
     }
     auto& allOps = ops::GeneratorFactory::FactoryGetAllOp();
@@ -64,35 +64,30 @@ use the PascalCase format.", opType.c_str());
         }
         stdOps.emplace_back(opType);
     }
-    opbuild::Status result = ops::GeneratorFactory::SetGenPath(static_cast<const char*>(argv[ARG_NUM_PATH]));
+    opbuild::Status result = ops::GeneratorFactory::SetGenPath(opbuild::Params::GetInstance().Required(ARG_NUM_PATH).c_str());
     if (result == opbuild::OPBUILD_FAILED) {
         dlclose(handle);
         ASCENDLOGE("set generate path failed!");
         return 1;
     }
-    opbuild::Status resultCPUMode = ops::GeneratorFactory::SetCPUMode(DEFAULT_CPU_MODE);
-    for (int i = ARG_NUM_VALID; i < argc; ++i) {
-        ASCENDLOGE("usage: <bin> <op shared library> <default directory> <mode> <output directory>");
-        std::string arg = argv[i];
-        if (arg.substr(0, 2) == "--" && arg.find("=") == std::string::npos) {
-            resultCPUMode = ops::GeneratorFactory::SetCPUMode(arg);
-            if (resultCPUMode == opbuild::OPBUILD_FAILED) {
-                dlclose(handle);
-                ASCENDLOGE("set generate mode failed!");
-                return 1;
-            }
-        } else if (arg.substr(0, 2) == "--" && arg.find("=") != std::string::npos) {
-            size_t eqPos = arg.find("=");
-            std::string key = arg.substr(0, eqPos);
-            std::string value = arg.substr(eqPos + 1);
-            if (key == "--output_file") {
-                opbuild::Status resultOut = ops::GeneratorFactory::SetGenPath(value);
-                if (resultOut == opbuild::OPBUILD_FAILED) {
-                    dlclose(handle);
-                    ASCENDLOGE("set output file path faield!");
-                    return 1;
-                }
-            }
+    (void)ops::GeneratorFactory::SetCPUMode("--aicore");
+    auto cpuMode = opbuild::Params::GetInstance().Optional("cpu_mode");
+    if (cpuMode != "") {
+        opbuild::Status resultCPUMode = ops::GeneratorFactory::SetCPUMode(cpuMode);
+        if (resultCPUMode == opbuild::OPBUILD_FAILED) {
+            dlclose(handle);
+            ASCENDLOGE("set cpu mode failed!");
+            return 1;
+        }
+    }
+
+    auto outputFile = opbuild::Params::GetInstance().Optional("output_file");
+    if (outputFile != "") {
+        opbuild::Status resultOut = ops::GeneratorFactory::SetGenPath(outputFile);
+        if (resultOut == opbuild::OPBUILD_FAILED) {
+            dlclose(handle);
+            ASCENDLOGE("set output file path faield!");
+            return 1;
         }
     }
     result = ops::GeneratorFactory::Build(stdOps);

@@ -14,11 +14,14 @@
  */
 
 #include <fstream>
+#include <sstream>
 #include <cctype>
 #include <unordered_map>
 #include <limits.h>
+#include <set>
 #include "ascendc_tool_log.h"
 #include "op_cfg_generator.h"
+#include "op_build_params.h"
 
 namespace ops {
 std::string CfgGenerator::GetDataTypeName(const ge::DataType& type) const
@@ -394,6 +397,46 @@ void CfgGenerator::GenMC2Info(std::ofstream& outfile, std::vector<ge::AscendStri
     outfile << "mc2.ctx=" << mc2Cfg << std::endl;
 }
 
+void Split(const std::string& str, const char delimiter, std::vector<std::string>& result)
+{
+    std::stringstream ss(str);
+    std::string tmp;
+    while (std::getline(ss, tmp, delimiter)) {
+        result.push_back(tmp);
+    }
+}
+
+void CfgGenerator::ParseSingleComputeUnitOfOp(OpDef& opsDef, std::string& opType, OpAICoreConfig& aicoreConfig,
+    bool enableFallBack, std::ofstream& outfile) const
+{
+    outfile << "[" << opsDef.GetOpType().GetString() << "]" << std::endl;
+    std::vector<OpParamDef> inputs = opsDef.GetMergeInputs(aicoreConfig);
+    std::vector<OpParamDef> outputs = opsDef.GetMergeOutputs(aicoreConfig);
+    GenParamInfo(outfile, inputs, false);
+    GenParamInfo(outfile, outputs, true);
+    GenAttrInfo(outfile, opsDef.GetAttrs());
+    GenExtendInfo(outfile, aicoreConfig, enableFallBack);
+    GenImplFile(outfile, opType, aicoreConfig);
+    std::vector<ge::AscendString> mc2Grps = opsDef.MC2().GetHcclGroups();
+    if (mc2Grps.size() != 0) {
+        GenMC2Info(outfile, mc2Grps);
+    }
+}
+
+void CfgGenerator::GetOutFilePtr(std::string& genPath, std::string& socVer, std::ofstream& outfile,
+    const std::string resolvedGenPath, std::map<std::string, std::string>& cfgFileStreams) const
+{
+    std::string cfgFileName = genPath + "/aic-" + socVer + "-ops-info.ini";
+    std::string realCfgFile = std::string(resolvedGenPath) + "/aic-" + socVer + "-ops-info.ini";
+    auto iter = cfgFileStreams.find(cfgFileName);
+    if (iter == cfgFileStreams.end()) {
+        cfgFileStreams.emplace(cfgFileName, cfgFileName);
+        outfile.open(realCfgFile, std::ofstream::out | std::ofstream::trunc);
+    } else {
+        outfile.open(realCfgFile, std::ofstream::out | std::ofstream::app);
+    }
+}
+
 opbuild::Status CfgGenerator::GenerateCode(void)
 {
     std::string genPath;
@@ -408,38 +451,69 @@ opbuild::Status CfgGenerator::GenerateCode(void)
     std::vector<std::string> ops = this->GetAllOp();
     std::map<std::string, std::string> cfgFileStreams;
     
+    auto computeUnitCfg = opbuild::Params::GetInstance().Optional("compute_unit");
+    ASCENDLOGI("Compute unit cfg is %s ", computeUnitCfg.c_str());
+    if (computeUnitCfg.size() == 0) {
+        for (auto op : ops) {
+            OpDef opsDef = OpDefFactory::OpDefCreate(op.c_str());
+            bool enableFallBack = opsDef.IsEnableFallBack();
+            for (auto& aicoreItem : opsDef.AICore().GetAICoreConfigs()) {
+                std::string socVer = aicoreItem.first.GetString();
+                OpAICoreConfig aicoreConfig = aicoreItem.second;
+                std::ofstream outfile;
+                GetOutFilePtr(genPath, socVer, outfile, std::string(resolvedGenPath), cfgFileStreams);
+                ParseSingleComputeUnitOfOp(opsDef, op, aicoreConfig, enableFallBack, outfile);
+                outfile.close();
+            }
+        }
+        ASCENDLOGI("Cfg GenerateCode end!");
+        return opbuild::OPBUILD_SUCCESS;
+    }
+
+    std::vector<std::string> computeUnits;
+    Split(computeUnitCfg, ';', computeUnits);
+    static const std::set<std::string> validSocVer = {
+        "ascend310b",
+        "ascend310p",
+        "ascend610",
+        "ascend610lite",
+        "ascend910_95",
+        "ascend910_93",
+        "ascend910_55",
+        "ascend910",
+        "ascend910b",
+        "bs9sx1a",
+        "bs9sx2a",
+        "mc61am21a",
+        "mc62cm12a",
+        "ascend910_96",
+    };
+ 
     for (auto op : ops) {
         OpDef opsDef = OpDefFactory::OpDefCreate(op.c_str());
         bool enableFallBack = opsDef.IsEnableFallBack();
-        for (auto& aicoreItem : opsDef.AICore().GetAICoreConfigs()) {
-            std::string socVer = aicoreItem.first.GetString();
-            OpAICoreConfig aicoreConfig = aicoreItem.second;
-            std::ofstream outfile;
-            std::string cfgFileName = genPath + "/aic-" + socVer + "-ops-info.ini";
-            std::string realCfgFile = std::string(resolvedGenPath) + "/aic-" + socVer + "-ops-info.ini";
-            auto iter = cfgFileStreams.find(cfgFileName);
-            if (iter == cfgFileStreams.end()) {
-                cfgFileStreams.emplace(cfgFileName, cfgFileName);
-                outfile.open(realCfgFile, std::ofstream::out | std::ofstream::trunc);
+        auto allAICoreConfig = opsDef.AICore().GetAICoreConfigs();
+        for (uint32_t i = 0; i < computeUnits.size(); ++i) {
+            auto socVer = computeUnits[i];
+            if (validSocVer.find(socVer) == validSocVer.end()) {
+                ASCENDLOGE("Invlid soc version %s\n", socVer.c_str());
+                return opbuild::OPBUILD_FAILED;
+            }
+            ge::AscendString curCompUnit(socVer.c_str());
+            auto cfgIter = allAICoreConfig.find(curCompUnit);
+            OpAICoreConfig aicoreConfig;
+            if (cfgIter == allAICoreConfig.end()) {
+                aicoreConfig = OpAICoreConfig(socVer.c_str());
             } else {
-                outfile.open(realCfgFile, std::ofstream::out | std::ofstream::app);
+                aicoreConfig = cfgIter->second;
             }
-            outfile << "[" << opsDef.GetOpType().GetString() << "]" << std::endl;
-            std::vector<OpParamDef> inputs = opsDef.GetMergeInputs(aicoreConfig);
-            std::vector<OpParamDef> outputs = opsDef.GetMergeOutputs(aicoreConfig);
-            GenParamInfo(outfile, inputs, false);
-            GenParamInfo(outfile, outputs, true);
-            GenAttrInfo(outfile, opsDef.GetAttrs());
-            GenExtendInfo(outfile, aicoreConfig, enableFallBack);
-            GenImplFile(outfile, op, aicoreConfig);
-            std::vector<ge::AscendString> mc2Grps = opsDef.MC2().GetHcclGroups();
-            if (mc2Grps.size() != 0) {
-                GenMC2Info(outfile, mc2Grps);
-            }
+            std::ofstream outfile;
+            GetOutFilePtr(genPath, socVer, outfile, std::string(resolvedGenPath), cfgFileStreams);
+            ParseSingleComputeUnitOfOp(opsDef, op, aicoreConfig, enableFallBack, outfile);
             outfile.close();
         }
     }
-    ASCENDLOGI("Cfg GenerateCode end!");
+    ASCENDLOGI("Cfg Generator of compute unit config %s end", computeUnitCfg.c_str());
     return opbuild::OPBUILD_SUCCESS;
 }
 
