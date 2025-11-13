@@ -79,8 +79,26 @@ createToolSoftLink()
         [ -L "$_src_dir/$tool_file" ] && continue
         createSoftLink "$_src_dir" "$_dst_dir" "$tool_file"
     done
-    if [ -d "$_install_path/$_version_dir/tools" ] && [ ! -d "$_install_path/$_latest_dir/tools" ]; then
-        ln -sr "$_install_path/$_version_dir/tools" "$_install_path/$_latest_dir/tools"
+    if [ -d "$install_path/$version_dir/tools" ]; then
+        if [ ! -d "$install_path/$latest_dir/tools" ]; then
+            mkdir -p "$install_path/$latest_dir/tools"
+        fi
+        if [ ! -d "$install_path/$latest_dir/tools/ascendc_tools" ]; then
+            mkdir -p "$install_path/$latest_dir/tools/ascendc_tools"
+        fi
+        ln -sr "$install_path/$version_dir/tools/ascendc_tools/ascendc_npuchk_report.py" "$install_path/$latest_dir/tools/ascendc_tools/ascendc_npuchk_report.py"
+        if [ ! -d "$install_path/$latest_dir/tools/msobjdump" ]; then
+            ln -sr "$install_path/$version_dir/tools/msobjdump" "$install_path/$latest_dir/tools/msobjdump"
+        fi
+        if [ ! -d "$install_path/$latest_dir/tools/opbuild" ]; then
+            ln -sr "$install_path/$version_dir/tools/opbuild" "$install_path/$latest_dir/tools/opbuild"
+        fi
+        if [ ! -d "$install_path/$latest_dir/tools/show_kernel_debug_data" ]; then
+            ln -sr "$install_path/$version_dir/tools/show_kernel_debug_data" "$install_path/$latest_dir/tools/show_kernel_debug_data"
+        fi
+        if [ ! -d "$install_path/$latest_dir/tools/tikicpulib" ]; then
+            ln -sr "$install_path/$version_dir/tools/tikicpulib" "$install_path/$latest_dir/tools/tikicpulib"
+        fi
     fi
 }
 
