@@ -16,12 +16,6 @@ if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
 endif()
 
-# if (IS_DIRECTORY "${CANN_3RD_LIB_PATH}/eigen")
-#   set(MAKESELF_URL "${CANN_3RD_LIB_PATH}/eigen")
-# else()
-#   set(MAKESELF_URL "https://gitcode.com/cann-src-third-party/eigen/releases/download/3.4.0/eigen-3.4.0.tar.gz")
-# endif()
-
 # 默认配置的makeself还是不存在则下载
 if (NOT EXISTS "${MAKESELF_PATH}/makeself-header.sh" OR NOT EXISTS "${MAKESELF_PATH}/makeself.sh")
     set(MAKESELF_URL "https://gitcode.com/cann-src-third-party/makeself/releases/download/release-2.5.0-patch1.0/makeself-release-2.5.0-patch1.tar.gz")
@@ -31,7 +25,6 @@ if (NOT EXISTS "${MAKESELF_PATH}/makeself-header.sh" OR NOT EXISTS "${MAKESELF_P
     FetchContent_Declare(
         ${MAKESELF_NAME}
         URL ${MAKESELF_URL}
-        # URL_HASH SHA256=bfa730a5763cdb267904a130e02b2e48e464986909c0733ff1c96495f620369a
         DOWNLOAD_DIR ${CANN_3RD_PKG_PATH}
         SOURCE_DIR "${MAKESELF_PATH}"  # 直接解压到此目录
     )
