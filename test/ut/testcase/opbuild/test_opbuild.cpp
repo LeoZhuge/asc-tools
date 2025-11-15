@@ -1165,6 +1165,7 @@ TEST_F(TEST_OPBUILD, GenMc2Failed01)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1179,12 +1180,12 @@ TEST_F(TEST_OPBUILD, GenMc2Failed02)
     opDef.MC2().HcclGroup({"groupTestOptional"});
     std::vector<std::string> name = {"groupTestOptional"};
     std::vector<int32_t> attrTypes = {0};
- 
+
     std::vector<std::string> opsvec({"MC2TestNameFail"});
     AclnnOpGenerator opGen(opsvec);
     opGen.AclnnOpGenCodeHcclGroup(opDef, name, attrTypes, outfile);
     outfile.close();
- 
+
     std::vector<std::string> errMessage = Generator::GetErrorMessage();
     bool hasErrorMessage = false;
     const std::string err =
@@ -1193,6 +1194,7 @@ TEST_F(TEST_OPBUILD, GenMc2Failed02)
         std::cout << errMessage[i] << std::endl;
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1214,12 +1216,12 @@ TEST_F(TEST_OPBUILD, GenMc2Failed03)
     opDef.MC2().HcclServerType((HcclServerType)5, "ascend910b");
     std::vector<std::string> name = {"groupTestOptional"};
     std::vector<int32_t> attrTypes = {0};
- 
+
     std::vector<std::string> opsvec({"MC2TestHcclServerTypeFail"});
     AclnnOpGenerator opGen(opsvec);
     opGen.AclnnOpGenHcclServerTypeList(opDef, outfile);
     outfile.close();
- 
+
     std::vector<std::string> errMessage = Generator::GetErrorMessage();
     bool hasErrorMessage = false;
     const std::string err =
@@ -1228,6 +1230,7 @@ TEST_F(TEST_OPBUILD, GenMc2Failed03)
         std::cout << errMessage[i] << std::endl;
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1247,10 +1250,14 @@ TEST_F(TEST_OPBUILD, AclnnGenFailedWithoutSoc)
     std::vector<std::string> errMessage = Generator::GetErrorMessage();
     bool hasErrorMessage = false;
     const std::string err =
-        "The soc version of op TestFail is not configured, at least one soc version must be configured.";
+        "The soc version of op TestFail is not configured,"
+        " at least one soc version must be configured."
+        " Check whether the soc version is added to the op proto type"
+        " definition in the host implementation(Opdef, through AddConfig).";
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1274,6 +1281,7 @@ TEST_F(TEST_OPBUILD, AclnnGenVersionFailed01)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1298,6 +1306,7 @@ TEST_F(TEST_OPBUILD, AclnnGenVersionFailed02)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1321,6 +1330,7 @@ TEST_F(TEST_OPBUILD, AclnnGenVersionFailed03)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1348,6 +1358,7 @@ TEST_F(TEST_OPBUILD, AclnnGenValudeDependFailed01)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1376,6 +1387,7 @@ TEST_F(TEST_OPBUILD, AclnnGenValudeDependFailed02)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1404,6 +1416,7 @@ TEST_F(TEST_OPBUILD, AclnnGenValudeDependFailed03)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1431,6 +1444,7 @@ TEST_F(TEST_OPBUILD, AclnnGenScalarFailed02)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1457,6 +1471,7 @@ TEST_F(TEST_OPBUILD, AclnnGenAttrFailed01)
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1478,10 +1493,12 @@ TEST_F(TEST_OPBUILD, AclnnInvalidsocVersion)
 
     std::vector<std::string> errMessage = Generator::GetErrorMessage();
     bool hasErrorMessage = false;
-    const std::string err = "Invalid socVersion ascend510 of op ErrorSoc";
+    const std::string err = "Invalid socVersion ascend510 of op ErrorSoc, "
+                            "please check whether AddConfig are correctly configured in Opdef.";
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
     }
     EXPECT_TRUE(hasErrorMessage);
@@ -1495,9 +1512,11 @@ void setInputHasErrorMessage(bool &hasErrorMessage, std::vector<std::string> err
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
         if (errMessage[i] == errMsg) {
             hasErrorMessage = true;
+            break;
         }
     }
     return;
@@ -1529,9 +1548,11 @@ void setOutputHasErrorMessage(bool &hasErrorMessage, std::vector<std::string> er
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
+            break;
         }
         if (errMessage[i] == errMsg) {
             hasErrorMessage = true;
+            break;
         }
     }
     return;

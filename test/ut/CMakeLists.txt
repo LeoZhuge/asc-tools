@@ -511,6 +511,7 @@ add_executable(tikcpp_utest_opbuild
     ${LOCAL_DIR}/main.cpp
     ${LOCAL_DIR}/testcase/opbuild/test_opbuild.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_build.cpp
+    ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_build_params.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_generator.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_generator_factory.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_cfg_generator.cpp
