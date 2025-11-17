@@ -1,4 +1,4 @@
-# 02_npu_check
+# npu_check
 
 ## 概述
 
@@ -6,7 +6,7 @@ Ascend C Tools提供了npu check工具，用于检查Kernel源码实现逻辑，
 
 ## 环境准备
 
-请参考[快速入门](快速入门.md)完成环境准备
+请参考[快速入门](00_quick_start.md)完成环境准备
 
 ## 使用方法
 
@@ -99,7 +99,7 @@ npu check对内存读写、指令同步、Tensor操作的合法性进行检测�
 
 ### 步骤一
 
-参考[01_cpu_debug](01_cpu_debug.md)一键式构造CPU域可执行文件并执行，xxx_npuchk.log文件保存在执行路径下npuchk文件夹中。
+参考[cpu_debug](01_cpu_debug.md)一键式构造CPU域可执行文件并执行，xxx_npuchk.log文件保存在执行路径下npuchk文件夹中。
 
 ``` bash
 # SOC_VERSION：昇腾AI处理器型号

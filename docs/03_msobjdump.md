@@ -8,7 +8,7 @@
 
 ## 工具安装
 
-本工具跟随CANN软件包发布，请参考[环境搭建](快速入门.md)进行使用工具前必要的环境准备。  
+本工具跟随CANN软件包发布，请参考[环境搭建](00_quick_start.md)进行使用工具前必要的环境准备。  
 执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
 ```
 msobjdump -h
@@ -35,7 +35,7 @@ msobjdump -h
     --list-elf <elf_file>为可选，获取ELF文件中包含的device信息文件列表，并打印显示。
 
 ## 使用样例（Kernel直调算子工程）
-以[matmul_kernellaunch](../examples/matmul_kernellaunch/)算子为例（NPU模式），假设\${cmake_install_dir}为算子Cmake编译产物根目录，目录结构如下。
+以[matmul_kernellaunch](../examples/02_matmul_kernellaunch/README.md)算子为例（NPU模式），假设\${cmake_install_dir}为算子Cmake编译产物根目录，目录结构如下。
 
 ```
 out
