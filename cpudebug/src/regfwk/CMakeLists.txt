@@ -30,7 +30,7 @@ if(BUILD_OPEN_PROJECT)
     ${CPULIB_SRC_DIR}/include
     ${CPULIB_SRC_DIR}/model/cpulib
     ${CPULIB_GEN_DIR}
-    ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base # 3.1 4.2.1
+    ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base
     ${ASCEND_CANN_PACKAGE_PATH}/include
     ${ASCEND_CANN_PACKAGE_PATH}/include/experiment/metadef
     ${ASCEND_CANN_PACKAGE_PATH}/include/base
