@@ -34,6 +34,8 @@ else()
 
     execute_process(
         COMMAND mkdir -p ${PVMODEL_PATH}
+    )
+    execute_process(
         COMMAND chmod 755 -R ${PVMODEL_PATH}
         COMMAND tar -xf ${SIMULATOR_PKG} --overwrite --strip-components=1 -C ${PVMODEL_PATH}
     )
