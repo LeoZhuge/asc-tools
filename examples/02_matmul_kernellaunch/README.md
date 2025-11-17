@@ -6,7 +6,7 @@
 
 ## 目录结构介绍
 ```
-└── matmul_kernellaunch          // 使用核函数直调的方式调用Matmul自定义算子。
+└── 02_matmul_kernellaunch          // 使用核函数直调的方式调用Matmul自定义算子。
     └── MatmulInvocationNeo         // Kernel Launch方式调用核函数样例。
 ```
 
