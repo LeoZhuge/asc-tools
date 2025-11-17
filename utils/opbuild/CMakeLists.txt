@@ -7,14 +7,7 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
-#cmake_minimum_required(VERSION 3.5.1)
-#project(opbuild)
-#
-#set(PKG_PATH /home/wk/code/c85/runtime/lib/runtime CACHE PATH "pkg path")
-#set(CMAKE_INSTALL_PREFIX ${CMAKE_CURRENT_LIST_DIR}/..)
-#
-#message(STATUS "install directory: ${CMAKE_INSTALL_PREFIX}")
-#
+
 cmake_minimum_required(VERSION 3.16.0)
 project(opbuild)
 
@@ -24,12 +17,11 @@ add_executable(op_build op_build.cpp op_generator.cpp op_generator_factory.cpp o
   op_build_params.cpp
 )
 
-#target_compile_options(op_build PRIVATE -g -D_GLIBCXX_USE_CXX11_ABI=0)
 target_compile_options(op_build PRIVATE -Wextra -Wfloat-equal -fno-common)
 
 if(BUILD_OPEN_PROJECT)
   target_include_directories(op_build PRIVATE
-    ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base # 3.1 4.2.1
+    ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base
     ${ASCEND_CANN_PACKAGE_PATH}/include
     ${ASCEND_CANN_PACKAGE_PATH}/include/experiment
     ${ASCEND_CANN_PACKAGE_PATH}/include/base
@@ -47,13 +39,10 @@ else()
   )
 endif()
 
-#target_link_directories(op_build PRIVATE ${PKG_PATH}/lib64 ${CMAKE_INSTALL_PREFIX}/lib)
-#target_link_libraries(op_build PRIVATE op_def graph graph_base register dl)
 target_link_libraries(op_build PRIVATE
   $<BUILD_INTERFACE:intf_pub>
   $<BUILD_INTERFACE:mmpa_headers>
   metadef_headers
-#   air_headers
   graph
   graph_base
   register

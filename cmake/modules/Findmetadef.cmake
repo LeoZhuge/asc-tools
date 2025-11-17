@@ -17,7 +17,7 @@ include(FindPackageHandleStandardArgs)
 
 set(METADEF_HEAD_SEARCH_PATHS
   ${ASCEND_DIR}/${SYSTEM_PREFIX}/include
-  ${TOP_DIR}/metadef/inc/external/            # compile with ci
+  ${TOP_DIR}/metadef/inc/external/
 )
 
 set(METADEF_LIB_SEARCH_PATHS

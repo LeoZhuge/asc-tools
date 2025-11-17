@@ -161,7 +161,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             $<$<STREQUAL:${product_type},ascend610Lite>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
             $<$<STREQUAL:${product_type},bs9sx2aa>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
             $<$<STREQUAL:${product_type},mc61am21aa>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
-            ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base  # 3.1 4.2.1
+            ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base
             ${ASCEND_CANN_PACKAGE_PATH}/include
             ${ASCEND_CANN_PACKAGE_PATH}/include/experiment/metadef
             ${ASCEND_CANN_PACKAGE_PATH}/include/base
@@ -239,7 +239,6 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend610Lite>:pem_davinci_ascend610Lite>
         $<$<STREQUAL:${product_type},bs9sx2aa>:pem_davinci_ascend610Lite>
         $<$<STREQUAL:${product_type},mc61am21aa>:pem_davinci_ascend610Lite>
-        # $<$<NOT:$<STREQUAL:${TARGET_SYSTEM_NAME},Windows>>:error_manager>
         -Wl,--as-needed
     )
 

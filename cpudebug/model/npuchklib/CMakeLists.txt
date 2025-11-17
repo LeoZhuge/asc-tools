@@ -39,7 +39,6 @@ if(BUILD_OPEN_PROJECT)
     ${CPULIB_SRC_DIR}/include
     ${CPULIB_SRC_DIR}/model/cpulib
     ${CPULIB_GEN_DIR}
-    # ${ASCEND_CANN_PACKAGE_PATH}/include/
   )
 else()
   target_include_directories(tikicpulib_npuchk PRIVATE

@@ -39,3 +39,7 @@ else()
     )
     find_package(pvmodel MODULE)
 endif()
+
+install(DIRECTORY ${PVMODEL_PATH}
+    DESTINATION tools
+)
