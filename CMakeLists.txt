@@ -21,10 +21,10 @@ if(BUILD_OPEN_PROJECT)
     find_package(Python3 COMPONENTS Interpreter)
     set(HI_PYTHON ${Python3_EXECUTABLE})
 
-    include(cmake/package.cmake)
     include(cmake/dependencies.cmake)
     include(cmake/intf_pub_linux.cmake)
     include(cmake/third_party/pvmodel.cmake)
+    include(cmake/package.cmake)
 endif()
 
 add_subdirectory(cpudebug)
