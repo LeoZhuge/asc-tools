@@ -11,6 +11,7 @@
 if(pvmodel_FOUND AND NOT FORCE_REBUILD_CANN_3RD)
     message(STATUS "pvmodel found in ${PVMODEL_PATH}")
 else()
+    set(PVMODEL_NAME "pvmodel")
     file(GLOB SIMULATOR_PKG
         LIST_DIRECTORIES True
         ${SIMULATOR_LIB_PATH}/simulator*.tar.gz
@@ -18,27 +19,25 @@ else()
 
     if(NOT EXISTS ${SIMULATOR_PKG})
         set(SIMULATOR_FILE simulator_8.5.0.alpha001_linux-${CMAKE_SYSTEM_PROCESSOR}.tar.gz)
-        set(SIMULATOR_DIR ${SIMULATOR_LIB_PATH}/${SIMULATOR_FILE})
         set(SIMULATOR_VERSION 8.5.0.alpha001)
-        execute_process(COMMAND rm -rf ${SIMULATOR_DIR})
 
         set(SIMULATOR_URL "https://mirrors.huaweicloud.com/artifactory/cann-run/${SIMULATOR_VERSION}/inner/${CMAKE_SYSTEM_PROCESSOR}/${SIMULATOR_FILE}")
         message(STATUS "Pvmodel pkg not found in ${SIMULATOR_PKG}, downloading pvmodel from ${SIMULATOR_URL}")
-        file(DOWNLOAD
-            ${SIMULATOR_URL}
-            ${SIMULATOR_DIR}
-            SHOW_PROGRESS
-        )
-        set(SIMULATOR_PKG ${SIMULATOR_DIR})
+    else()
+        set(SIMULATOR_URL ${SIMULATOR_PKG})
     endif()
 
-    execute_process(
-        COMMAND mkdir -p ${PVMODEL_PATH}
+    set(SIMULATOR_DIR ${SIMULATOR_LIB_PATH}/${SIMULATOR_FILE})
+    include(FetchContent)
+    FetchContent_Declare(
+        ${PVMODEL_NAME}
+        URL ${SIMULATOR_URL}
+        TLS_VERIFY FALSE
+        DOWNLOAD_DIR ${SIMULATOR_LIB_PATH}
+        SOURCE_DIR ${PVMODEL_PATH}
     )
-    execute_process(
-        COMMAND chmod 755 -R ${PVMODEL_PATH}
-        COMMAND tar -xf ${SIMULATOR_PKG} --overwrite --strip-components=1 -C ${PVMODEL_PATH}
-    )
+    FetchContent_MakeAvailable(${PVMODEL_NAME})
+
     find_package(pvmodel MODULE)
 endif()
 
