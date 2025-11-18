@@ -61,7 +61,7 @@ bool Params::Parse(int argc, char* argv[])
                 key = arg.substr(prefixLen, indexAddr - prefixLen);
                 val = arg.substr(indexAddr + 1);
                 if (val == "") {
-                    ASCENDLOGI("invalid param value: %s", argv[i]);
+                    ASCENDLOGE("invalid param value: %s", argv[i]);
                     return false;
                 }
                 ASCENDLOGI("Set optional params %s to %s", key.c_str(), val.c_str());
