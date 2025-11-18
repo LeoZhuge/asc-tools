@@ -208,6 +208,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         -Wno-reorder
         -fstack-protector-strong
         -D_FORTIFY_SOURCE=2
+        -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
+        -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
     )
 
     target_compile_definitions(tikcpp_debug_${product_type} PRIVATE
