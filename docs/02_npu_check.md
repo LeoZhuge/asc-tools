@@ -10,7 +10,7 @@ Ascend C Tools提供了npu check工具，用于检查Kernel源码实现逻辑，
 
 ## 使用方法
 
-基于Ascend C编程语言开发的算子通过[cpu_debug](01_cpu_debug.md)在CPU域执行同时，npu check工具对算子实现进行检查，算子的执行过程和检索到的Error以*_npuchk.log文件的形式保存在CPU域算子可执行文件执行路径下npuchk文件夹内。通过执行以下命令，一键式生成检查结果。
+基于Ascend C编程语言开发的算子通过[cpu_debug](01_cpu_debug.md)在CPU域执行时，npu check工具会同步对算子实现进行的检查，算子的执行过程和检索到的Error以*_npuchk.log文件的形式保存在CPU域算子可执行文件执行路径下npuchk文件夹内。通过执行以下命令，一键式生成检查结果。
 
   ``` bash
   # 未指定log文件，自动在当前路径下搜索log文件，其中git_clone_path为本代码仓克隆路径
@@ -34,7 +34,7 @@ Ascend C Tools提供了npu check工具，用于检查Kernel源码实现逻辑，
   1， ErrorRead3，读取越界，长度超出经Ascend C框架的alloc_buf申请实际有效的数据（开始/结尾）
   ```
 
-- 未检测到Error：命令执行完毕，无打屏；
+- 未检测到Error：命令执行完毕，无打屏。
 
 若检测到Error，可在log中查看详细的执行过程。根据日志信息，划分为以下几个功能点。
 
@@ -43,43 +43,43 @@ Ascend C Tools提供了npu check工具，用于检查Kernel源码实现逻辑，
 npu check对内存读写、指令同步、Tensor操作的合法性进行检测，常见的失败类型及对应字段如下，
 
 - **ErrorRead1:**
-    非法内存读取数据：整段内存未经过Ascend C框架的AllocTensor申请或已被FreeTensor；
+    非法内存读取数据：整段内存未经过Ascend C框架的AllocTensor申请或已被FreeTensor。
 - **ErrorRead2:**
-    [可疑问题]读取无效数据；读取的内存部分/全部从未被写过，读取的数据可能是无效数据；
+    [可疑问题]读取无效数据；读取的内存部分/全部从未被写过，读取的数据可能是无效数据。
 - **ErrorRead3:**
-    读取越界，长度超出Ascend C框架的AllocTensor申请实际有效的数据（开始/结尾）；
+    读取越界，长度超出Ascend C框架的AllocTensor申请实际有效的数据（开始/结尾）。
 - **ErrorRead4:**
-    读取地址非32字节对齐
+    读取地址非32字节对齐。
 - **ErrorWrite1:**
-    非法内存写入数据，未经过Ascend C框架的AllocTensor申请或已被FreeTensor；
+    非法内存写入数据，未经过Ascend C框架的AllocTensor申请或已被FreeTensor。
 - **ErrorWrite2:**
-    写入越界，长度超出经Ascend C框架的AllocTensor申请实际有效的数据（开始/结尾）；
+    写入越界，长度超出经Ascend C框架的AllocTensor申请实际有效的数据（开始/结尾）。
 - **ErrorWrite3:**
-    [可疑问题]重复写入，前一次写入的内存没有被取走，重复写入；
+    [可疑问题]重复写入，前一次写入的内存没有被取走，重复写入。
 - **ErrorWrite4:**
-    写入地址非32字节对齐
+    写入地址非32字节对齐。
 - **ErrorSync1:**
-    写入存在同步问题，pipe内缺少pipe barrier或pipe间缺少set/wait；
+    写入存在同步问题，pipe内缺少pipe barrier或pipe间缺少set/wait。
 - **ErrorSync2:**
-    读取存在同步问题，pipe内缺少pipe barrier或pipe间缺少set/wait；
+    读取存在同步问题，pipe内缺少pipe barrier或pipe间缺少set/wait。
 - **ErrorSync3:**
-    set/wait使用不配对，缺少set或者wait；
+    set/wait使用不配对，缺少set或者wait。
 - **ErrorSync4:**
-    出现set/wait的eventID重复，比如mte2:set0/set0，vector:set0/wait0；
+    出现set/wait的eventID重复，比如mte2:set0/set0，vector:set0/wait0。
 - **ErrorLeak:**
-    内存泄漏，存在申请内存未释放问题；
+    内存泄漏，存在申请内存未释放问题。
 - **ErrorFree:**
-    内存重复释放，调用free_buf释放过，再次调用free_buf；
+    内存重复释放，调用free_buf释放过，再次调用free_buf。
 - **ErrorBuffer0:**
-    tensor内存未使用Ascend C框架的InitBuffer进行初始化；
+    tensor内存未使用Ascend C框架的InitBuffer进行初始化。
 - **ErrorBuffer1:**
-    tensor的que类型与初始化时不一致；
+    tensor的que类型与初始化时不一致。
 - **ErrorBuffer2:**
-    VECIN/VECOUT/VECCALC的操作不合规；
+    VECIN/VECOUT/VECCALC的操作不合规。
 - **ErrorBuffer3:**
-    tensor的操作内存不合法，可能原因：内存未分配/内存越界；
+    tensor的操作内存不合法，可能原因：内存未分配/内存越界。
 - **ErrorBuffer4:**
-    TBufPool资源池未使用Ascend C框架的InitBufPool接口初始化；
+    TBufPool资源池未使用Ascend C框架的InitBufPool接口初始化。
 
 ### EnQue/DeQue错误场景检查
 
@@ -96,17 +96,36 @@ npu check对内存读写、指令同步、Tensor操作的合法性进行检测�
 
 ## 使用示例
 
+下面以[add_custom](../examples/01_add_frameworklaunch/AddCustom/op_kernel/add_custom.cpp)为示例，介绍在调用CPU调测API并使用gdb/printf对算子核函数进行调试之后，开发者可以基于生成的log文件使用npu check工具检查Kernel源码的实现逻辑。
 
-### 步骤一
+**步骤1**:构造错误用例
 
-参考[cpu_debug](01_cpu_debug.md)一键式构造CPU域可执行文件并执行，xxx_npuchk.log文件保存在执行路径下npuchk文件夹中。
+在add_custom代码的CopyIn函数中加入如下FreeTensor操作。
+
+``` cpp
+AscendC::LocalTensor<DTYPE_X> xLocal = inQueueX.AllocTensor<DTYPE_X>();
+AscendC::LocalTensor<DTYPE_Y> yLocal = inQueueY.AllocTensor<DTYPE_Y>();
+// 此处增加以下一行代码
+inQueueX.FreeTensor(xLocal);
+// 剩余代码保持不变
+AscendC::DataCopy(xLocal, xGm[progress * this->tileLength], this->tileLength);
+AscendC::DataCopy(yLocal, yGm[progress * this->tileLength], this->tileLength);
+inQueueX.EnQue(xLocal);
+inQueueY.EnQue(yLocal);
+```
+
+在这里进行FreeTensor会导致非法内存写入数据。
+
+**步骤2**:使用cpu debug生成log文件
+
+参考[cpu_debug](01_cpu_debug.md)一键式构造CPU域可执行文件并执行，add_custom_x_x_npuchk.log文件保存在执行路径下npuchk文件夹中。
 
 ``` bash
 # SOC_VERSION：昇腾AI处理器型号
 bash run.sh -r cpu -v [SOC_VERSION]
 ```
 
-### 步骤二
+**步骤3**:找到对应的log文件进行检查
 
 由于用例为多核用例，每个核都会生成一个相应的log文件，以0核为例，生成log文件为add_custom_0_0_vec_npuchk.log，执行如下命令进行检查。
 
@@ -115,4 +134,15 @@ python3 ${git_clone_path}/asc-tools/npuchk/ascendc_npuchk_report.py npuchk/add_c
 ```
 
   - 若不指定xxx_npuchk.log，脚本将会自动检索路径下的以_npuchk.log为后缀的文件进行检查。
-  - 当前用例无报错，因此执行结果无打屏。
+
+**步骤4**:根据打屏信息判断错误类型
+
+示例用例出现错误，会出现如下信息。
+
+``` shell
+----------------------ERROR STATISTICS----------------------
+1，ErrorBuffer2，VECIN/VECOUT/VECCALC的操作不合规
+1，ErrorWrite1，非法内存写入数据：未经过Ascend C框架的alloc_buf申请或已经free
+```
+
+此时可根据上方异常检测部分判断错误类型。

@@ -2,7 +2,7 @@
 ## 前提条件
 1. **安装依赖**
 
-   以下所列仅为本开源仓源码编译用到的依赖，其中python、gcc、cmake的安装方法请参见配套版本的[用户手册](https://hiascend.com/document/redirect/CannCommunityInstDepend)，选择安装场景后，参见“安装CANN > 安装依赖”章节进行相关依赖的安装。
+   Ascend C Tools仓支持源码编译，进行源码编译前，首先确保系统满足以下要求：
 
    - python >= 3.7.0
 
