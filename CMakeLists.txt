@@ -11,6 +11,12 @@
 cmake_minimum_required(VERSION 3.16.0)
 project(asc-tools)
 
+find_program(CCACHE_PROGRAM ccache)
+if(CCACHE_PROGRAM)
+  set(CMAKE_C_COMPILER_LAUNCHER ${CCACHE_PROGRAM})
+  set(CMAKE_CXX_COMPILER_LAUNCHER ${CCACHE_PROGRAM})
+endif()
+
 if(BUILD_OPEN_PROJECT)
     find_package(Python3 COMPONENTS Interpreter)
     set(HI_PYTHON ${Python3_EXECUTABLE})

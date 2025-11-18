@@ -33,6 +33,11 @@ add_library(tikicpulib_npuchk SHARED
 
 add_dependencies(tikicpulib_npuchk tar_npuchk_stub)
 
+target_compile_options(tikicpulib_npuchk PRIVATE 
+  -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
+  -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
+)
+
 if(BUILD_OPEN_PROJECT)
   target_include_directories(tikicpulib_npuchk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -58,6 +63,8 @@ target_link_libraries(tikicpulib_npuchk PRIVATE
 target_compile_options(tikicpulib_npuchk PRIVATE
   -fno-common
   -Wextra
+  -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
+  -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
 )
 
 if(BUILD_OPEN_PROJECT)
