@@ -17,8 +17,43 @@
 #if ASCENDC_CPU_DEBUG
 #include <string>
 #include "kernel_utils.h"
-#include "kernel_struct_transpose.h"
-#include "kernel_check_vec_padding_util.h"
+
+namespace AscendC {
+enum class TransposeType : uint8_t {
+    // default value
+    TRANSPOSE_TYPE_NONE,
+    // { shape:[B, A1, A3 / 16, A2 / 16, 16, 16], format:"NZ"} -->{ shape:[B, A2, A1, A3], ori_shape:[B, A2, A1, A3],
+    // format:"ND"}
+    TRANSPOSE_NZ2ND_0213,
+    // { shape:[B, A1, A3 / 16, A2 / 16, 16, 16], format:"NZ"}-->{ shape:[B, A2, A3 / 16, A1 / 16, 16, 16],
+    // origin_shape:[B, A2, A1, A3], format:"NZ"}
+    TRANSPOSE_NZ2NZ_0213,
+    // { shape:[B, H / 16, S / 16, 16, 16], format:"NZ"}-->{ shape:[B, N, H/N/16, S / 16, 16, 16], ori_shape:[B, N, S,
+    // H/N], format:"NZ"}
+    TRANSPOSE_NZ2NZ_012_WITH_N,
+    // { shape:[B, H / 16, S / 16, 16, 16], format:"NZ"}-->{ shape:[B, N, S, H/N], ori_shape:[B, N, S, H/N],
+    // format:"ND"}
+    TRANSPOSE_NZ2ND_012_WITH_N,
+    // { shape:[B, N, H/N/16, S/16, 16, 16], format:"NZ"}-->{ shape:[B, S, H], ori_shape:[B, S, H], format:"ND"}
+    TRANSPOSE_NZ2ND_012_WITHOUT_N,
+    // { shape:[B, N, H/N/16, S/16, 16, 16], format:"NZ"}-->{ shape:[B, H/16, S/16, 16, 16], ori_shape:[B, S, H],
+    // format:"NZ"}
+    TRANSPOSE_NZ2NZ_012_WITHOUT_N,
+    TRANSPOSE_ND2ND_ONLY,    // { shape:[H, W], format:"ND"} -->{ shape:[W, H], format:"ND"}
+    TRANSPOSE_ND_UB_GM,      //  [B, N, S, H/N] -> [B, S, H]
+    TRANSPOSE_GRAD_ND_UB_GM, //  [B, S, H] -> [B, N, S, H/N]
+    TRANSPOSE_ND2ND_B16,     // { shape:[16, 16], format:"ND", dataType: B16} -->{ shape:[16, 16], format:"ND"}
+    TRANSPOSE_NCHW2NHWC,     // [ N, C, H, W] -> [N, H, W, C]
+    TRANSPOSE_NHWC2NCHW,      // [ N, H, W, C] -> [N, C, H, W]
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
+    TRANSPOSE_ND2ND_021,     // [H, W]->[W, H], [N, H, W]->[N, W, H]
+    TRANSPOSE_ND2ND_102,     // [N, H, W]->[H, N, W]
+    TRANSPOSE_ND2ND_210,      // [N, H, W]->[W, H, N]
+    TRANSPOSE_ND2NZ_WITH_INTLV  // [N, D] -> [N, Z]
+#endif
+};
+}
+
 namespace AscendC {
 namespace check {
 struct VecScatterApiParams {

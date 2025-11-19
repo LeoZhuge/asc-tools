@@ -30,7 +30,6 @@ set(ASCENDC_SYS_DIR ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux)
 ####################################################################
 ####################################################################
 set(ASCENDC_TEST_HEADER_FILES
-    ${LOCAL_DIR}/../common
     ${LOCAL_DIR}/common/
     ${LOCAL_DIR}/testcase/
     ${ASCENDC_SYS_DIR}/tikcpp/tikcfw
@@ -94,36 +93,36 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/pv_factory_base.cpp
-        ${LOCAL_DIR}/../common/dlog_stub.cpp
-        $<$<STREQUAL:${product_type},ascend910>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/../common/tik_pv_wrapper.cpp;${LOCAL_DIR}/../common/alog_stub.cpp>
-        $<$<STREQUAL:${product_type},ascend610>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/../common/tik_pv_wrapper.cpp;${LOCAL_DIR}/../common/alog_stub.cpp>
-        $<$<STREQUAL:${product_type},ascend310p>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/../common/tik_pv_wrapper.cpp;${LOCAL_DIR}/../common/alog_stub.cpp>
-        $<$<STREQUAL:${product_type},ascend910B1_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend910B1_AIV>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend310B1_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend610Lite_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
+        ${LOCAL_DIR}/common/dlog_stub.cpp
+        $<$<STREQUAL:${product_type},ascend910>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
+        $<$<STREQUAL:${product_type},ascend610>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
+        $<$<STREQUAL:${product_type},ascend310p>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
+        $<$<STREQUAL:${product_type},ascend910B1_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend910B1_AIV>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend310B1_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend610Lite_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_BASIC>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_FRAMEWORK>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_HIGH_LEVEL>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_MICRO>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_SIMT>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend910_9599_AIC>:${ASCENDC_SRC_REG_BASE_FILES}>
-        $<$<STREQUAL:${product_type},ascend910_9599_AIV_BASIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend910_9599_AIV_FRAMEWORK>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend910_9599_AIV_HIGH_LEVEL>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend910_9599_AIV_MICRO>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend910_9599_AIV_SIMT>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend910_9599_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend910_9599_AIV_BASIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend910_9599_AIV_FRAMEWORK>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend910_9599_AIV_HIGH_LEVEL>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend910_9599_AIV_MICRO>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend910_9599_AIV_SIMT>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend910_9599_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
-        $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},mc62cm12aa_FRAMEWORK>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
-        $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},mc62cm12aa_BASIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_MICRO>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},mc62cm12aa_SIMT>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:${ASCENDC_SRC_REG_BASE_FILES}>
-        $<$<STREQUAL:${product_type},mc62cm12aa_MICRO>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},mc62cm12aa_SIMT>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},mc62cm12aa_MICRO>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},mc62cm12aa_SIMT>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         ${ASCENDC_TEST_${product_type}_CASE_SRC_FILES}
     )
 
@@ -319,7 +318,6 @@ add_custom_target(prepare_target_ut ALL
 ####################################################################
 ####################################################################
 set(TIKICPULIB_TEST_HEADER_FILES
-    ${LOCAL_DIR}/../common/
     ${LOCAL_DIR}/common/
     ${LOCAL_DIR}/testcase/
     ${ASCENDC_SYS_DIR}/tikcpp/tikcfw
@@ -375,14 +373,14 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/pv_factory_base.cpp
-        ${LOCAL_DIR}/../common/dlog_stub.cpp
-        $<$<STREQUAL:${product_type},ascend910>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/../common/tik_pv_wrapper.cpp;${LOCAL_DIR}/../common/alog_stub.cpp>
-        $<$<STREQUAL:${product_type},ascend610>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/../common/tik_pv_wrapper.cpp;${LOCAL_DIR}/../common/alog_stub.cpp>
-        $<$<STREQUAL:${product_type},ascend310p>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/../common/tik_pv_wrapper.cpp;${LOCAL_DIR}/../common/alog_stub.cpp>
-        $<$<STREQUAL:${product_type},ascend910B1_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend910B1_AIV>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend310B1_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
-        $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend610Lite_pv_factory.cpp;${LOCAL_DIR}/../common/k3_pvwrap.cpp>
+        ${LOCAL_DIR}/common/dlog_stub.cpp
+        $<$<STREQUAL:${product_type},ascend910>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
+        $<$<STREQUAL:${product_type},ascend610>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
+        $<$<STREQUAL:${product_type},ascend310p>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
+        $<$<STREQUAL:${product_type},ascend910B1_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend910B1_AIV>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend310B1_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend610Lite_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
     )
 
     add_dependencies(tikicpulib_utest_${product_type} prepare_target_ut mockcpp_static)

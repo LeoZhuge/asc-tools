@@ -486,18 +486,5 @@ private:
 };
 #endif
 
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 2103) || (__NPU_ARCH__ == 3003) || \
-    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113))
-enum class AntiQuantMode {
-    DEFAULT,
-    INPUT_INTLV,
-};
-
-struct AntiQuantConfig {
-    AntiQuantMode mode = AntiQuantMode::DEFAULT;
-};
-
-constexpr AntiQuantConfig ANTIQUANT_DEFAULT_CFG = {AntiQuantMode::DEFAULT};
-#endif
 } // namespace AscendC
 #endif // ASCENDC_MODULE_UTILS_MODE_H

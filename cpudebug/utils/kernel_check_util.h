@@ -18,6 +18,7 @@
 #if ASCENDC_CPU_DEBUG
 #include <string>
 #include "kernel_utils.h"
+#include "kernel_check_vec_padding_util.h"
 #include "utils/kernel_check_vec_util.h"
 #include "utils/kernel_check_vec_select_util.h"
 #include "utils/kernel_check_vec_reduce_util.h"

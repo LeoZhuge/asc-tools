@@ -91,27 +91,6 @@ struct MmadApiParams {
     bool enWinogradB = false;
 };
 
-struct CubeCreateCxMatrixApiParams {
-    CubeCreateCxMatrixApiParams() {}
-    CubeCreateCxMatrixApiParams(uint64_t dstAddrIn, uint32_t dstDtypeBytesIn,
-        uint64_t dstSizeIn, uint8_t dstPosIn, int64_t repeatIn)
-    {
-        dstAddr = dstAddrIn;
-        dstDtypeBytes = dstDtypeBytesIn;
-        dstSize = dstSizeIn;
-        dstLogicPos = dstPosIn;
-        dstPos = static_cast<uint8_t>(GetPhyType(static_cast<TPosition>(dstPosIn)));
-        repeat = repeatIn;
-    }
-
-    uint64_t dstAddr = 0;
-    uint32_t dstDtypeBytes = 0;
-    uint64_t dstSize = 0;
-    uint8_t dstLogicPos = 0;
-    uint8_t dstPos = 0;
-    int32_t repeat = 0;
-};
-
 struct CubeInitConstValueApiParams {
     CubeInitConstValueApiParams() {}
     CubeInitConstValueApiParams(uint64_t dstAddrIn, uint8_t repeatIn, uint16_t blkNumIn, uint16_t dstGapIn,
