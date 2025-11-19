@@ -15,17 +15,12 @@
 #ifndef ASCENDC_MODULE_UTILS_CONSTANTS_H
 #define ASCENDC_MODULE_UTILS_CONSTANTS_H
 #include "utils/kernel_utils_ceil_oom_que.h"
-#include "utils/kernel_utils_dump_constants.h"
 
 namespace AscendC {
 const int32_t DEFAULT_BLK_NUM = 8;
-const int32_t POWER_MASK_NUM = 8;
 const int32_t HALF_FACTOR = 2;
-const int32_t DOUBLE_FACTOR = 2;
 const int32_t DEFAULT_BLK_STRIDE = 1;
 const uint8_t DEFAULT_REPEAT_STRIDE = 8;
-const uint8_t HALF_DEFAULT_REPEAT_STRIDE = 4;
-const uint8_t ONE_FOURTH_DEFAULT_REPEAT_STRIDE = 2;
 const uint64_t FULL_MASK = 0xffffffffffffffff;
 const uint64_t CONST_MASK_VALUE = 0x8000000000000000;
 const uint16_t MAX_HALF_MASK_LEN = 64;
@@ -33,41 +28,10 @@ const int32_t DEFAULT_C0_SIZE = 32;
 const int32_t DEFAULT_BLOCK_SIZE = 256;
 const int32_t MAX_REPEAT_TIMES = 255;
 const int32_t MIN_REPEAT_TIMES = 0;
-const bool DEFAULT_REPEAT_STRIDE_MODE = 0;
-const bool STRIDE_SIZE_MODE = 0;
 const int32_t ONE_BYTE_BIT_SIZE = 8;
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 2103) || (__NPU_ARCH__ == 3003) || \
-    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113))
-const int32_t B32_BIT_SIZE = 32;
-#endif
-const uint32_t TOTAL_L0A_SIZE = 64 * 1024;
-const uint32_t TOTAL_L0B_SIZE = 64 * 1024;
-const uint32_t TMP_UB_SIZE = 8 * 1024;
 const uint32_t MAX_SLICE_SIZE = 6 * 256;
-const uint32_t F32_INF = 0x7f800000;
-const uint32_t F32_NEG_INF = 0xff800000;
-const uint32_t F32_NAN = 0x7fc00000;
-
 const uint16_t VALUE_512 = 512;         // align with 512B / value range [0, 512]
-const uint16_t UINT12_MAX = 4095;       // 12 bit range is [0, 4095]
-const uint16_t UINT15_MAX = 32767;      // 15 bit range is [0, 32767]
 
-// Ctrl bit Pos
-constexpr int32_t CTRL_46_BIT = 46;
-constexpr int32_t CTRL_47_BIT = 47;
-constexpr int32_t CTRL_48_BIT = 48;
-constexpr int32_t CTRL_53_BIT = 53;
-
-// power param
-constexpr uint32_t TENSOR_TENSOR_FLOAT_POWER_FACTOR = 4;
-constexpr uint32_t TENSOR_TENSOR_INT_POWER_FACTOR = 6;
-constexpr uint32_t TENSOR_TENSOR_HALF_POWER_FACTOR = 7;
-constexpr uint32_t TENSOR_SCALAR_FLOAT_POWER_FACTOR = 5;
-constexpr uint32_t TENSOR_SCALAR_INT_POWER_FACTOR = 7;
-constexpr uint32_t TENSOR_SCALAR_HALF_POWER_FACTOR = 7;
-constexpr uint32_t POWER_TWO = 2;
-constexpr uint32_t POWER_THREE = 3;
-constexpr uint32_t POWER_INT32_BITS = 32;
 
 // int4b_t param
 constexpr uint32_t INT4_TWO = 2;
@@ -521,11 +485,6 @@ struct Conditional<false, T1, T2> {
     using type = T2;
 };
 
-template <bool condition1, bool condition2, class T1, class T2, class T3, class T4> struct ConditionalMulti {
-    using type = typename Conditional<condition1, typename Conditional<condition2, T1, T2>::type,
-        typename Conditional<condition2, T3, T4>::type>::type;
-};
-
 template <int bitNum, bool sign = true>
 struct IntegerSubType {
     static int const kBits = bitNum;
@@ -598,17 +557,8 @@ using int4b_t = IntegerSubType<INT4_BIT_NUM, true>;
 
 #if (__NPU_ARCH__ == 5102)
 using int2b_t = IntegerSubType<INT2_BIT_NUM, true>;
-using int1b_t = IntegerSubType<INT1_BIT_NUM, true>;
-using uint1b_t = IntegerSubType<INT1_BIT_NUM, false>;
 #endif
 
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 2103) || (__NPU_ARCH__ == 3003) || \
-    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113))
-using uint4b_t = IntegerSubType<INT4_BIT_NUM, false>;
-using uint3b_t = IntegerSubType<INT3_BIT_NUM, false>;
-using uint2b_t = IntegerSubType<INT2_BIT_NUM, false>;
-#endif
-using fp8_e8m0_t = uint8_t;
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
 using mx_fp8_e5m2_t = struct {};
 using mx_fp8_e4m3_t = struct {};
@@ -627,124 +577,5 @@ template <> struct GetDstType<mx_fp8_e4m3_t> {
 };
 #endif
 
-template <typename T>
-__aicore__ constexpr bool IsHalfByteDataType()
-{
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
-    return SupportType<T, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t>();
-#else
-    return IsSameType<T, int4b_t>::value;
-#endif
-}
-
-template <typename T> struct SizeOfBits {
-    static constexpr uint32_t value = sizeof(T) * ONE_BYTE_BIT_SIZE;
-};
-
-template <>
-struct SizeOfBits<int4b_t> {
-    static int const value = INT4_BIT_NUM;
-};
-
-#if (__NPU_ARCH__ == 5102)
-template <>
-struct SizeOfBits<int2b_t> {
-    static constexpr uint32_t value = INT2_BIT_NUM;
-};
-#endif
-
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 2103) || (__NPU_ARCH__ == 3003) || \
-    (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113))
-template <>
-struct SizeOfBits<uint4b_t> {
-    static int const value = INT4_BIT_NUM;
-};
-
-template <>
-struct SizeOfBits<uint3b_t> {
-    static int const value = INT3_BIT_NUM;
-};
-
-template <>
-struct SizeOfBits<uint2b_t> {
-    static int const value = INT2_BIT_NUM;
-};
-#endif
-
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
-template <> struct SizeOfBits<fp4x2_e2m1_t> {
-    static constexpr uint32_t value = INT4_BIT_NUM;
-};
-template <> struct SizeOfBits<fp4x2_e1m2_t> {
-    static constexpr uint32_t value = INT4_BIT_NUM;
-};
-#endif
-
-__aicore__ inline bool CheckCastOverlappingHigh(const uint64_t dstAddr, const uint64_t srcAddr,
-    const uint32_t dstTypeSize, const uint32_t srcTypeSize, const uint32_t count)
-{
-    uint64_t addrLow = dstAddr > srcAddr ? srcAddr : dstAddr;
-    uint64_t addrHigh = dstAddr > srcAddr ? dstAddr : srcAddr;
-    uint64_t needSizeLow = dstAddr > srcAddr ? count * srcTypeSize : count * dstTypeSize;
-
-    if ((srcTypeSize < dstTypeSize) && (srcAddr >= AlignUp(dstAddr + count * srcTypeSize, ONE_BLK_SIZE))) {
-        return true;
-    }
-    if (dstTypeSize > srcTypeSize && srcAddr == dstAddr) {
-        return false;
-    }
-    if ((needSizeLow > static_cast<uint64_t>(ONE_REPEAT_BYTE_SIZE)) && (srcAddr != dstAddr) &&
-        ((addrLow + needSizeLow > addrHigh))) {
-        return false;
-    }
-    return true;
-}
-
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
-__aicore__ inline constexpr uint8_t CalculatesShiftedBit(uint32_t bufferLen)
-{
-    uint8_t pos = 0;
-    while (bufferLen > 1) {
-        bufferLen >>= 1;
-        pos++;
-    }
-    return pos;
-}
-#endif
-
-#if defined(__ASCENDC_SUPERKERNEL_EARLY_START_V1) || defined(__ASCENDC_SUPERKERNEL_EARLY_START_V2)
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_AIC_TO_AIC = 0b00;
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_AIC_TO_AIV = 0b01;
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_AIC_TO_MIX = 0b10;
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_AIV_TO_AIC = 0b0100;
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_AIV_TO_AIV = 0b0101;
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_AIV_TO_MIX = 0b0110;
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_MIX_TO_AIC = 0b1000;
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_MIX_TO_AIV = 0b1001;
-constexpr uint32_t ASCENDC_SUPER_KERNEL_EARLY_START_MIX_TO_MIX = 0b1010;
-#endif
-
-#if defined(__ASCENDC_SUPERKERNEL_AUTO_SYNC_ALL__)
-__BLOCK_LOCAL__ __inline__ __gm__ uint8_t* g_superKernelAutoSyncAllConfigGmBaseAddr;
-__BLOCK_LOCAL__ __inline__ __gm__ uint8_t* g_superKernelAutoSyncAllConfigGmAddr;
-__BLOCK_LOCAL__ __inline__ uint32_t g_superKernelAutoSyncAllSyncIdx;
-__BLOCK_LOCAL__ __inline__ uint32_t g_superKernelAutoSyncAllEnable;
-constexpr uint8_t SK_AUTO_SYNC_ALL_VALID_MAGIC_NUM = 0x0;
-// |    32bits  |   16bits  |   8bits   |   8bits   |
-// |  sync idx  | sync type |   is end  | is valid  |
-constexpr uint32_t SK_AUTO_SYNC_ALL_IS_VALID_CONFIG_BIT_OFFSET = 0;
-constexpr uint32_t SK_AUTO_SYNC_ALL_IS_END_CONFIG_BIT_OFFSET = 8;
-constexpr uint32_t SK_AUTO_SYNC_ALL_SYNC_TYPE_CONFIG_BIT_OFFSET = 16;
-constexpr uint32_t SK_AUTO_SYNC_ALL_SYNC_IDX_CONFIG_BIT_OFFSET = 32;
-
-__aicore__ inline void SuperKernelAutoSyncAllDcciBarrier()
-{
-#if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
-    __asm__ __volatile__("" ::: "memory");
-#else
-    __asm__ __volatile__("");
-#endif
-}
-#endif
 } // namespace AscendC
 #endif // ASCENDC_MODULE_UTILS_CONSTANTS_H

@@ -172,38 +172,6 @@ struct DataCopySliceApiParams {
     SliceInfo srcSliceInfo[K_MAX_SHAPE_DIM];
 };
 
-inline uint8_t IsBiasConv(const std::vector<Hardware> srcDstHardware) {
-    if (ConstDefiner::Instance().biasDataCopy.find(srcDstHardware) != ConstDefiner::Instance().biasDataCopy.cend()) {
-        return 1;
-    }
-    return 0;
-}
-
-inline BlockMode GetBlockMode(std::vector<Hardware> srcDstHardware, BlockMode mode = BlockMode::BLOCK_MODE_NORMAL) {
-    if (ConstDefiner::Instance().quantDataCopy.find(srcDstHardware) != ConstDefiner::Instance().quantDataCopy.cend()) {
-        return mode;
-    }
-    if (ConstDefiner::Instance().matDataCopy.find(srcDstHardware) != ConstDefiner::Instance().matDataCopy.cend()) {
-        return BlockMode::BLOCK_MODE_MATRIX;
-    }
-    return BlockMode::BLOCK_MODE_NORMAL;
-}
-
-inline bool ReportTensorSizeOverflow(Hardware srcPos, Hardware dstPos, uint64_t srcSizeBytes, uint64_t dstSizeBytes,
-    uint64_t srcMaxOffsetBytes, uint64_t dstMaxOffsetBytes, std::string apiInfo) {
-    if (srcPos != Hardware::GM) {
-        ASCENDC_ASSERT((srcMaxOffsetBytes <= srcSizeBytes), { KERNEL_LOG(KERNEL_ERROR, "Failed to check srcLocal size "
-            "in %s, tensor size needs to be at least %lu bytes, while current tensor size is only %lu bytes.",
-            apiInfo.c_str(), srcMaxOffsetBytes, srcSizeBytes); });
-    }
-    if (dstPos != Hardware::GM) {
-        ASCENDC_ASSERT((dstMaxOffsetBytes <= dstSizeBytes), { KERNEL_LOG(KERNEL_ERROR, "Failed to check dstLocal size "
-            "in %s, tensor size needs to be at least %lu bytes, while current tensor size is only %lu bytes.",
-            apiInfo.c_str(), dstMaxOffsetBytes, dstSizeBytes); });
-    }
-    return true;
-}
-
 template <typename T, typename U>
 inline bool IsConv(DeqScale deqScale) {
     (void)(deqScale);
@@ -309,78 +277,6 @@ inline uint16_t GetStrideUnit(std::string srcDstId, bool isSrc)
         return strideUnitMap.at(srcDstId);
     }
     return DEFAULT_C0_SIZE;
-}
-
-template <typename T, typename U>
-inline void CalculateDataCopyMaxOffset(const DataCopyParams& repeatParams,
-    const Hardware srcHardware, const Hardware dstHardware, const BlockMode blockMode,
-    uint64_t& srcMaxOffset, uint64_t& dstMaxOffset,
-    DeqScale deqScale = DeqScale::DEQ_NONE, const uint8_t biasConvFlag = 0, const uint8_t sidStoreMode = 0)
-{
-    // L1->L0C and UB->L0C are not recommended to customer, so we do not check it here.
-    if ((srcHardware == Hardware::L1 && dstHardware == Hardware::L0C) ||
-        (srcHardware == Hardware::UB && dstHardware == Hardware::L0C)) {
-        srcMaxOffset = 0;
-        dstMaxOffset = 0;
-        return;
-    }
-    std::string srcIDString = GetSrcIDString<T>(srcHardware, blockMode);
-    std::string dstIDString = GetDstIDString<U>(dstHardware, blockMode);
-    std::string srcDstId = srcIDString + dstIDString;
-    bool isConv = IsConv<T, U>(deqScale);
-    uint16_t dstBurstLenUnit = GetBurstLenUnit(srcDstId, ((dstHardware == Hardware::UB) && isConv), false);
-    uint16_t srcBurstLenUnit = GetBurstLenUnit(srcDstId, ((srcHardware == Hardware::UB) && isConv), true);
-    uint16_t dstStrideUnit = GetStrideUnit(srcDstId, false);
-    uint16_t srcStrideUnit = GetStrideUnit(srcDstId, true);
-    // for copy_cbuf_to_bt half->float
-    if (biasConvFlag != 0) {
-        dstBurstLenUnit = dstBurstLenUnit * sizeof(float) / sizeof(half);
-    }
-    // While sidStoreMode is 2, data are stored continuously in DataCopy(b32 -> b8),
-    // so we need a quarter of the src memory rather than a half.
-    if (sizeof(T) == sizeof(int32_t) && sizeof(U) == sizeof(int8_t) &&
-        (deqScale == DeqScale::DEQ8 || deqScale == DeqScale::VDEQ8) && sidStoreMode == 2) {
-        dstBurstLenUnit /= HALF_FACTOR;
-    }
-    uint16_t nBurst = repeatParams.blockCount;
-    uint16_t lenBurst = repeatParams.blockLen;
-    uint16_t srcStride = repeatParams.srcStride;
-    uint16_t dstStride = repeatParams.dstStride;
-    // unit byte
-    srcMaxOffset =
-        static_cast<uint64_t>(nBurst) * lenBurst * srcBurstLenUnit + (nBurst - 1) * srcStride * srcStrideUnit;
-    dstMaxOffset =
-        static_cast<uint64_t>(nBurst) * lenBurst * dstBurstLenUnit + (nBurst - 1) * dstStride * dstStrideUnit;
-}
-
-template <typename T, typename U>
-inline void CalculateDataCopyMaxOffset(Hardware srcPos, Hardware dstPos, const DataCopyCO12DstParams& intriParams,
-    uint64_t& srcMaxOffset, uint64_t& dstMaxOffset)
-{
-    uint16_t c0 = BLOCK_CUBE;
-    if (intriParams.channelSplit) {
-        c0 = BLOCK_CUBE / HALF_FACTOR;
-    }
-
-    uint16_t cburstNum = (intriParams.nSize + c0 - 1) / c0;
-    uint64_t ndPara = g_fixpipeNdNzParam;
-    uint16_t ndNum = ndPara & 0xFFFF;                          // ND_PARA[15:0]
-    uint16_t loop3SrcStride = (ndPara & 0xFFFF0000) >> 16;     // ND_PARA[31:16] in unit of fractal size
-    uint16_t loop3DstStride = (ndPara & 0xFFFF00000000) >> 32; // ND_PARA[47:32] in unit of elements
-    if (srcPos == Hardware::L0C && dstPos == Hardware::GM && intriParams.nz2ndEn) {
-        ASCENDC_ASSERT((ndPara != 0), { KERNEL_LOG(KERNEL_ERROR,
-            "SetFixpipeNz2ndFlag was not called before DataCopy with DataCopyCO12DstParams."); });
-        uint16_t fractalSize = BLOCK_CUBE * c0 * sizeof(T);
-        // loop3SrcStride in unit of fractal_size, srcStride in unit of C0_Size
-        srcMaxOffset = (ndNum - 1) * loop3SrcStride * fractalSize +
-            cburstNum * intriParams.srcStride * c0 * sizeof(T);
-        // in unit of element Loop2_dst_stride
-        dstMaxOffset = ((ndNum - 1) * loop3DstStride +
-            (intriParams.mSize - 1) * intriParams.dstStride + intriParams.nSize) * sizeof(U);
-    } else {
-        srcMaxOffset = (intriParams.mSize + (cburstNum - 1) * intriParams.srcStride) * c0 * sizeof(T);
-        dstMaxOffset = intriParams.mSize * c0 * sizeof(U) + (cburstNum - 1) * intriParams.dstStride * ONE_BLK_SIZE;
-    }
 }
 
 bool CheckFuncCopyImplForMaskArray(CopyApiParams& chkParams, const uint64_t mask[], const char* intriName);
