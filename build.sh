@@ -16,7 +16,7 @@ BUILD_DIR=${CURRENT_DIR}/build
 OUTPUT_DIR=${CURRENT_DIR}/build_out
 USER_ID=$(id -u)
 CPU_NUM=$(($(cat /proc/cpuinfo | grep "^processor" | wc -l)))
-JOB_NUM="-j${CPU_NUM}"
+THREAD_NUM=${CPU_NUM}
 ASAN="false"
 COV="false"
 CUSTOM_OPTION="-DCMAKE_INSTALL_PREFIX=${OUTPUT_DIR} -DBUILD_OPEN_PROJECT=ON -DCMAKE_BUILD_TYPE=Debug"
@@ -71,7 +71,7 @@ function cmake_config()
 function build()
 {
     local target="$1"
-    cmake --build . --target ${target} ${JOB_NUM}
+    cmake --build . --target ${target} -j ${THREAD_NUM}
 }
 
 function build_package(){
@@ -82,6 +82,18 @@ function build_package(){
 function build_test() {
     cmake_config
     build all
+}
+
+check_param_j() {
+  if [[ ! $THREAD_NUM =~ ^-?[0-9]+$ ]]; then
+   log "[ERROR] -j only support positive integers."
+   exit 1
+  fi
+
+  if [[ "$THREAD_NUM" -gt "$CPU_NUM" ]]; then
+    log "[WARNING] compile thread num:$THREAD_NUM over core num:$CPU_NUM, adjust to core num."
+    THREAD_NUM=$CPU_NUM
+  fi
 }
 
 while [[ $# -gt 0 ]]; do
@@ -109,6 +121,16 @@ while [[ $# -gt 0 ]]; do
     --pkg)
         PKG="true"
         shift
+        ;;
+    -j=*)
+        THREAD_NUM="${1#*=}"
+        check_param_j
+        shift
+        ;;
+    -j)
+        THREAD_NUM="$2"
+        check_param_j
+        shift 2
         ;;
     --cann_3rd_lib_path=*)
         CANN_3RD_LIB_PATH="${1#*=}"
