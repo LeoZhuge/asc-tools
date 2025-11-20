@@ -73,7 +73,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     ASCENDC_DEBUG=1)
   target_link_libraries(tikicpulib_${product_type} INTERFACE
     $<BUILD_INTERFACE:tikcfw_headers>
-    -Wl,--no-as-needed
+    -Wl,-Bdynamic,--no-as-needed
     c_sec
     $<BUILD_INTERFACE:tikcpp_debug_${product_type}>
     $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},ascend910>:-l_pvmodel>>
