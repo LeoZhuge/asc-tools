@@ -61,7 +61,8 @@ if [[ " $RUN_MODE_LIST " != *" $RUN_MODE "* ]]; then
     exit -1
 fi
 
-VERSION_LIST="Ascend310P1 Ascend310P3 Ascend910B1 Ascend910B2 Ascend910B3 Ascend910B4"
+VERSION_LIST="Ascend310P1 Ascend310P3 Ascend910B1 Ascend910B2 Ascend910B3 Ascend910B4 \
+Ascend910_9391 Ascend910_9392 Ascend910_9381 Ascend910_9382 Ascend910_9362 Ascend910_9372"
 if [[ " $VERSION_LIST " != *" $SOC_VERSION "* ]]; then
     echo "ERROR: SOC_VERSION should be in [$VERSION_LIST]"
     exit -1
@@ -86,8 +87,6 @@ source ${_ASCEND_INSTALL_PATH}/bin/setenv.bash
 if [ "${RUN_MODE}" = "sim" ]; then
     # in case of running op in simulator, use stub .so instead
     export LD_LIBRARY_PATH=${_ASCEND_INSTALL_PATH}/tools/simulator/${SOC_VERSION}/lib:$LD_LIBRARY_PATH
-elif [ "${RUN_MODE}" = "cpu" ]; then
-    export LD_LIBRARY_PATH=${_ASCEND_INSTALL_PATH}/tools/tikicpulib/lib:${_ASCEND_INSTALL_PATH}/tools/tikicpulib/lib/${SOC_VERSION}:${_ASCEND_INSTALL_PATH}/tools/simulator/${SOC_VERSION}/lib:$LD_LIBRARY_PATH
 fi
 
 set -e
@@ -107,8 +106,9 @@ cp ./out/bin/ascendc_kernels_bbit ./
 rm -rf input output
 mkdir -p input output
 python3 scripts/gen_data.py
+cd build
 (
-    export LD_LIBRARY_PATH=$(pwd)/out/lib:$(pwd)/out/lib64:${_ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=$(pwd)/../out/lib:$(pwd)/../out/lib64:${_ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
     if [[ "$RUN_WITH_TOOLCHAIN" -eq 1 ]]; then
         if [ "${RUN_MODE}" = "npu" ]; then
             msprof op --application=./ascendc_kernels_bbit
@@ -121,5 +121,10 @@ python3 scripts/gen_data.py
         ./ascendc_kernels_bbit
     fi
 )
+cd ..
+# tidy folder by delete log files
+if [ "${RUN_MODE}" = "sim" ]; then
+    rm -f *.log *.dump *.vcd *.toml *_log
+fi
 md5sum output/*.bin
 python3 scripts/verify_result.py output/output.bin output/golden.bin
