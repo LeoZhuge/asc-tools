@@ -54,6 +54,7 @@
     ```
     - RUN_MODE：编译方式，可选择CPU调试，NPU仿真，NPU上板。支持参数为[cpu / sim / npu]。
     - SOC_VERSION：昇腾AI处理器型号，如果无法确定具体的[SOC_VERSION]，则在安装昇腾AI处理器的服务器执行npu-smi info命令进行查询，在查询到的“Name”前增加Ascend信息，例如"Name"对应取值为xxxyy，实际配置的[SOC_VERSION]值为Ascendxxxyy。支持的AI处理器：
+      - Ascend 910C
       - Ascend 910B
 
     示例如下，Ascendxxxyy请替换为实际的AI处理器型号。

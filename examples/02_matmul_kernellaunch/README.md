@@ -40,6 +40,7 @@ C = A * B + Bias
 </table>
 
 ## 支持的AI处理器
+- Ascend 910C
 - Ascend 910B
 
 ## 编译运行样例算子
