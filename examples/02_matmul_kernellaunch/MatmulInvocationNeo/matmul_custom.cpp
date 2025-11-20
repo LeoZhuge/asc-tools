@@ -121,6 +121,9 @@ extern "C" __global__ __aicore__ void matmul_custom(GM_ADDR a, GM_ADDR b, GM_ADD
            MatmulType<AscendC::TPosition::GM, CubeFormat::ND, B_T>,
            MatmulType<AscendC::TPosition::GM, CubeFormat::ND, C_T>> mm;
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // Initialize the matmul object.
+    if (GetBlockIdx() >= tiling.usedCoreNum) {
+        return;
+    }
 #ifdef CUSTOM_ASCEND310P
     // Set temp UB space when on ASCEND310P.
     AscendC::TBuf<> tmpMMFormatUb;

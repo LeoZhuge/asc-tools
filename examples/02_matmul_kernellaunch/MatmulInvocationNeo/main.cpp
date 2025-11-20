@@ -35,9 +35,9 @@ int32_t main(int32_t argc, char *argv[])
     uint8_t *tilingBuf = (uint8_t *)malloc(tilingFileSize);
     GenerateTiling(socVersion, tilingBuf);
 #ifdef CUSTOM_ASCEND310P
-    uint32_t blockDim = 2;
+    uint32_t blockDim = reinterpret_cast<TCubeTiling *>(tilingBuf)->usedCoreNum;
 #else
-    uint32_t blockDim = 22;
+    uint32_t blockDim = (reinterpret_cast<TCubeTiling *>(tilingBuf)->usedCoreNum + 1) / 2;
 #endif
 
 #ifdef ASCENDC_CPU_DEBUG
@@ -47,13 +47,13 @@ int32_t main(int32_t argc, char *argv[])
     uint8_t *workspace = (uint8_t *)AscendC::GmAlloc(workspaceSize);
     uint8_t *tiling = (uint8_t *)AscendC::GmAlloc(tilingFileSize);
 
-    ReadFile("./input/x1_gm.bin", aFileSize, a, aFileSize);
-    ReadFile("./input/x2_gm.bin", bFileSize, b, bFileSize);
+    ReadFile("../input/x1_gm.bin", aFileSize, a, aFileSize);
+    ReadFile("../input/x2_gm.bin", bFileSize, b, bFileSize);
     memcpy_s(tiling, tilingFileSize, tilingBuf, tilingFileSize);
 
     ICPU_RUN_KF(matmul_custom, blockDim, a, b, c, workspace, tiling);
 
-    WriteFile("./output/output.bin", c, cFileSize);
+    WriteFile("../output/output.bin", c, cFileSize);
 
     AscendC::GmFree((void *)a);
     AscendC::GmFree((void *)b);
@@ -71,14 +71,14 @@ int32_t main(int32_t argc, char *argv[])
     uint8_t *aDevice;
     CHECK_ACL(aclrtMallocHost((void **)(&aHost), aFileSize));
     CHECK_ACL(aclrtMalloc((void **)&aDevice, aFileSize, ACL_MEM_MALLOC_HUGE_FIRST));
-    ReadFile("./input/x1_gm.bin", aFileSize, aHost, aFileSize);
+    ReadFile("../input/x1_gm.bin", aFileSize, aHost, aFileSize);
     CHECK_ACL(aclrtMemcpy(aDevice, aFileSize, aHost, aFileSize, ACL_MEMCPY_HOST_TO_DEVICE));
 
     uint8_t *bHost;
     uint8_t *bDevice;
     CHECK_ACL(aclrtMallocHost((void **)(&bHost), bFileSize));
     CHECK_ACL(aclrtMalloc((void **)&bDevice, bFileSize, ACL_MEM_MALLOC_HUGE_FIRST));
-    ReadFile("./input/x2_gm.bin", bFileSize, bHost, bFileSize);
+    ReadFile("../input/x2_gm.bin", bFileSize, bHost, bFileSize);
     CHECK_ACL(aclrtMemcpy(bDevice, bFileSize, bHost, bFileSize, ACL_MEMCPY_HOST_TO_DEVICE));
 
     uint8_t *workspaceDevice;
@@ -101,7 +101,7 @@ int32_t main(int32_t argc, char *argv[])
     CHECK_ACL(aclrtSynchronizeStream(stream));
 
     CHECK_ACL(aclrtMemcpy(cHost, cFileSize, cDevice, cFileSize, ACL_MEMCPY_DEVICE_TO_HOST));
-    WriteFile("./output/output.bin", cHost, cFileSize);
+    WriteFile("../output/output.bin", cHost, cFileSize);
 
     CHECK_ACL(aclrtFree(aDevice));
     CHECK_ACL(aclrtFreeHost(aHost));

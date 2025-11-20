@@ -9,10 +9,14 @@
 ## 工具安装
 
 本工具跟随CANN软件包发布，请参考[环境搭建](00_quick_start.md)进行使用工具前必要的环境准备。  
-执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
-```
-msobjdump -h
-```
+-  执行如下命令设置环境变量。  
+    ```
+    source ${install_path}/latest/toolkit/bin/setenv.bash
+    ```  
+-  执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
+    ```
+    msobjdump -h
+    ```
 
 ## 命令格式
 
