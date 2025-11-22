@@ -16,7 +16,6 @@
 #ifndef ASCENDC_CHECK_PARAMS_H
 #define ASCENDC_CHECK_PARAMS_H
 #include <map>
-// #include "common/util/error_manager/error_manager.h"
 #include "alog_pub.h"
 #include "kernel_utils.h"
 #ifdef __DAV_M200__

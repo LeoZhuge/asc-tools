@@ -1070,7 +1070,7 @@ REGISTER_COPY_GM_TO_CBUF_MULTI_DN2NZ(uint16_t, uint16_t);
 REGISTER_COPY_GM_TO_CBUF_MULTI_DN2NZ(int32_t, int32_t);
 REGISTER_COPY_GM_TO_CBUF_MULTI_DN2NZ(uint32_t, uint32_t);
 
-#elif defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102)) 
+#elif defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102))
 #define REGISTER_COPY_GM_TO_CBUF_MULTI_ND2NZ(DATATYPE, DST_TYPE, SRC_TYPE)                                           \
     void copy_gm_to_cbuf_multi_nd2nz_##DATATYPE(__cbuf__ DST_TYPE* dst, __gm__ SRC_TYPE* src, uint8_t sid,           \
         uint16_t ndNum, uint16_t nValue, uint16_t dValue, uint16_t srcNdMatrixStride, uint16_t srcDValue,            \
@@ -1206,7 +1206,6 @@ REGISTER_COPY_GM_TO_UBUF_ALIGN_V2_311(half, 0b01);
 REGISTER_COPY_GM_TO_UBUF_ALIGN_V2_311(float, 0b10);
 
 #endif // __DAV_L311__
-
 
 #if defined (__NPU_ARCH__) && __NPU_ARCH__ == 2201
 #define REGISTER_COPY_GM_TO_UBUF_ALIGN(typeBit, pathValue)                                                          \
