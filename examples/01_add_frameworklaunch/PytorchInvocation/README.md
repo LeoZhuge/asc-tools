@@ -27,7 +27,7 @@
   
   ```bash
   FUNCTION_REGISTE_FIELD="op_plugin_patch/op_plugin_functions.yaml"
-  FUNCTION_REGISTE_FILE="${PYTORCH_DIR}/third_party/op-plugin/op_plugin/config/v2r1/op_plugin_functions.yaml"
+  FUNCTION_REGISTE_FILE="${PYTORCH_DIR}/third_party/op-plugin/op_plugin/config/op_plugin_functions.yaml"
   line="  - func: npu_add_custom(Tensor x, Tensor y) -> Tensor"
   if ! grep -q "\  $line" $FUNCTION_REGISTE_FILE; then
       sed -i "/custom:/r   $FUNCTION_REGISTE_FIELD" $FUNCTION_REGISTE_FILE
@@ -99,6 +99,12 @@
   
   ```bash
   cd ${git_clone_path}/examples/01_add_frameworklaunch/PytorchInvocation
+  ```
+- 设置环境变量
+  请根据当前环境上CANN开发套件包设置ASCEND_HOME_DIR环境变量，默认为/usr/local/Ascend/ascend-toolkit/latest。
+  
+  ```bash
+  export ASCEND_HOME_DIR=your_ascend_cann_tookit_install_path/latest
   ```
 - 样例执行
   

@@ -150,7 +150,7 @@ show_kernel_debug_data -h
 
 - **步骤2**：算子入图并运行获取kernel侧调试信息
 
-    详细步骤请参考[01_add_frameworklaunch样例下下PytorchInvocation](../examples/01_add_frameworklaunch/PytorchInvocation/README.md)样例中的说明。
+    详细步骤请参考[01_add_frameworklaunch样例下PytorchInvocation](../examples/01_add_frameworklaunch/PytorchInvocation/README.md)样例中的说明。
 
     运行完成后将在当前目录生kernel调试信息bin文件，落在printf目录下:
 
