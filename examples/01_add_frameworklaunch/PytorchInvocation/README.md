@@ -37,7 +37,7 @@
   (注：单算子kernel文件中调用aclnnAddCustom接口，需要提前完成Ascend C的算子注册)
   
   ```bash
-  cp -rf op_plugin_patch/*.cpp ${PYTORCH_DIR}/third_party/op-plugin/op_plugin/ops/v2r1/opapi
+  cp -rf op_plugin_patch/*.cpp ${PYTORCH_DIR}/third_party/op-plugin/op_plugin/ops/opapi
   export DISABLE_INSTALL_TORCHAIR=FALSE
   cd ${PYTORCH_DIR}
   (bash ci/build.sh --python=${PYTHON_VERSION} --disable_rpc ; pip uninstall torch-npu -y ; pip3 install dist/*.whl)
