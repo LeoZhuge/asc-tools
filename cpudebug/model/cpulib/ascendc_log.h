@@ -14,7 +14,6 @@
  */
 #ifndef ASCENDC_MODULE_ASCENDC_LOG_H
 #define ASCENDC_MODULE_ASCENDC_LOG_H
-// #include "common/util/error_manager/error_manager.h"
 #include "alog_pub.h"
 #include "mmpa/mmpa_api.h"
 
