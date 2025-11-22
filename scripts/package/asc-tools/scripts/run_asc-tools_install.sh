@@ -159,13 +159,6 @@ installTool()
     fi
 
     checkAllFeature ${feature_type}
-    if [ $? -eq 0 ]; then
-        changeFileMode 640 "${install_dir}/tools/msopgen/template/operator_demo_projects/tbe_operator_sample/.project"
-        changeFileMode 640 "${install_dir}/tools/msopgen/template/operator_demo_projects/aicpu_operator_sample/.project"
-        changeFileMode 640 "${install_dir}/tools/msopgen/template/operator_demo_projects/mindspore_operator_sample/.project"
-        changeFileMode 640 "${install_dir}/tools/hccl_test/hostfile"
-        log_and_print $LEVEL_INFO "changeFileMode Success."
-    fi
 }
 
 installProfiling() {
