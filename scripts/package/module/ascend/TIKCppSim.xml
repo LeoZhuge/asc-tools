@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <block name="TIKCppSim" copy_type="delivery" src_path="lib/host" dst_path="" install_path="" install_own="$username:$usergroup" install_mod="750" install_type="run;devel" feature="ascendc">
     <dir_info value="TIKCppSim"  install_mod="550">
+        <path value="toolkit" />
+        <path value="toolkit/tools" />
+        <path value="toolkit/tools/opbuild" />
         <path value="tools/tikicpulib" />
         <path value="tools/tikicpulib/lib" />
         <path value="tools/tikicpulib/lib/cmake" />
@@ -104,6 +107,6 @@
         <file value="ascendc_npuchk_report.py"/>
     </file_info>
     <file_info value="op_build" copy_type="delivery" src_path="lib/host/" dst_path="lib" install_path="tools/opbuild" install_mod="555" feature="ascendc">
-        <file value="op_build"/>
+        <file value="op_build" pkg_inner_softlink="toolkit/tools/opbuild/op_build"/>
     </file_info>
 </block>
