@@ -73,23 +73,14 @@ do_create_stub_softlink() {
     local version_dir=$2
 
     local arch_name="$(get_arch_name $install_path/$version_dir/asc-tools)"
+    local arch_linux_path="$install_path/$version_dir/$arch_name-linux"
+    if [ ! -e "$arch_linux_path" ] || [ -L "$arch_linux_path" ]; then
+        return
+    fi
 
     local pwdbak="$(pwd)"
-    cd $install_path/$version_dir/tools && ln -sf "../$arch_name-linux/simulator" "simulator"
+    cd $install_path/$version_dir/tools && ln -sf "$arch_linux_path/simulator" "simulator"
     cd $pwdbak
-}
-
-do_create_op_build_softlink() {
-    local install_path=$1
-    local version_dir=$2
-
-    if [ ! -d "$install_path/$latest_dir/toolkit/tools/opbuild" ]; then
-        mkdir -p "$install_path/$latest_dir/toolkit/tools/opbuild"
-    fi
-
-    if [ ! -d "$install_path/$latest_dir/toolkit/tools/opbuild/op_build" ]; then
-        ln -sr "$install_path/$version_dir/toolkit/tools/opbuild/op_build" "$install_path/$latest_dir/toolkit/tools/opbuild/op_build"
-    fi
 }
 
 createToolSoftLink()
@@ -135,8 +126,6 @@ createToolSoftLink()
         if [ ! -d "$install_path/$latest_dir/tools/simulator" ]; then
             ln -sr "$install_path/$version_dir/tools/simulator" "$install_path/$latest_dir/tools/simulator"
         fi
-
-        do_create_op_build_softlink "$install_path" "$version_dir"
     fi
 }
 
