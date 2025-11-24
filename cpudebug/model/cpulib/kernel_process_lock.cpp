@@ -21,7 +21,7 @@
 #include "stub_def.h"
 #include "ascendc_log.h"
 namespace AscendC {
-ProcessLock* ProcessLock::processLock = nullptr;
+ProcessLock* ProcessLock::processLock = ProcessLock::GetProcessLock();
 void ProcessLock::Init()
 {
     pthread_rwlockattr_init(&attr);
