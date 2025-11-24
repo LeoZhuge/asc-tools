@@ -49,6 +49,8 @@ out
 │   ├── ascendc_kernels_npu
 │           ├── aclrtlaunch_matmul_custom.h
 │           ├── aclrtlaunch_triple_chevrons_func.h
+├── bin
+│   ├── ascendc_kernels_bbit
 ```
  
 工具对编译生成的库文件（如*.so、*.a等）进行解析和解压，功能实现命令样例如下：
