@@ -14,7 +14,7 @@
         <path value="tools/tikicpulib/lib/BS9SX2AA" chip="BS9SX2AA"/>
         <path value="tools/tikicpulib/lib/MC61AM21AA" chip="MC61AM21AA"/>
         <path value="tools/tikicpulib/lib/MC62CM12AA" chip="MC62CM12AA"/>
-        <path value="tools/tikicpulib/lib/Ascend910_9599" chip="Ascend910_95" install_softlink="tools/tikicpulib/lib/Ascend910_950z;tools/tikicpulib/lib/Ascend910_957b;tools/tikicpulib/lib/Ascend910_957d;tools/tikicpulib/lib/Ascend910_9589;tools/tikicpulib/lib/Ascend910_958a;tools/tikicpulib/lib/Ascend910_958b"/>
+        <path value="tools/tikicpulib/lib/Ascend910_9599" chip="Ascend910_95" install_softlink="tools/tikicpulib/lib/Ascend910_950z;tools/tikicpulib/lib/Ascend910_957b;tools/tikicpulib/lib/Ascend910_957c;tools/tikicpulib/lib/Ascend910_957d;tools/tikicpulib/lib/Ascend910_9589;tools/tikicpulib/lib/Ascend910_958a;tools/tikicpulib/lib/Ascend910_958b"/>
     </dir_info>
     <!-- tikcpp simulator -->
     <file_info value="tikcpp_simulator_ascend910" chip="Ascend910" copy_type="delivery" src_path="lib/host" dst_path="tools/tikicpulib/lib/Ascend910A" install_path="tools/tikicpulib/lib/Ascend910A">
@@ -61,7 +61,7 @@
         <file value="Ascend310P1" install_softlink="$(TARGET_ENV)/simulator/Ascend310P2;$(TARGET_ENV)/simulator/Ascend310P3;$(TARGET_ENV)/simulator/Ascend310P4;$(TARGET_ENV)/simulator/Ascend310P5;$(TARGET_ENV)/simulator/Ascend310P7"/>
         <file value="Ascend610" />
         <file value="Ascend610Lite" install_softlink="$(TARGET_ENV)/simulator/BS9SX2AA;$(TARGET_ENV)/simulator/BS9SX2AB;$(TARGET_ENV)/simulator/MC61AM21AA;$(TARGET_ENV)/simulator/MC61AM21AB"/>
-        <file value="Ascend910_9599" install_softlink="$(TARGET_ENV)/simulator/Ascend910_950z;$(TARGET_ENV)/simulator/Ascend910_957d;$(TARGET_ENV)/simulator/Ascend910_9589;$(TARGET_ENV)/simulator/Ascend910_958a;$(TARGET_ENV)/simulator/Ascend910_958b"/>
+        <file value="Ascend910_9599" install_softlink="$(TARGET_ENV)/simulator/Ascend910_950z;$(TARGET_ENV)/simulator/Ascend910_957c;$(TARGET_ENV)/simulator/Ascend910_957d;$(TARGET_ENV)/simulator/Ascend910_9589;$(TARGET_ENV)/simulator/Ascend910_958a;$(TARGET_ENV)/simulator/Ascend910_958b"/>
         <file value="Ascend910A"/>
         <file value="Ascend910B"/>
         <file value="Ascend910B1" install_softlink="$(TARGET_ENV)/simulator/Ascend910B2;$(TARGET_ENV)/simulator/Ascend910B2C;$(TARGET_ENV)/simulator/Ascend910B3;$(TARGET_ENV)/simulator/Ascend910B4;$(TARGET_ENV)/simulator/Ascend910_9391;$(TARGET_ENV)/simulator/Ascend910_9392;$(TARGET_ENV)/simulator/Ascend910_9381;$(TARGET_ENV)/simulator/Ascend910_9382;$(TARGET_ENV)/simulator/Ascend910_9372;$(TARGET_ENV)/simulator/Ascend910_9362"/>
