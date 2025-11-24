@@ -1036,6 +1036,7 @@
  {"type": "func", "ret": "void", "fn": "create_cbuf_matrix_bf16", "argtypes": ["__cbuf__ bfloat16_t*", "int64_t", "bfloat16_t"], "argnames": ["dst", "repeat", "value"]},
  {"type": "func", "ret": "void", "fn": "dc_preload", "argtypes": ["__gm__ uint64_t*", "int16_t"], "argnames": ["address", "offset"]},
  {"type": "func", "ret": "void", "fn": "dc_preload", "argtypes": ["__gm__ uint64_t*", "int64_t"], "argnames": ["address", "offset"]},
+ {"type": "func", "ret": "void", "fn": "icache_preload", "argtypes": ["int64_t"], "argnames": ["n"]},
  {"type": "func", "ret": "void", "fn": "dci", "argtypes": [], "argnames": []},
  {"type": "func", "ret": "void", "fn": "dcci", "argtypes": ["__gm__ void*", "uint64_t"], "argnames": ["dst", "entire"]},
  {"type": "func", "ret": "void", "fn": "dcci", "argtypes": ["__gm__ void*", "uint64_t", "uint64_t"], "argnames": ["dst", "entire", "type"]},

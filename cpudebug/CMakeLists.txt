@@ -53,6 +53,7 @@ add_subdirectory(src/regfwk)
 add_subdirectory(model/ccelib)
 add_subdirectory(model/npuchklib)
 add_subdirectory(model/cpulib)
+add_subdirectory(src/acl_stub)
 
 foreach(product_type ${PRODUCT_TYPE_LIST})
   add_library(tikicpulib_${product_type} INTERFACE)
