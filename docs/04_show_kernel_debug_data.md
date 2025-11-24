@@ -11,10 +11,15 @@ show_kernel_debug_data工具提供了离线解析能力，帮助用户获取并�
 
 本工具跟随CANN软件包发布，请参考[环境搭建](00_quick_start.md)进行使用工具前必要的环境准备。
 
-然后执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
-```
-show_kernel_debug_data -h
-```
+-  执行如下命令设置环境变量。  
+    ```
+    source ${install_path}/latest/toolkit/bin/setenv.bash
+    ```  
+
+- 然后执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
+    ```
+    show_kernel_debug_data -h
+    ```
 
 ## 使用方法
 
