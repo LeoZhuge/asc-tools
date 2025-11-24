@@ -2,11 +2,11 @@
 
 ## 🚀概述
 
-Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architecture for Neural Networks）基于[Ascend C](https://gitcode.com/cann/asc-devkit-dev)编程语言推出的配套调试工具。借助Ascend C Tools，开发者可以进行CPU域调试、解析算子调测信息以及文件信息，从而快速定位算子实现中可能存在的问题。
+Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architecture for Neural Networks）基于[Ascend C](https://gitcode.com/cann/asc-devkit)编程语言推出的配套调试工具。借助Ascend C Tools，开发者可以进行CPU域调试、解析算子调测信息以及文件信息，从而快速定位算子实现中可能存在的问题。
 
 - **cpu debug**
 
-    cpu debug工具本质上是提供了CPU调试库文件，使得Ascnd C源码可以通过通用GCC编译器编译得到在CPU上运行、调测的算子二进制文件。该工具辅助开发者在CPU上完成功能和精度的基本验证，并提供了gdb调试、printf打印等调试手段。
+    cpu debug工具本质上是提供了CPU调试库文件，使得Ascend C源码可以通过通用GCC编译器编译得到在CPU上运行、调测的算子二进制文件。该工具辅助开发者在CPU上完成功能和精度的基本验证，并提供了gdb调试、printf打印等调试手段。
 
 - **npu check**
 
@@ -14,7 +14,7 @@ Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architect
 
 - **msobjdump**
 
-    msobjdump针对[Kernel直调工程](https://www.hiascend.com/document/detail/zh/canncommercial/82RC1/opdevg/Ascendcopdevg/atlas_ascendc_10_0056.html)(NPU模式)、[标准自定义算子工程](https://www.hiascend.com/document/detail/zh/canncommercial/82RC1/opdevg/Ascendcopdevg/atlas_ascendc_10_0101.html)编译生成的算子ELF文件（Executable and Linkable Format）提供解析和解压功能，并将结果信息以可读形式呈现，方便开发者直观获得kernel文件信息。
+    msobjdump针对Kernel直调算子开发与工程化算子开发编译生成的算子ELF文件（Executable and Linkable Format）提供解析和解压功能，并将结果信息以可读形式呈现，方便开发者直观获得Kernel文件信息。
 
 - **show_kernel_debug_data**
 
@@ -36,12 +36,21 @@ Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architect
 ├── libraries                           // Ascend C Tools依赖的库文件
 ├── npuchk                              // Ascend C Tools npu check检查工具
 ├── scripts                             // 
-├── test                                // Ascend C Tools 的UT用例
+├── test                                // Ascend C Tools的UT用例
 ├── third_party                         // Ascend C Tools依赖的第三方库文件
 ├── utils                               //
 │   ├── msobjdump                       // Ascend C Tools msobjdump实现源代码
 └── └── show_kernel_debug_data          // Ascend C Tools show_kernel_debug_data实现源代码
 ```
+
+## 📖文档介绍
+
+| 文档 | 说明 |
+|------|------|
+|[快速入门](./docs/00_quick_start.md)|快速体验项目的简易教程。包括环境搭建、编译执行、本地验证等操作。|
+|[使用说明](./docs)|各工具使用说明。|
+|[相关文档](https://hiascend.com/document/redirect/CannCommunityOpdevAscendC)|Ascend C算子编程指南，同时该文档中提供了孪生调试、msobjdump、show_kernel_debug_data工具的详细介绍。|
+
 
 ## 📝相关信息
 
