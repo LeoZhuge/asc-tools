@@ -18,7 +18,7 @@
 
 ## 使用示例
 
-下面以[add_custom](https://gitee.com/ascend/samples/blob/master/operator/ascendc/0_introduction/3_add_kernellaunch/AddKernelInvocationNeo/add_custom.cpp)为示例，介绍如何调用CPU调测API并使用gdb/printf对算子核函数进行调试，开发者可以基于用例所包含的一键式脚本适配自定义算子用例进行编译、执行。
+下面以[add](https://gitcode.com/cann/asc-devkit-dev/blob/master/examples/01_utilities/03_cpudebug/add.cpp)为示例，介绍如何调用CPU调测API并使用gdb/printf对算子核函数进行调试，开发者可以基于用例所包含的一键式脚本适配自定义算子用例进行编译、执行。
 
 **步骤1**：头文件适配
 
@@ -65,41 +65,37 @@ int32_t main(int32_t argc, char* argv[])
 
 **步骤3**：编译CPU调试程序
 
-参考[修改并执行一键式编译运行脚本](https://gitee.com/ascend/samples/blob/master/operator/ascendc/0_introduction/3_add_kernellaunch/AddKernelInvocationNeo/README.md)，执行以下命令编译生成CPU域的算子可执行文件。
+参考[CPU Debug直调样例说明](https://gitcode.com/cann/asc-devkit-dev/blob/master/examples/01_utilities/03_cpudebug/README.md)，配置环境变量后执行以下命令编译生成CPU域的算子可执行文件。
 
 ```bash
-# SOC_VERSION为昇腾AI处理器型号
-bash run.sh -r cpu -v [SOC_VERSION]
+set -e && rm -rf build out && mkdir -p build
+cmake -B build -CMAKE_INSTALL_PREFIX=./
+cmake --build build -j
+cmake --install build
+rm -f add
+cp ./build/add ./
+python3 scripts/gen_data.py
+(
+    export LD_LIBRARY_PATH=$(pwd)/out/lib:$(pwd)/out/lib64:${_ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
+    ./add | tee $file_path
+)
+python3 scripts/verify_result.py output_z.bin golden.bin
 ```
 
 **步骤4**：使用gbd等方法进行CPU调试
 
 - **启动gdb调试**
 
-    在对应目录下找到run.sh文件，并通过Ctrl + F搜索"./ascendc_kernels_bbit"。搜索到之后在cpu分支以及else分支之前加入"gdb --args "，然后再次执行一键式编译运行脚本。
+    进入gdb模式调试 在上述指令中"./add"前加入"gdb --args"，再次执行指令即可进入gdb模式。
   
     ``` bash
     python3 scripts/gen_data.py
     (
       export LD_LIBRARY_PATH=$(pwd)/out/lib:$(pwd)/out/lib64:${_ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
-      if [[ "$RUN_WITH_TOOLCHAIN" -eq 1 ]]; then
-          if [ "${RUN_MODE}" = "npu" ]; then
-              msprof op --application=./ascendc_kernels_bbit
-          elif [ "${RUN_MODE}" = "sim" ]; then
-              msprof op simulator --application=./ascendc_kernels_bbit
-          elif [ "${RUN_MODE}" = "cpu" ]; then
-              # 原本代码如下
-              # ./ascendc_kernels_bbit
-              # 以下为修改后的代码
-              gdb --args ./ascendc_kernels_bbit
-          fi
-      else
-          # 原本代码如下
-          # ./ascendc_kernels_bbit
-          # 以下为修改后的代码
-          gdb --args ./ascendc_kernels_bbit
-      fi
+      #在下一行最前方加入"gdb --args"
+      gdb --args ./add | tee $file_path
     )
+    python3 scripts/verify_result.py output_z.bin golden.bin
     ```
 
     由于代码中xLocal、yLocal的值存放在内存中，无法直接在gdb中通过print输出，想要查看具体的值需要在kernel侧代码中加入printf输出。示例中在Compute函数中加入打印代码如下。
@@ -137,7 +133,7 @@ bash run.sh -r cpu -v [SOC_VERSION]
     ```
     设置断点，在"(y or [n])"时输入y。
     ``` shell
-    (gdb) break add_custom.cpp:37
+    (gdb) break add.cpp:43
     ```
     执行run，进程会在断点处停止。
     ``` shell
@@ -185,7 +181,7 @@ bash run.sh -r cpu -v [SOC_VERSION]
     ```
     继续执行指令设置断点，使进程停在56行处。
     ``` shell
-    (gdb) break add_custom.cpp:56
+    (gdb) break add.cpp:63
     (gdb) continue
     ```
     此时执行以下指令可以查看xlocal相关信息。

@@ -96,7 +96,7 @@
 
    ```bash
    cd asc-tools-dev
-   bash build.sh -p [ASCEND_INSTALL_PATH]
+   bash build.sh --pkg
    ```
 
    编译完成后会在`out`目录下生成cann-asc-tools_*<cann_version>*_linux-*<arch>*.run软件包。
@@ -113,18 +113,27 @@
    ./cann-asc-tools_<cann_version>_linux-<arch>.run --full --install-path=${install_path}
    ```
 
-## 本地验证
+## UT测试（可选）
 
 在开源仓根目录执行下列命令之一，将依次批跑tests目录下的用例，得到结果日志，用于看护编译是否正常。
 
 ```bash
-bash build.sh -t [ASCEND_INSTALL_PATH]
+bash build.sh -t
 ```
 
 或
 
 ```bash
-bash build.sh --test [ASCEND_INSTALL_PATH]
+bash build.sh --test
 ```
 
-- ASCEND_INSTALL_PATH：CANN开发套件包的安装路径。
+### UT测试显示覆盖率
+
+- 依赖项
+    - lcov >= 1.14
+
+- 执行命令
+
+```bash
+bash build.sh --test --cov
+```
