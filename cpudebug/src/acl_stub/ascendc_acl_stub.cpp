@@ -18,7 +18,6 @@
 #include <string.h>
 #include "securec.h"
 #include "acl/acl.h"
-#include "acl/acl_op_compiler.h"
 #include "acl/acl_prof.h"
 #include "stub_def.h"
 #include "kernel_fp16.h"
