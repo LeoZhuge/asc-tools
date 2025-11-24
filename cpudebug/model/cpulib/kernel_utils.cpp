@@ -1388,6 +1388,12 @@ void preload(const void *addr)
     ASCENDC_LOG(ASCENDC_LOG_DEBUG, "%s((__gm__ void*)addr);", __func__);
 }
 
+void icache_preload(int64_t n)
+{
+    (void)n;
+    ASCENDC_LOG(ASCENDC_LOG_DEBUG, "%s(%ld);", __func__, n);
+}
+
 int64_t get_icache_prl_st()
 {
     return 0;

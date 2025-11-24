@@ -106,4 +106,7 @@
     <file_info value="op_build" copy_type="delivery" src_path="lib/host/" dst_path="lib" install_path="tools/opbuild" install_mod="555" feature="ascendc">
         <file value="op_build"/>
     </file_info>
+    <file_info value="ascendc_acl_stub" copy_type="delivery" src_path="lib/host/" dst_path="lib" install_path="tools/tikicpulib/lib" install_mod="440" feature="ascendc">
+        <file value="libascendc_acl_stub.a" file_type="static"/>
+    </file_info>
 </block>
