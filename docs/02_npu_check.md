@@ -96,20 +96,20 @@ npu check对内存读写、指令同步、Tensor操作的合法性进行检测�
 
 ## 使用示例
 
-下面以[add_custom](../examples/01_add_frameworklaunch/AddCustom/op_kernel/add_custom.cpp)为示例，介绍在调用CPU调测API并使用gdb/printf对算子核函数进行调试之后，开发者可以基于生成的log文件使用npu check工具检查Kernel源码的实现逻辑。
+下面以[add_custom](https://gitee.com/ascend/samples/blob/master/operator/ascendc/0_introduction/3_add_kernellaunch/AddKernelInvocationNeo/add_custom.cpp)为示例，介绍在调用CPU调测API并使用gdb/printf对算子核函数进行调试之后，开发者可以基于生成的log文件使用npu check工具检查Kernel源码的实现逻辑。
 
 **步骤1**:构造错误用例
 
 在add_custom代码的CopyIn函数中加入如下FreeTensor操作。
 
 ``` cpp
-AscendC::LocalTensor<DTYPE_X> xLocal = inQueueX.AllocTensor<DTYPE_X>();
-AscendC::LocalTensor<DTYPE_Y> yLocal = inQueueY.AllocTensor<DTYPE_Y>();
-// 此处增加以下一行代码
+AscendC::LocalTensor<half> xLocal = inQueueX.AllocTensor<half>();
+AscendC::LocalTensor<half> yLocal = inQueueY.AllocTensor<half>();
+// 此处增加以下一行代码来构造错误示例
 inQueueX.FreeTensor(xLocal);
 // 剩余代码保持不变
-AscendC::DataCopy(xLocal, xGm[progress * this->tileLength], this->tileLength);
-AscendC::DataCopy(yLocal, yGm[progress * this->tileLength], this->tileLength);
+AscendC::DataCopy(xLocal, xGm[progress * TILE_LENGTH], TILE_LENGTH);
+AscendC::DataCopy(yLocal, yGm[progress * TILE_LENGTH], TILE_LENGTH);
 inQueueX.EnQue(xLocal);
 inQueueY.EnQue(yLocal);
 ```
@@ -124,6 +124,8 @@ inQueueY.EnQue(yLocal);
 # SOC_VERSION：昇腾AI处理器型号
 bash run.sh -r cpu -v [SOC_VERSION]
 ```
+
+执行结束后，log文件会生成在用例
 
 **步骤3**:找到对应的log文件进行检查
 

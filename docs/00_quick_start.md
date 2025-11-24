@@ -2,7 +2,7 @@
 ## 前提条件
 1. **安装依赖**
 
-   Ascend C Tools仓支持源码编译，进行源码编译前，首先确保系统满足以下要求：
+   以下所列仅为本开源仓源码编译用到的依赖，其中python、gcc、cmake的安装方法请参见配套版本的[用户手册](https://hiascend.com/document/redirect/CannCommunityInstDepend)，选择安装场景后，参见“安装CANN > 安装依赖”章节进行相关依赖的安装。
 
    - python >= 3.7.0
 
@@ -30,8 +30,8 @@
 
 1. **安装社区尝鲜版CANN toolkit包**
 
-    根据实际环境，下载对应`Ascend-cann-toolkit_${cann_version}_linux-${arch}.run`包，下载链接为[toolkit x86_64包](https://ascend-cann.obs.cn-north-4.myhuaweicloud.com/CANN/community/8.5.0.alpha001/Ascend-cann-toolkit_8.5.0.alpha001_linux-x86_64.run)、[toolkit aarch64包](https://ascend-cann.obs.cn-north-4.myhuaweicloud.com/CANN/community/8.5.0.alpha001/Ascend-cann-toolkit_8.5.0.alpha001_linux-aarch64.run)。
-    
+    根据实际环境，下载对应`Ascend-cann-toolkit_${cann_version}_linux-${arch}.run`包，下载链接为[toolkit x86_64包](https://ascend-cann.obs.cn-north-4.myhuaweicloud.com/CANN/community/ge/Ascend-cann-toolkit_8.5.0.alpha001_linux-x86_64.run)、[toolkit aarch64包](https://ascend-cann.obs.cn-north-4.myhuaweicloud.com/CANN/community/ge/Ascend-cann-toolkit_8.5.0.alpha001_linux-aarch64.run)。
+
     ```bash
     # 确保安装包具有可执行权限
     chmod +x Ascend-cann-toolkit_${cann_version}_linux-${arch}.run
@@ -40,17 +40,26 @@
     ```
     - \$\{cann\_version\}：表示CANN包版本号。
     - \$\{arch\}：表示CPU架构，如aarch64、x86_64。
-    - \$\{install\_path\}：表示指定安装路径，默认安装在`/usr/local/Ascend`目录。
+    - \$\{install\_path\}：表示指定安装路径。
+    - 缺省--install-path时， 则使用默认路径安装。
+    若使用root用户安装，安装完成后相关软件存储在“/usr/local/Ascend/latest”路径下；若使用非root用户安装，安装完成后相关软件存储在“$HOME/Ascend/latest”路径下。
 
 2. **配置环境变量**
 
-	根据实际场景，选择合适的命令。
+- 默认路径，root用户安装
 
     ```bash
-    # 默认路径安装，以root用户为例（非root用户，将/usr/local替换为${HOME}）
-    source /usr/local/Ascend/set_env.sh
-    # 指定路径安装
-    # source ${install_path}/set_env.sh
+    source /usr/local/Ascend/8.5.0.alpha001/set_env.sh
+    ```
+
+- 默认路径，非root用户安装
+    ```bash
+    source $HOME/Ascend/8.5.0.alpha001/set_env.sh
+    ```
+
+- 指定路径安装
+    ```bash
+    source ${install_path}/8.5.0.alpha001/set_env.sh
     ```
 
 3. **下载源码**
@@ -79,14 +88,43 @@
   unzip asc-tools-dev-master.zip
   ```
 
-## 编译安装
+## 编译安装<a name="compile&install"></a>
 
-本开源仓提供一键式编译安装能力，进入本开源仓代码根目录，执行命令如下：
+1. 编译
 
-  ```bash
-  cd asc-tools-dev
-  bash build.sh -p [ASCEND_INSTALL_PATH]
-  ```
+   本开源仓提供一键式编译安装能力，进入本开源仓代码根目录，执行如下命令：
 
-  - ASCEND_INSTALL_PATH：CANN开发套件包的安装路径。
-  - 完成编译后，相关库文件保存在${git_clone_path}/asc-tools-dev/tikcpulib/下，即可用于Ascend C Tools调测。
+   ```bash
+   cd asc-tools-dev
+   bash build.sh -p [ASCEND_INSTALL_PATH]
+   ```
+
+   编译完成后会在`out`目录下生成cann-asc-tools_*<cann_version>*_linux-*<arch>*.run软件包。
+2. 安装
+
+   在开源仓根目录下执行下列命令，根据设置的环境变量路径，将编译生成的run包安装到CANN包的装包路径，同时会覆盖原CANN包中的Ascend C内容。
+
+   ```bash
+   # 切换到run包生成路径下
+   cd build_out
+   # 默认路径安装run包
+   ./cann-asc-tools_<cann_version>_linux-<arch>.run --full
+   # 指定路径安装run包
+   ./cann-asc-tools_<cann_version>_linux-<arch>.run --full --install-path=${install_path}
+   ```
+
+## 本地验证
+
+在开源仓根目录执行下列命令之一，将依次批跑tests目录下的用例，得到结果日志，用于看护编译是否正常。
+
+```bash
+bash build.sh -t [ASCEND_INSTALL_PATH]
+```
+
+或
+
+```bash
+bash build.sh --test [ASCEND_INSTALL_PATH]
+```
+
+- ASCEND_INSTALL_PATH：CANN开发套件包的安装路径。
