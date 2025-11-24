@@ -8,6 +8,9 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
+
+set -e
+
 export LD_LIBRARY_PATH=/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:$LD_LIBRARY_PATH
 
 CURRENT_DIR=$(
@@ -47,7 +50,7 @@ function main() {
     # 2. 下载PTA源码仓，必须要git下载
     cd ${CURRENT_DIR}
     PYTORCH_DIR="${CURRENT_DIR}/pytorch"
-    rm -rf $PYTORCH_DIR
+    [ -n "$PYTORCH_DIR" ] && rm -rf $PYTORCH_DIR
     git clone https://gitee.com/ascend/pytorch.git
 
     cd ${PYTORCH_DIR}
