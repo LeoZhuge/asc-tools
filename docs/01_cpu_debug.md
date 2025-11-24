@@ -1,4 +1,4 @@
-# cpu_debug
+# cpu debug
 
 ## 概述
 
@@ -6,21 +6,21 @@
 
 ## 环境准备
 
-请参考[快速入门](00_quick_start.md)完成环境准备
+请参考[快速入门](00_quick_start.md)完成环境准备。
 
 ## 使用方法
 
-- 使用CPU调测API编写的程序
+- 使用CPU调测API编写程序。
 
-- 编译CPU调试程序，基于CPU调试库完成算子的编译
+- 编译CPU调试程序，基于CPU调试库完成算子的编译。
 
-- 使用gbd、printf打印等方法进行CPU侧调试
+- 使用gbd、printf打印等方法进行CPU侧调试。
 
 ## 使用示例
 
 下面以[add_custom](https://gitee.com/ascend/samples/blob/master/operator/ascendc/0_introduction/3_add_kernellaunch/AddKernelInvocationNeo/add_custom.cpp)为示例，介绍如何调用CPU调测API并使用gdb/printf对算子核函数进行调试，开发者可以基于用例所包含的一键式脚本适配自定义算子用例进行编译、执行。
 
-**步骤1**:头文件适配
+**步骤1**：头文件适配
 
 分别包含cpu侧和npu侧所需要的头文件，通过ASCENDC_CPU_DEBUG宏区分CPU和NPU侧的头文件。
 ``` c
@@ -33,9 +33,9 @@ extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z
 #endif
 ```
 
-**步骤2**:接口适配
+**步骤2**：接口适配
 
-使用CPU调测API GmAlloc、ICPU_RUN_KF、GmFree(接口说明请参考[调测接口](https://www.hiascend.com/document/detail/zh/canncommercial/82RC1/API/ascendcopapi/atlasascendc_api_07_1207.html))编写调试程序。
+使用CPU调测API GmAlloc、ICPU_RUN_KF、GmFree（接口说明请参考[Ascend C API中的调试接口](https://hiascend.com/document/redirect/CannCommunityAscendCApi)）编写调试程序。
 ``` c
 int32_t main(int32_t argc, char* argv[])
 {
@@ -63,7 +63,7 @@ int32_t main(int32_t argc, char* argv[])
 }
 ```
 
-**步骤3**:编译CPU调试程序
+**步骤3**：编译CPU调试程序
 
 参考[修改并执行一键式编译运行脚本](https://gitee.com/ascend/samples/blob/master/operator/ascendc/0_introduction/3_add_kernellaunch/AddKernelInvocationNeo/README.md)，执行以下命令编译生成CPU域的算子可执行文件。
 
@@ -72,7 +72,7 @@ int32_t main(int32_t argc, char* argv[])
 bash run.sh -r cpu -v [SOC_VERSION]
 ```
 
-**步骤4**:使用gbd等方法进行CPU调试
+**步骤4**：使用gbd等方法进行CPU调试
 
 - **启动gdb调试**
 
@@ -243,7 +243,7 @@ bash run.sh -r cpu -v [SOC_VERSION]
     请注意，inferior后面跟的数字是进程的序号，而不是进程号。
     如果遇到同步阻塞，可以切换回主进程继续生成子进程，然后再切换到新的子进程进行调试，等到同步条件完成后，再切回第一个子进程继续执行。
 
-**步骤5**:printf命令打印
+**步骤5**：printf命令打印
 
 在代码中直接编写printf(...)来观察数值的输出。样例代码如下：
 
