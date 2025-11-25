@@ -69,15 +69,15 @@ int32_t main(int32_t argc, char* argv[])
 
 ```bash
 set -e && rm -rf build out && mkdir -p build
-cmake -B build -CMAKE_INSTALL_PREFIX=./
+cmake -B build -DCMAKE_INSTALL_PREFIX=./ -DSOC_VERSION=${SOC_VERSION}
 cmake --build build -j
 cmake --install build
 rm -f add
 cp ./build/add ./
 python3 scripts/gen_data.py
 (
-    export LD_LIBRARY_PATH=$(pwd)/out/lib:$(pwd)/out/lib64:${_ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
-    ./add | tee $file_path
+  export LD_LIBRARY_PATH=$(pwd)/out/lib:$(pwd)/out/lib64:${ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
+  ./add | tee $file_path
 )
 python3 scripts/verify_result.py output_z.bin golden.bin
 ```
@@ -91,7 +91,7 @@ python3 scripts/verify_result.py output_z.bin golden.bin
     ``` bash
     python3 scripts/gen_data.py
     (
-      export LD_LIBRARY_PATH=$(pwd)/out/lib:$(pwd)/out/lib64:${_ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
+      export LD_LIBRARY_PATH=$(pwd)/out/lib:$(pwd)/out/lib64:${ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
       #在下一行最前方加入"gdb --args"
       gdb --args ./add | tee $file_path
     )
