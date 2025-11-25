@@ -26,6 +26,7 @@ if (NOT EXISTS "${MAKESELF_PATH}/makeself-header.sh" OR NOT EXISTS "${MAKESELF_P
         URL ${MAKESELF_URL}
         DOWNLOAD_DIR ${CANN_3RD_PKG_PATH}
         SOURCE_DIR "${MAKESELF_PATH}"  # 直接解压到此目录
+        TLS_VERIFY OFF
     )
     FetchContent_MakeAvailable(${MAKESELF_NAME})
     execute_process(
