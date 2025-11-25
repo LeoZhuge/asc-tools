@@ -2,7 +2,7 @@
 
 ## 🚀概述
 
-Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architecture for Neural Networks）基于[Ascend C](https://gitcode.com/cann/asc-devkit)编程语言推出的配套调试工具。借助Ascend C Tools，开发者可以进行CPU域调试、解析算子调测信息以及文件信息，从而快速定位算子实现中可能存在的问题。
+Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architecture for Neural Networks）基于[Ascend C](https://gitcode.com/cann/asc-devkit)编程语言推出的配套调试工具。借助Ascend C Tools，开发者可以进行CPU域孪生调试、解析算子调测信息以及文件信息，从而快速定位算子实现中可能存在的问题。
 
 - **cpu debug**
 
@@ -49,7 +49,7 @@ Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architect
 |------|------|
 |[快速入门](./docs/00_quick_start.md)|快速体验项目的简易教程。包括环境搭建、编译执行、本地验证等操作。|
 |[使用说明](./docs)|各工具使用说明。|
-|[相关文档](https://hiascend.com/document/redirect/CannCommunityOpdevAscendC)|Ascend C算子编程指南，同时该文档中提供了孪生调试、msobjdump、show_kernel_debug_data工具的详细介绍。|
+|[相关文档](https://hiascend.com/document/redirect/CannCommunityOpdevAscendC)|Ascend C算子编程指南，同时该文档中提供了孪生调试cpu_debug、msobjdump、show_kernel_debug_data工具的详细介绍。|
 
 
 ## 📝相关信息
