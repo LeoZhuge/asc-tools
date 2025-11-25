@@ -107,7 +107,11 @@ createToolSoftLink()
         if [ ! -d "$install_path/$latest_dir/tools/ascendc_tools" ]; then
             mkdir -p "$install_path/$latest_dir/tools/ascendc_tools"
         fi
-        ln -sr "$install_path/$version_dir/tools/ascendc_tools/ascendc_npuchk_report.py" "$install_path/$latest_dir/tools/ascendc_tools/ascendc_npuchk_report.py"
+        if [ ! -L "$install_path/$latest_dir/tools/ascendc_tools/ascendc_npuchk_report.py" ]; then
+            if [ ! -e "$install_path/$latest_dir/tools/ascendc_tools/ascendc_npuchk_report.py" ]; then
+                ln -sr "$install_path/$version_dir/tools/ascendc_tools/ascendc_npuchk_report.py" "$install_path/$latest_dir/tools/ascendc_tools/ascendc_npuchk_report.py"
+            fi
+        fi
         if [ ! -d "$install_path/$latest_dir/tools/msobjdump" ]; then
             ln -sr "$install_path/$version_dir/tools/msobjdump" "$install_path/$latest_dir/tools/msobjdump"
         fi
