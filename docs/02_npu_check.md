@@ -2,7 +2,7 @@
 
 ## 概述
 
-Ascend C Tools提供了npu check工具，用于检查Kernel源码实现逻辑，功能包含：内存检查、多线程检查、内存生命周期管理、内存地址依赖管理、同步事件管理等。
+Ascend C Tools提供的孪生调试分为debug功能和npu check功能，debug功能包含诸如是否合法使用接口，参数校验等，在此之上npu check提供了内存检查、内存生命周期管理、内存地址依赖管理、同步事件管理等功能。需要注意的是，只有当debug阶段正常退出（及未有ASSERT校验），npu check才会输出完整的校验日志及分析。
 
 ## 环境准备
 
@@ -18,9 +18,6 @@ Ascend C Tools提供了npu check工具，用于检查Kernel源码实现逻辑，
 
   # 指定log文件
   python3 ${git_clone_path}/asc-tools/npuchk/ascendc_npuchk_report.py npuchk/xxx_npuchk.log
-
-  # 当需要解析出执行npu check日志记录的一些堆栈信息时，可以指定log_path路径及cpu二进制文件bin_path路径，在路径下搜索log文件并解析
-  python3 ${git_clone_path}/asc-tools/npuchk/ascendc_npuchk_report.py ${log_path} ${bin_path}
   ```
 
 - 检测到Error：命令行执行完毕后，失败结果打屏。例如错误码ErrorRead3及相关失败信息如下： 
@@ -118,14 +115,22 @@ inQueueY.EnQue(yLocal);
 
 **步骤2**:使用cpu debug生成log文件
 
-参考[cpu_debug](01_cpu_debug.md)一键式构造CPU域可执行文件并执行，add_custom_x_x_npuchk.log文件保存在执行路径下npuchk文件夹中。
+参考[cpu_debug](01_cpu_debug.md)执行以下命令编译生成CPU域的算子可执行文件，add_custom_x_x_npuchk.log文件保存在执行路径下npuchk文件夹中。
 
-``` bash
-# SOC_VERSION：昇腾AI处理器型号
-bash run.sh -r cpu -v [SOC_VERSION]
+```bash
+set -e && rm -rf build out && mkdir -p build
+cmake -B build -DCMAKE_INSTALL_PREFIX=./ -DSOC_VERSION=${SOC_VERSION}
+cmake --build build -j
+cmake --install build
+rm -f add
+cp ./build/add ./
+python3 scripts/gen_data.py
+(
+  export LD_LIBRARY_PATH=$(pwd)/out/lib:$(pwd)/out/lib64:${ASCEND_INSTALL_PATH}/lib64:$LD_LIBRARY_PATH
+  ./add | tee $file_path
+)
+python3 scripts/verify_result.py output_z.bin golden.bin
 ```
-
-执行结束后，log文件会生成在用例
 
 **步骤3**:找到对应的log文件进行检查
 
@@ -136,6 +141,8 @@ python3 ${git_clone_path}/asc-tools/npuchk/ascendc_npuchk_report.py npuchk/add_c
 ```
 
   - 若不指定xxx_npuchk.log，脚本将会自动检索路径下的以_npuchk.log为后缀的文件进行检查。
+
+此时查看log文件可以看到执行时npu check日志记录的堆栈信息。
 
 **步骤4**:根据打屏信息判断错误类型
 
