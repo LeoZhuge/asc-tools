@@ -99,7 +99,7 @@ def write_front():
     ln.append('#define ENCODE_2(x) (((uint64_t)(x)) > 0xfff ?'
               ' (x) : (((uint64_t)(x)) & 0xff) | ((((uint64_t)(x)) & 0xf00) << 12))')
     ln.append('#define ENCODE_3(x) ((((uint64_t)(x)) <= 7 && ((uint64_t)(x)) >=4) ?'
-              ' (0x40000 | (((uint64_t)(x)) - 4)) : (x))')
+              ' (0x40000 | (((uint64_t)(x)) - 4)) : (uint64_t)(x))')
     ln.append('namespace npuchk {')
     ln.append(GET_PNAME_API)
     ln.append('\n')
@@ -326,7 +326,7 @@ def write_fun(conf):
     arr.append('{')
     arr.append('    OpInstT inst;')
     arr.append('    inst.opname = "{}";'.format(conf['fun']))
-    arr.append('    inst.opcode = {};'.format(conf['opcode']))
+    arr.append('    inst.opcode = static_cast<uint32_t>({});'.format(conf['opcode']))
     arr.append('    inst.optype = {};'.format(get_op_type(conf)))
     arr.append('    inst.dmainfo = {};'.format(get_dma_info(conf)))
     arr.append('    inst.dmacfg = {};'.format(get_dma_cfg(conf)))
