@@ -1495,7 +1495,11 @@ void AclnnOpGenerator::AclopGenCodeCommon(
     AclnnOpGenCodeParamDesc(opDef, outfile, version);
     AclnnOpGenCodeParamCheck(opDef.GetInputs(), outputs, opdefName, outfile);
     AclnnOpGenCodeExecutor(opDef, outfile);
-
+    if (opDef.MC2().GetHcclServerType() != HcclServerType::MAX) {
+        outfile << "    NnopbaseSetHcclServerTypeList(*executor, hcclServerTypeList, "
+            "socSupportList, socSupportListLen);\n";
+    }
+    
     AclnnOpGenFormatMode(opDef, outfile);
     AclnnOpGenCodeSetRef(opDef.GetInputs(), outputs, outfile);
     AclnnOpGenCodeAddInputTensors(opDef, opdefName, outfile, valueDependApi);
@@ -1513,10 +1517,6 @@ void AclnnOpGenerator::AclopGenCodeCommon(
         AclnnOpGenAddParamName(opDef, opdefName, outfile);
         outfile << "    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSupportList(*executor, &supportList, socSupportList" <<
                    ", socSupportListLen));\n";
-    }
-    if (opDef.MC2().GetHcclServerType() != HcclServerType::MAX) {
-        outfile << "    NnopbaseSetHcclServerTypeList(*executor, hcclServerTypeList, "
-            "socSupportList, socSupportListLen);\n";
     }
     AclnnOpGenCodeSetUnContInfo(opDef, outfile);
 }
