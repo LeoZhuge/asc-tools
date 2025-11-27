@@ -294,6 +294,7 @@ public:
     bool IsSupportProduct(OpDef& opDef) const;
     std::vector<std::string> Spilt(const std::string& str, const char delim) const;
     void AclnnGenMc2Declaration(OpDef &opDef, std::ofstream &outfile) const;
+    void AclnnGenOutEmptyLaunchDeclaration(OpDef &opDef, ofstream &outfile) const;
     bool AclnnOpCheckMC2Groups(
         std::vector<std::string> &name, std::set<ge::AscendString> &groups, const std::string opType) const;
     void AclnnOpGenCodeAttrParamsImpl(std::vector<OpAttrDef> &attrs, std::vector<std::string> &name, size_t index,
