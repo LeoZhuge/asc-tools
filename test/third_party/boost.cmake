@@ -8,10 +8,11 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 set(BOOST_NAME "boost")
-set(BOOST_PATH ${ASCENDC_TOOLS_ROOT_DIR}/test/third_party/boost_src)
-
+set(BOOST_PATH "${CANN_3RD_LIB_PATH}/${BOOST_NAME}")
+message(STATUS, "boost cache path: ${BOOST_PATH}")
 # 默认配置的boost不存在则下载
 if (NOT EXISTS "${BOOST_PATH}/boost/config.hpp")
+    message(STATUS, "download boost, not use cache")
     set(BOOST_URL "https://gitcode.com/cann-src-third-party/boost/releases/download/v1.87.0/boost_1_87_0.tar.gz")
     message(STATUS "Downloading ${BOOST_NAME} from ${BOOST_URL}")
 
