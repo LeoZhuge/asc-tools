@@ -130,6 +130,11 @@ installOpPython() {
         return 1
     fi
 
+    installWhlPackage "${install_path}/tools/op_gen-0.1-py3-none-any.whl"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
     return 0
 }
 
@@ -151,6 +156,11 @@ installAllPython() {
     fi
 
     installWhlPackage "${install_path}/tools/show_kernel_debug_data-0.1.0-py3-none-any.whl"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    installWhlPackage "${install_path}/tools/op_gen-0.1-py3-none-any.whl"
     if [ $? -ne 0 ]; then
         return 1
     fi
@@ -248,15 +258,21 @@ installOpPythonLocal() {
     installPyWhlLocal "show_kernel_debug_data-0.1.0-py3-none-any.whl"
     [ $? -ne 0 ] && return 1
 
+    installPyWhlLocal "op_gen-0.1-py3-none-any.whl"
+    [ $? -ne 0 ] && return 1
+
     log $LEVEL_INFO "Install opeator python package succeed."
     return 0
 }
 
 installAllPythonLocal() {
-
     installPyWhlLocal "msobjdump-0.1.0-py3-none-any.whl"
     [ $? -ne 0 ] && return 1
+
     installPyWhlLocal "show_kernel_debug_data-0.1.0-py3-none-any.whl"
+    [ $? -ne 0 ] && return 1
+
+    installPyWhlLocal "op_gen-0.1-py3-none-any.whl"
     [ $? -ne 0 ] && return 1
 
     log $LEVEL_INFO "Install all module python package succeed."
