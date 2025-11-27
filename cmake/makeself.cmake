@@ -59,17 +59,17 @@ set(NN_VERSION_OUT_PUT
 
 configure_file(
     ${SCENE_OUT_PUT}
-    ${STAGING_DIR}/asc-tools/
+    ${STAGING_DIR}/share/info/asc-tools/
     COPYONLY
 )
 configure_file(
     ${CSV_OUTPUT}
-    ${STAGING_DIR}/asc-tools/script/
+    ${STAGING_DIR}/share/info/asc-tools/script/
     COPYONLY
 )
 configure_file(
     ${NN_VERSION_OUT_PUT}
-    ${STAGING_DIR}/asc-tools/
+    ${STAGING_DIR}/share/info/asc-tools/
     COPYONLY
 )
 # makeself打包
@@ -83,8 +83,8 @@ message(STATUS "package: ${package_name}")
 
 execute_process(COMMAND bash ${MAKESELF_EXE}
         --header ${MAKESELF_HEADER_EXE}
-        --help-header asc-tools/script/help.info
-        ${makeself_param_string} asc-tools/script/install.sh
+        --help-header share/info/asc-tools/script/help.info
+        ${makeself_param_string} share/info/asc-tools/script/install.sh
         WORKING_DIRECTORY ${STAGING_DIR}
         RESULT_VARIABLE EXEC_RESULT
         ERROR_VARIABLE  EXEC_ERROR
