@@ -198,7 +198,6 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
 
 
     target_compile_options(tikcpp_debug_${product_type} PRIVATE
-        -w
         -Wextra
         -Wfloat-equal
         -fPIC
