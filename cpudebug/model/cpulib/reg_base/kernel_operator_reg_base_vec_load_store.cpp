@@ -1649,7 +1649,6 @@ void VstusCompute(vector_align &alignData, uint32_t offset, T &src, T1 *&base, T
 
     uint32_t dstAddr = static_cast<uint32_t>(
         reinterpret_cast<uint8_t *>(base) - ConstDefiner::Instance().hardwareCpuBufferMap.at(Hardware::UB));
-    uint32_t dstAddrTail = dstAddr + sOffset;
 
     uint8_t snIndex = RANDOM_SREG_ID0;  // ID72
     uint8_t smIndex = RANDOM_SREG_ID1;  // ID76

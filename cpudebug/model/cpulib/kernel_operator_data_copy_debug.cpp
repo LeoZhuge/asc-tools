@@ -649,6 +649,7 @@ void CopyL1ToBt(std::string srcType, void *dst, void *src, uint16_t convControl,
 void CopyL1ToBt(std::string srcType, void *dst, void *src, uint16_t convControl, uint16_t nBurst, uint16_t burstLen,
     uint16_t srcGap, uint16_t dstGap, const uint8_t fixVal)
 {
+    (void)fixVal;
     // 1. srcTypeMap need change ref isa
     const std::map<std::string, uint8_t> srcTypeMap{
         {"float", 0b00},
@@ -731,8 +732,6 @@ namespace {
 void DataCopyAlignV2SrcLocalCompute(uint8_t type, void* dst, void* src, uint8_t sid, uint32_t nBurst,
     uint32_t lenBurst, uint8_t l2CacheCtl, uint32_t srcGap, uint32_t dstGap, PVMemScope dstScope, PVMemScope srcScope)
 {
-    int32_t defaultBlockSize = AscendC::DEFAULT_C0_SIZE;
-
     uint64_t srcLen = AlignUp((nBurst - 1) * srcGap + lenBurst, AscendC::DEFAULT_C0_SIZE);
     uint64_t dstLen = lenBurst + (nBurst - 1) * dstGap;
 
@@ -789,7 +788,6 @@ void DataCopyAlignV2SrcGmCompute(uint8_t type, uint8_t typeLen, void *dst, void 
     uint32_t lenBurst, uint8_t leftPaddingNum, uint8_t rightPaddingNum, bool constant_padding_ctl, uint8_t l2CacheCtl,
     uint64_t srcStride, uint32_t dstStride, PVMemScope dstScope, PVMemScope srcScope)
 {
-    int32_t defaultBlockSize = AscendC::DEFAULT_C0_SIZE;
     uint64_t paddingSize = (rightPaddingNum + leftPaddingNum) * typeLen;
 
     uint64_t srcLen = lenBurst + (nBurst - 1) * srcStride;
@@ -1778,7 +1776,9 @@ void set_pad_val_nddma(uint64_t config)
     ModelFactory::Instance().SetSPRRegister(SPR_PAD_VAL_NDDMA, config);
 }
 
-void set_pcie_rd_ctrl(uint64_t config) {}
+void set_pcie_rd_ctrl(uint64_t config) {
+    (void)config;
+}
 
 void set_loop_size_outtoub(uint64_t config)
 {

@@ -343,8 +343,13 @@ REGISTER_SET_PADDING(uint64_t);
 #if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 2002 || __NPU_ARCH__ == 2201)
 void set_lrelu_alpha(float scaleValue)
 {
+    union FloatToU32 {
+        float f;
+        uint32_t u;
+    } cvt;
+    cvt.f = scaleValue;
     uint64_t config = 0;
-    uint32_t tmp = *(uint32_t*)&scaleValue;
+    uint32_t tmp = cvt.u;
     config = config | tmp;
     AscendC::ModelFactory::Instance().SetLreluAlpha(config);
     ASCENDC_LOG(ASCENDC_LOG_DEBUG, "set_lrelu_alpha(%f);", scaleValue);
@@ -1280,10 +1285,10 @@ void set_core_type(int idx)
     int vec1Idx = 1;
     int vec2Idx = 2;
     int idxMod = idx % (g_taskRation + 1);
-    int cur_block_id = idx / (g_taskRation + 1);
-    auto &ins = ConstDefiner::Instance();
     if (g_kernelMode == KernelMode::MIX_MODE) {
 #if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 3101)
+        int cur_block_id = idx / (g_taskRation + 1);
+        auto &ins = ConstDefiner::Instance();
         ins.cpuUB = ins.cpuUB + ins.bufferInitLen.at(Hardware::UB) * cur_block_id * g_taskRation;
         ins.hardwareCpuBufferMap[Hardware::UB] = ins.cpuUB;
         ins.cpuL1 = ins.cpuL1 + ins.bufferInitLen.at(Hardware::L1) * cur_block_id;

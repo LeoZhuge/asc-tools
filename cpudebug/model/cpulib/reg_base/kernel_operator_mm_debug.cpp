@@ -2010,13 +2010,13 @@ void set_mte2_src_para(uint64_t config)
 void set_mte2_qtable0(uint64_t config)
 {
     AscendC::ModelFactory::Instance().SetMte2QTable0(config);
-    ASCENDC_LOG(ASCENDC_LOG_DEBUG, "set_mte2_qtable0(%llu);", config);
+    ASCENDC_LOG(ASCENDC_LOG_DEBUG, "set_mte2_qtable0(%lu);", config);
 }
 
 void set_mte2_qtable1(uint64_t config)
 {
     AscendC::ModelFactory::Instance().SetMte2QTable1(config);
-    ASCENDC_LOG(ASCENDC_LOG_DEBUG, "set_mte2_qtable1(%llu);", config);
+    ASCENDC_LOG(ASCENDC_LOG_DEBUG, "set_mte2_qtable1(%lu);", config);
 }
 #endif
 
