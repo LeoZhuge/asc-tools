@@ -72,7 +72,7 @@ do_create_stub_softlink() {
     local install_path=$1
     local version_dir=$2
 
-    local arch_name="$(get_arch_name $install_path/$version_dir/asc-tools)"
+    local arch_name="$(get_arch_name $install_path/$version_dir/share/info/asc-tools)"
     local arch_linux_path="$install_path/$version_dir/$arch_name-linux"
     if [ ! -e "$arch_linux_path" ] || [ -L "$arch_linux_path" ]; then
         return
@@ -132,6 +132,7 @@ createToolSoftLink()
         fi
     fi
 }
+
 
 createCanndevSoft() {
     local _install_path=$1

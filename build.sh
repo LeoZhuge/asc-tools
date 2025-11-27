@@ -208,7 +208,7 @@ function cmake_config()
 {
   local extra_option="$1"
   log "Info: cmake config ${CUSTOM_OPTION} ${extra_option} ."
-  cmake ..  ${CUSTOM_OPTION} ${extra_option}
+  cmake .. ${CUSTOM_OPTION} ${extra_option}
 }
 
 function build()
