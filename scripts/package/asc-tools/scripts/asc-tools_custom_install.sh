@@ -266,7 +266,6 @@ installOpPythonLocal() {
 }
 
 installAllPythonLocal() {
-
     installPyWhlLocal "msobjdump-0.1.0-py3-none-any.whl"
     [ $? -ne 0 ] && return 1
 

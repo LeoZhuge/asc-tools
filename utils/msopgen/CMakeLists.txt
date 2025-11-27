@@ -11,8 +11,21 @@ cmake_minimum_required(VERSION 3.16.0)
 project(msopgen)
 
 if(BUILD_OPEN_PROJECT)
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/op_gen-0.1-py3-none-any.whl
-        OPTIONAL DESTINATION tools/
-        PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE
-    )
+  set(MSOPGEN_BUILD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/util)
+  set(MSOPGEN_WHEEL_OUT ${MSOPGEN_BUILD_PATH}/build/)
+  set(MSOPGEN_WHEEL_IMAGE op_gen-0.1-py3-none-any.whl)
+
+  add_custom_target(MsopgenFiles ALL DEPENDS ${MSOPGEN_WHEEL_IMAGE})
+
+  add_custom_command(OUTPUT ${MSOPGEN_WHEEL_IMAGE}
+                    COMMAND rm -rf ${MSOPGEN_WHEEL_OUT}
+                    COMMAND cd ${MSOPGEN_BUILD_PATH} && ./build_whl.sh ${HI_PYTHON}
+                    COMMAND ${CMAKE_COMMAND} -E copy ${MSOPGEN_WHEEL_OUT}${MSOPGEN_WHEEL_IMAGE} ${CMAKE_CURRENT_BINARY_DIR}
+                    COMMAND rm -rf ${MSOPGEN_WHEEL_OUT}
+                    )
+
+  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/op_gen-0.1-py3-none-any.whl
+      OPTIONAL DESTINATION tools/
+      PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE
+  )
 endif()
