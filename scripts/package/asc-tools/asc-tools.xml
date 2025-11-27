@@ -14,7 +14,7 @@
 
     <dir_info value="asc_tools_version" install_mod="550">
         <path value="share"/>
-        <path value="share/info"/>
+        <path value="share/info" install_mod="750"/>
         <path value="$(TARGET_ENV)/include/version"/>
         <path value="$(TARGET_ENV)/conf"/>
     </dir_info>
