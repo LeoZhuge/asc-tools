@@ -221,12 +221,12 @@ public:
     uint16_t Bf16Sub(uint16_t fp1, uint16_t fp2) const;
 };
 } // namespace bfloat16
-#ifndef __NPU_HOST__
+#if !defined(__NPU_HOST__) && !defined(__ASCC_HOST__)
 using bfloat16_t = bfloat16::Bf16T;
 
-#else
+#else // defined(__NPU_HOST__) || defined(__ASCC_HOST__)
 struct bfloat16_t {
 };
-#endif // __NPU_HOST__
+#endif // !defined(__NPU_HOST__) && !defined(__ASCC_HOST__)
 #endif // ASCENDC_BF16_H
 
