@@ -15,7 +15,7 @@
 #include "kernel_base_check.h"
 #include "kernel_check_params.h"
 #include "kernel_utils.h"
-#include "../../model/cpulib/model/model_factory.h"
+#include "model/model_factory_mask.h"
 
 namespace AscendC {
 namespace check {
@@ -81,9 +81,9 @@ bool TikcppBaseCheck::UpdateMaskArrayAndCheck(std::vector<uint64_t>& maskArray, 
 {
     // do not use mask given by user, use mask value stored in registers
     if (!MaskSetter::Instance().GetMask()) {
-        maskArray = {ModelFactory::Instance().GetMaskHigh(), ModelFactory::Instance().GetMaskLow()};
+        maskArray = {ModelFactoryGetMaskHigh(), ModelFactoryGetMaskLow()};
         CHECK_LOG_INFO("Due to isSetMask = false, maskArray is changed to maskHigh %lu, maskLow %lu.",
-            ModelFactory::Instance().GetMaskHigh(), ModelFactory::Instance().GetMaskLow());
+            ModelFactoryGetMaskHigh(), ModelFactoryGetMaskLow());
     }
     MaskSetter::Instance().SetMask(true);
     if (maxByteLen >= sizeof(int32_t) && maskArray.size() == 2) { // when size 2 need to update maskHigh
@@ -95,7 +95,7 @@ bool TikcppBaseCheck::UpdateMaskArrayAndCheck(std::vector<uint64_t>& maskArray, 
             maskArray.size());});
     } else if (maskArray.size() == 1) {
         // when norm mode, update mask value to <= 128 when array size is 1
-        if (ModelFactory::Instance().GetMaskMode() == 0) {
+        if (ModelFactoryGetMaskMode() == 0) {
             uint64_t maxElePerRep = DEFAULT_BLOCK_SIZE / maxByteLen;
             maskArray[0] = std::min(maskArray[0], maxElePerRep);
         }
@@ -142,7 +142,7 @@ bool TikcppBaseCheck::CheckBufferSizeOverFlow(const uint64_t localSize, const ui
 bool TikcppBaseCheck::CheckMaskArray(std::vector<uint64_t> maskArray) const
 {
     // counter mode
-    if (ModelFactory::Instance().GetMaskMode() == 1) {
+    if (ModelFactoryGetMaskMode() == 1) {
         if (maskArray[1] > CONST_UINT32_MAX) {  // only use maskLow[0:32] as counter mask. Only give warning!
             CHECK_LOG_WARNING("Failed to check mask array in counter mode, maskLow must be in range 0 ~ %lu, current "
                 "value is %lu", CONST_UINT32_MAX, maskArray[1]);
@@ -162,7 +162,7 @@ bool TikcppBaseCheck::CheckMaskArray(std::vector<uint64_t> maskArray) const
 bool TikcppBaseCheck::CheckMaskImm(const uint64_t mask) const
 {
     // counter mode: mask means element num
-    if (ModelFactory::Instance().GetMaskMode() == 1) {
+    if (ModelFactoryGetMaskMode() == 1) {
         if (mask > CONST_UINT32_MAX) {  // only use mask[0:32] as counter mask. Only give warning!
             CHECK_LOG_WARNING("Failed to check mask in counter mode, mask must be in range 0 ~ %lu, current value "
                 "is %lu", CONST_UINT32_MAX, mask);
@@ -284,7 +284,7 @@ bool CheckTensorOverflowLowCounterGatherMask(std::vector<uint64_t>& maskArray, c
 bool TikcppBaseCheck::CheckTensorOverflowLow(std::vector<uint64_t>& maskArray, const TensorOverflowParams& params,
     const std::string& tensorName) const
 {
-    if (ModelFactory::Instance().GetMaskMode() == 1) { // counter mode
+    if (ModelFactoryGetMaskMode() == 1) { // counter mode
         return CheckTensorOverflowLowCounter(maskArray, params, tensorName, apiName);
     }
     return CheckTensorOverflowLowNorm(maskArray, params, tensorName, apiName);

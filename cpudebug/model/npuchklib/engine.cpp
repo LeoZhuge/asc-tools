@@ -294,13 +294,13 @@ void Engine::ScanShareMem(const std::vector<DataT> &data) const
         bool hitArg = false;
         ArgShareMemT *argMemArry = g_gmShareMem->shareMemArry;
         for (uint32_t i = 0; i < g_gmShareMem->paramNum; i++) {
-            if (g_validArgTypeList.at(i) == "workspace") {
+            if (GetValidArgTypeList().at(i) == "workspace") {
                 hitArg = true;
                 continue;
             }
             bool hit = ChkDataInRange(argMemArry[i].addr, argMemArry[i].len, item);
             if (hit) {
-                if (g_validArgTypeList.at(i) == "tiling") {
+                if (GetValidArgTypeList().at(i) == "tiling") {
                     GetNpuchkStream() << "[Error] [" << blkStr << "] write GM data error: data addr[" << item.addr <<
                     "] len[" << item.len << "] conflicts with tiling's data addr[" << argMemArry[i].addr << "] len["
                     << argMemArry[i].len << "]" << std::endl;

@@ -204,12 +204,12 @@ void Executor::GMChkMemInit() const
     }
     g_gmShareMem->idle = true;
 
-    for (const auto &item : g_argInfoList) {
+    for (const auto &item : GetArgInfoList()) {
         for (const auto addr : item.addrList) {
             uint64_t usrSize = AscendC::GmGetUserSize(reinterpret_cast<uint64_t>(addr));
             if (usrSize != 0 && g_gmShareMem->paramNum < MAX_ARG_NUM) {
                 InitArgShareMem(g_gmShareMem, reinterpret_cast<uint64_t>(addr), usrSize);
-                g_validArgTypeList.push_back(item.argType);
+                GetValidArgTypeList().push_back(item.argType);
             } else {
                 GetNpuchkStream() << "[Error] Arg addr cnt > 32, skip GM addr rewrite detection. "<< std::endl;
                 GMChkMemFree();
@@ -221,7 +221,7 @@ void Executor::GMChkMemInit() const
 
 void Executor::GMInit(int gmc, const uint64_t* gmv)
 {
-    if (g_argInfoList.size() > 0) {
+    if (GetArgInfoList().size() > 0) {
         GMChkMemInit();
     }
     for (int i = 0; i < gmc; i++) {

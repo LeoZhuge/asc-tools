@@ -41,6 +41,8 @@ else()
     find_package(pvmodel MODULE)
 endif()
 
-install(DIRECTORY ${PVMODEL_PATH}
-    DESTINATION tools
-)
+if (NOT ENABLE_TAR)
+    install(DIRECTORY ${PVMODEL_PATH}
+        DESTINATION tools
+    )
+endif()

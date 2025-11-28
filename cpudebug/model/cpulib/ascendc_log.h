@@ -36,7 +36,7 @@ enum class AscendCLogLevel {
     do {                                                                                                               \
         if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_DEBUG) == 1) {                                               \
             AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_DEBUG,                                               \
-                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, g_strCoreType.c_str(),          \
+                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
                        mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
         }                                                                                                              \
     } while (0)
@@ -45,7 +45,7 @@ enum class AscendCLogLevel {
     do {                                                                                                               \
         if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_INFO) == 1) {                                                \
             AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_INFO,                                                \
-                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, g_strCoreType.c_str(),          \
+                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
                        mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
         }                                                                                                              \
     } while (0)
@@ -54,7 +54,7 @@ enum class AscendCLogLevel {
     do {                                                                                                               \
         if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_WARN) == 1) {                                                \
             AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_WARN,                                                \
-                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, g_strCoreType.c_str(),          \
+                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
                        mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
         }                                                                                                              \
     } while (0)
@@ -63,7 +63,7 @@ enum class AscendCLogLevel {
     do {                                                                                                               \
         if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_ERROR) == 1) {                                               \
             AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_ERROR,                                               \
-                       " block_idx: %ld, core_type: %s %d %s:" format "\n", block_idx, g_strCoreType.c_str(),         \
+                       " block_idx: %ld, core_type: %s %d %s:" format "\n", block_idx, GetStrCoreType().c_str(),       \
                        mmGetTid(), __FUNCTION__, ##__VA_ARGS__);   \
         }                                                                                                              \
     } while (0)
@@ -72,7 +72,7 @@ enum class AscendCLogLevel {
     do {                                                                                                               \
         if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_EVENT) == 1) {                                               \
             AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_EVENT,                                               \
-                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, g_strCoreType.c_str(),          \
+                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
                        mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
         }                                                                                                              \
     } while (0)
