@@ -25,7 +25,9 @@ if [ ! $ASCEND_HOME_DIR ]; then
         export ASCEND_HOME_DIR=/usr/local/Ascend/ascend-toolkit/latest
     fi
 fi
+set +e
 source $ASCEND_HOME_DIR/bin/setenv.bash
+set -e
 
 # 当前示例使用Python-3.9版本
 PYTHON_VERSION=$(python3 -V 2>&1 | awk '{print $2}' | awk -F '.' '{print $1"."$2}')
