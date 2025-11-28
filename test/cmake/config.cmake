@@ -9,18 +9,8 @@
 # ----------------------------------------------------------------------------------------------------------
 set(GENERATE_CPP_COV ${ASCENDC_TOOLS_ROOT_DIR}/test/cmake/tools/generate_cpp_cov.sh)
 
-find_package(GTest CONFIG)
-if (NOT ${GTest_FOUND})
-    if (EXISTS "${ASCEND_CANN_PACKAGE_PATH}/opensdk/opensdk/gtest")
-        list(APPEND CMAKE_PREFIX_PATH ${ASCEND_CANN_PACKAGE_PATH}/opensdk/opensdk/gtest)
-        find_package(GTest CONFIG)
-    endif ()
-endif ()
-if (NOT ${GTest_FOUND})
-    message(FATAL_ERROR "Can't find any googletest.")
-endif ()
-
 set(third_party_TEM_DIR ${ASCENDC_TOOLS_ROOT_DIR}/build/tmp)
 
+include(${ASCENDC_TOOLS_ROOT_DIR}/test/third_party/gtest.cmake)
 include(${ASCENDC_TOOLS_ROOT_DIR}/test/third_party/boost.cmake)
 include(${ASCENDC_TOOLS_ROOT_DIR}/test/third_party/mockcpp.cmake)

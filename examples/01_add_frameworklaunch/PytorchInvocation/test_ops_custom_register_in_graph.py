@@ -58,7 +58,7 @@ class TestTorchCompileCustomAdd(TestCase):
         length = [8, 2048]
         x = torch.rand(length, device='npu', dtype=torch.float16)
         y = torch.rand(length, device='npu', dtype=torch.float16)
-        print(x, '\n', y)
+        print(x.cpu(), '\n', y.cpu())
         class Module(torch.nn.Module):
             def __init__(self):
                 super().__init__()
@@ -67,7 +67,7 @@ class TestTorchCompileCustomAdd(TestCase):
                 return torch_npu.npu_add_custom(x, y)
         mod = torch.compile(Module().npu(), backend=npu_backend, fullgraph=True)
         output = mod(x, y)
-        print(output)
+        print(output.cpu())
         self.assertRtolEqual(output, (x + y))
 
 
