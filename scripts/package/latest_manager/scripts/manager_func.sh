@@ -457,6 +457,12 @@ do_create_package_softlink_to_latest() {
         create_package_dir_softlink_to_latest "${install_path}" "${version_dir}" "${latest_dir}" "${package}" \
             "${username}" "${usergroup}" "${install_for_all}"
         ret="$?" && [ $ret -ne 0 ] && return $ret
+    else
+        # 创建share到latest目录下的软链接
+        if [ ! -d "$install_path/$latest_dir/share" ]; then
+            ln -srf "$install_path/$version_dir/share" "$install_path/$latest_dir/share"
+            ret="$?" && [ $ret -ne 0 ] && return $ret
+        fi
     fi
 
     # latest目录下公共脚本添加条目
@@ -565,6 +571,12 @@ do_del_package_softlink_in_latest() {
         # 删除版本包到latest目录下的软链接
         del_package_dir_softlink_in_latest "${install_path}" "${latest_dir}" "${package}"
         ret="$?" && [ $ret -ne 0 ] && return $ret
+    else
+        # 删除share到latest目录下的软链接
+        if [ -L "$install_path/$latest_dir/share" ]; then
+            rm -rf "$install_path/$latest_dir/share"
+            ret="$?" && [ $ret -ne 0 ] && return $ret
+        fi
     fi
 
     # 删除latest下tools空目录。toolkit包创建latest软链时，latest下存在软链tools/simulator -> ${arch}-linux/simulator
