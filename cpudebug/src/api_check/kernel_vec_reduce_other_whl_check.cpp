@@ -14,7 +14,7 @@
  */
 
 #include "kernel_check_params.h"
-#include "../../model/cpulib/model/model_factory.h"
+#include "model/model_factory_mask.h"
 #include "kernel_vec_reduce_other_whl_check.h"
 
 namespace AscendC {
@@ -71,7 +71,7 @@ static bool CheckTensorWhlOverflowLowNorm(const VecReduceWhlApiParams& param, co
 bool TikcppVecReduceOtherWhlCheck::CheckTensorWhlOverflowLow(std::vector<uint64_t>& maskArray,
     const uint64_t unit, const std::string& tensorName)
 {
-    if (ModelFactory::Instance().GetMaskMode() == 1) { // counter mode
+    if (ModelFactoryGetMaskMode() == 1) { // counter mode
         return CheckTensorWhlOverflowLowCounter(maskArray, params_, unit, tensorName, apiName);
     }
     return CheckTensorWhlOverflowLowNorm(params_, unit, tensorName, apiName);

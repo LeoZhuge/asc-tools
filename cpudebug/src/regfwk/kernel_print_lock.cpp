@@ -18,7 +18,6 @@
 #include <cerrno>
 #include <csignal>
 #include "stub_def.h"
-#include "ascendc_log.h"
 
 namespace AscendC {
 KernelPrintLock* KernelPrintLock::printLock = nullptr;
@@ -50,7 +49,7 @@ KernelPrintLock* KernelPrintLock::CreateLock()
         printLock = (KernelPrintLock*)mmap(nullptr, sizeof(KernelPrintLock), PROT_READ | PROT_WRITE,
             MAP_SHARED | MAP_ANON, -1, 0);
         if (static_cast<int>(reinterpret_cast<intptr_t>(printLock)) == -1) {
-            ASCENDC_LOG(ASCENDC_LOG_ERROR, "CreateLock Fail : KernelPrintLock map fail. Error Code : %d", errno);
+            printf("CreateLock Fail : KernelPrintLock map fail. Error Code : %d", errno);
             raise(SIGABRT);
         } else {
             printLock->Init();
@@ -65,9 +64,7 @@ void KernelPrintLock::FreeLock()
     }
     printLock->UnInit();
     if (munmap(printLock, sizeof(KernelPrintLock)) == -1) {
-        ASCENDC_LOG(ASCENDC_LOG_ERROR,
-            "FreeLock Fail : KernelPrintLock Unmap fail. Error Code : %d",
-            errno);
+        printf("FreeLock Fail : KernelPrintLock Unmap fail. Error Code : %d", errno);
     }
     printLock = nullptr;
 }

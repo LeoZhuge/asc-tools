@@ -14,7 +14,7 @@
  */
 
 #include "kernel_check_params.h"
-#include "../../model/cpulib/model/model_factory.h"
+#include "model/model_factory_mask.h"
 #include "kernel_vec_reduce_other_check.h"
 
 namespace AscendC {
@@ -62,7 +62,7 @@ static bool CheckTensorWhlSumOverflowLowNorm(const VecReduceApiParams& param, co
 bool TikcppVecReduceOtherCheck::CheckWholeReduceDstSize(std::vector<uint64_t>& maskArray, const uint64_t unit,
     const std::string& tensorName)
 {
-    if (ModelFactory::Instance().GetMaskMode() == 1) { // counter mode
+    if (ModelFactoryGetMaskMode() == 1) { // counter mode
         return CheckTensorWhlSumOverflowLowCounter(maskArray, param_, unit, tensorName, apiName);
     }
     return CheckTensorWhlSumOverflowLowNorm(param_, unit, tensorName, apiName);
@@ -133,7 +133,7 @@ static bool CheckTensorPairOverflowLowNorm(std::vector<uint64_t>& maskArray, con
 
 bool TikcppVecReduceOtherCheck::CheckPairReduceDstSize(std::vector<uint64_t>& maskArray, const std::string& tensorName)
 {
-    if (ModelFactory::Instance().GetMaskMode() == 1) { // counter mode
+    if (ModelFactoryGetMaskMode() == 1) { // counter mode
         return CheckTensorPairOverflowLowCounter(maskArray, param_, tensorName, apiName);
     }
     return CheckTensorPairOverflowLowNorm(maskArray, param_, tensorName, apiName);
@@ -245,7 +245,7 @@ static bool CheckTensorByteOverflowLowNorm(std::vector<uint64_t>& maskArray, con
 bool TikcppVecReduceOtherCheck::CheckTensorByteOverflowLow(std::vector<uint64_t>& maskArray,
     const TensorOverflowParams& params, const std::string& tensorName)
 {
-    if (ModelFactory::Instance().GetMaskMode() == 1) { // counter mode
+    if (ModelFactoryGetMaskMode() == 1) { // counter mode
         return CheckTensorByteOverflowLowCounter(maskArray, params, tensorName, apiName);
     }
     return CheckTensorByteOverflowLowNorm(maskArray, params, tensorName, apiName);

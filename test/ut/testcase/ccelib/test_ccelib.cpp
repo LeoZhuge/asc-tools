@@ -23,7 +23,7 @@ extern ofstream& GetCceStream(void);
 } // namespace cceprint
 
 extern void IntriFunAdd(int32_t fid, IntriTypeT type, PfIntriFun fun);
-extern map<string, uint64_t> g_argVal;
+extern std::map<std::string, uint64_t>& GetArgVal();
 
 class TEST_CCE_PRINT : public testing::Test {
 protected:
@@ -33,7 +33,7 @@ protected:
 
 TEST_F(TEST_CCE_PRINT, AscendCKernelBeginTest)
 {
-    g_argVal.clear();
+    GetArgVal().clear();
     string kernelName = "test_kernel_begin";
     constexpr int32_t argn = 50;
     uint64_t argv[argn];
@@ -43,8 +43,8 @@ TEST_F(TEST_CCE_PRINT, AscendCKernelBeginTest)
         goldenMap.insert({ string("arg") + to_string(i), argv[i] });
     }
     cceprint::AscendCKernelBegin(kernelName.c_str(), argn, argv);
-    EXPECT_EQ(goldenMap.size(), g_argVal.size());
-    for (auto iter = g_argVal.begin(); iter != g_argVal.end(); iter++) {
+    EXPECT_EQ(goldenMap.size(), GetArgVal().size());
+    for (auto iter = GetArgVal().begin(); iter != GetArgVal().end(); iter++) {
         string argName = iter->first;
         uint64_t argVal = iter->second;
         EXPECT_TRUE(goldenMap.find(argName) != goldenMap.end());

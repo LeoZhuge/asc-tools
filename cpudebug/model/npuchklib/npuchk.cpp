@@ -87,7 +87,7 @@ void AscendCBlockEnd(int blkidx, const char* kernName, int argn, const uint64_t*
     }
     std::string pathName = "npuchk";
     filess << pathName << "/";
-    filess << kernName << "_" << blkidx << "_" << sub_block_idx << "_" << g_strCoreType << "_npuchk" << ".log";
+    filess << kernName << "_" << blkidx << "_" << sub_block_idx << "_" << GetStrCoreType() << "_npuchk" << ".log";
     if (access(filess.str().c_str(), F_OK) != 0) {
         return;
     }
@@ -101,7 +101,7 @@ void AscendCBlockBegin(int blkidx, const char* kernName, int argn, const uint64_
 {
     (void)(argn);
     (void)(argv);
-    g_strCoreType = (g_coreType == 0) ? "mix" : (g_coreType == 1 ? "cub" : "vec");
+    GetStrCoreType() = (g_coreType == 0) ? "mix" : (g_coreType == 1 ? "cub" : "vec");
     std::ostringstream oss;
     if (g_npuchkStream.is_open()) {
         g_npuchkStream.close();
@@ -125,7 +125,7 @@ void AscendCBlockBegin(int blkidx, const char* kernName, int argn, const uint64_
     }
 
     oss << pathName << "/";
-    oss << kernName << "_" << blkidx << "_" << sub_block_idx << "_" << g_strCoreType << "_npuchk" << ".log";
+    oss << kernName << "_" << blkidx << "_" << sub_block_idx << "_" << GetStrCoreType() << "_npuchk" << ".log";
     g_npuchkStream = std::ofstream(oss.str());
     GetMemCheckManager().EnMemCheck();
 }

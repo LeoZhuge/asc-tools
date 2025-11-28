@@ -13,7 +13,7 @@ set -e
 
 SUPPORTED_SHORT_OPTS=("h" "j" "t" "p")
 SUPPORTED_LONG_OPTS=(
-  "help" "cov" "cache" "pkg" "asan" "make_clean" "cann_3rd_lib_path" "test" "cann_path"
+  "help" "cov" "cache" "pkg" "asan" "make_clean" "cann_3rd_lib_path" "test" "cann_path" "tar"
 )
 
 CURRENT_DIR=$(dirname $(readlink -f ${BASH_SOURCE[0]}))
@@ -45,6 +45,20 @@ usage() {
         echo "Examples:"
         echo "    bash build.sh --pkg -j 8"
         echo "    bash build.sh --pkg --asan -j 32"
+        return
+        ;;
+      build_tar)
+        echo "Package Build Options:"
+        echo $dotted_line
+        echo "    --tar                Compile tar package"
+        echo "    -p, --cann_path      Set the cann package installation directory, eg: /usr/local/Ascend/latest"
+        echo "    -j                   Compile thread nums, default is 16, eg: -j 8"
+        echo "    --cann_3rd_lib_path  Set the path for third-party library dependencies, eg: ./build"
+        echo "    --asan               Enable ASAN (address Sanitizer)"
+        echo $dotted_line
+        echo "Examples:"
+        echo "    bash build.sh --tar -j 8"
+        echo "    bash build.sh --tar --asan -j 32"
         return
         ;;
       test)
@@ -84,6 +98,7 @@ usage() {
   echo "    -t, --test           Build and run all unit tests"
   echo "    -p, --cann_path      Set the cann package installation directory, eg: /usr/local/Ascend/latest"
   echo "    --pkg                Compile run package"
+  echo "    --tar                Compile tar package"
   echo "    --cann_3rd_lib_path  Set the path for third-party library dependencies, eg: ./build"
   echo "    --cov                Enable code coverage for unit tests"
   echo "    --asan               Enable ASAN (address Sanitizer)"
@@ -140,12 +155,14 @@ check_help_combinations() {
   local has_test=false
   local has_cov=false
   local has_pkg=false
+  local has_tar=false
 
   for arg in "${arg[@]}"; do
     case "$arg" in
       -t|--test) has_test=true ;;
       --cov) has_cov=true ;;
       --pkg) has_pkg=true ;;
+      --tar) has_tar=true ;;
       -h|--help) ;;
     esac
   done
@@ -154,7 +171,18 @@ check_help_combinations() {
     log "[ERROR] --pkg cannot be used with test(-t, --test)."
     return 1
   fi
-  if [[ "$has_cov" == "true" && ("$has_test" == "true") ]]; then
+
+  if [[ ("$has_test" == "true") && "$has_tar" == "true" ]]; then
+    log "[ERROR] --tar cannot be used with test(-t, --test)."
+    return 1
+  fi
+
+  if [[ ("$has_pkg" == "true") && "$has_tar" == "true" ]]; then
+    log "[ERROR] --tar cannot be used with build run package(--pkg)."
+    return 1
+  fi
+
+  if [[ "$has_cov" == "true" && ("$has_test" != "true") ]]; then
     log "[ERROR] --cov must be used with test(-t, --test)."
     return 1
   fi
@@ -274,10 +302,18 @@ check_param_clean() {
   fi
 }
 
-check_param_test_pkg() {
+check_param_test_pkg_tar() {
   if [[ "$TEST" == "all" && "$PKG" == "true" ]]; then
     log "[ERROR] --pkg cannot be used with test(-t, --test)."
     exit 1
+  fi
+  if [[ "$TEST" == "all" && "$TAR" == "true" ]]; then
+    log "[ERROR] --tar cannot be used with test(-t, --test)."
+    exit 1
+  fi
+  if [[ ("$PKG" == "true") && "$TAR" == "true" ]]; then
+    log "[ERROR] --tar cannot be used with build package(--pkg)."
+    return 1
   fi
 }
 
@@ -310,7 +346,7 @@ set_options() {
       ;;
     -t|--test)
       TEST="all"
-      check_param_test_pkg
+      check_param_test_pkg_tar
       shift
       ;;
     --asan)
@@ -324,7 +360,12 @@ set_options() {
       ;;
     --pkg)
       PKG="true"
-      check_param_test_pkg
+      check_param_test_pkg_tar
+      shift
+      ;;
+    --tar)
+      TAR="true"
+      check_param_test_pkg_tar
       shift
       ;;
     --cann_3rd_lib_path=*)
@@ -381,6 +422,10 @@ main() {
 
   if [ "${PKG}" == "true" ];then
     CUSTOM_OPTION="${CUSTOM_OPTION} -DPACKAGE_OPEN_PROJECT=ON"
+  fi
+
+  if [ "${TAR}" == "true" ];then
+    CUSTOM_OPTION="${CUSTOM_OPTION} -DPACKAGE_OPEN_PROJECT=ON -DENABLE_TAR=ON"
   fi
 
   CUSTOM_OPTION="${CUSTOM_OPTION} -DASCEND_CANN_PACKAGE_PATH=${ASCEND_CANN_PACKAGE_PATH} -DCANN_3RD_LIB_PATH=${CANN_3RD_LIB_PATH}  -DSIMULATOR_LIB_PATH=${SIMULATOR_LIB_PATH}"

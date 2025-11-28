@@ -15,7 +15,7 @@
 
 using namespace std;
 
-extern map<string, uint64_t> g_argVal;
+extern std::map<std::string, uint64_t>& GetArgVal();
 
 class TEST_STUB_BASE : public testing::Test {
 protected:
@@ -25,20 +25,20 @@ protected:
 
 TEST_F(TEST_STUB_BASE, AddNameArgTest)
 {
-    g_argVal.clear();
+    GetArgVal().clear();
     string kernelName = "test_stub_base";
     unsigned long val = 10;
     AscendC::AddNameArg(kernelName.c_str(), val);
     unsigned long ret = AscendC::GetNameArg(kernelName.c_str());
-    EXPECT_EQ(g_argVal.size(), 1);
-    EXPECT_TRUE(g_argVal.find(kernelName) != g_argVal.end());
-    EXPECT_TRUE(g_argVal[kernelName] == val);
+    EXPECT_EQ(GetArgVal().size(), 1);
+    EXPECT_TRUE(GetArgVal().find(kernelName) != GetArgVal().end());
+    EXPECT_TRUE(GetArgVal()[kernelName] == val);
     EXPECT_TRUE(ret == val);
 }
 
 TEST_F(TEST_STUB_BASE, BuildExpTest)
 {
-    g_argVal.clear();
+    GetArgVal().clear();
     string kernelName = "test_stub_base";
     int32_t len = 50;
     for (int32_t i = 0; i < len; i++) {

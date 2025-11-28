@@ -102,11 +102,11 @@ inline void Handler(int sig)
     if (getpid() == g_mainPid) {
         for (int32_t idx = 0; idx < g_processNum; idx++) {
             int status = 0;
-            waitpid(g_processId[idx], &status, 0);
-            std::cout << "[pid " + std::to_string(g_processId[idx]) + \
+            waitpid(GetProcessId()[idx], &status, 0);
+            std::cout << "[pid " + std::to_string(GetProcessId()[idx]) + \
                 "] exit status:" + std::to_string(status) << std::endl;
         }
-        for (auto& tmpFile : g_tmpFileName) {
+        for (auto& tmpFile : GetTmpFileName()) {
             struct stat buffer;
             if (stat(tmpFile.c_str(), &buffer) == 0) {
                 remove(tmpFile.c_str());
@@ -154,7 +154,7 @@ inline void Handler(int sig)
             set_block_dim(idx);                                                                          \
             int pid = fork();                                                                            \
             blks[idx] = pid;                                                                             \
-            g_processId.push_back(pid);                                                                  \
+            GetProcessId().push_back(pid);                                                                  \
             procNameMap.insert({ pid, AscendC::GetCoreName(idx) });                                      \
             if (pid == 0) {                                                                              \
                 struct sigaction act;                                                                    \
@@ -246,7 +246,7 @@ inline void AscendCNpuCheckEnInterruptExit(void)
             set_block_dim(idx);                                                                          \
             int pid = fork();                                                                            \
             blks[idx] = pid;                                                                             \
-            g_processId.push_back(pid);                                                                  \
+            GetProcessId().push_back(pid);                                                                  \
             procNameMap.insert({ pid, AscendC::GetCoreName(idx) });                                      \
             if (pid == 0) {                                                                              \
                 struct sigaction act;                                                                    \

@@ -192,4 +192,32 @@ function(pack_built_in)
   include(CPack)
 endfunction()
 
-pack_built_in()
+function(pack_tar)
+  # ============= CPack =============
+  set(CPACK_PACKAGE_NAME "cpudebug_deps")
+  set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+  set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}_linux-${CMAKE_SYSTEM_PROCESSOR}")
+
+  set(CPACK_INSTALL_PREFIX "/")
+
+  set(CPACK_CMAKE_SOURCE_DIR "${CMAKE_SOURCE_DIR}")
+  set(CPACK_CMAKE_BINARY_DIR "${CMAKE_BINARY_DIR}")
+  set(CPACK_CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
+  set(CPACK_CMAKE_CURRENT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+  set(CPACK_MAKESELF_PATH "${MAKESELF_PATH}")
+  set(CPACK_SOC "${compute_unit}")
+  set(CPACK_ARCH "${ARCH}")
+  set(CPACK_SET_DESTDIR ON)
+  set(CPACK_GENERATOR TGZ)
+  set(CPACK_EXTERNAL_ENABLE_STAGING true)
+  set(CPACK_PACKAGE_DIRECTORY "${CMAKE_INSTALL_PREFIX}")
+
+  message(STATUS "CMAKE_INSTALL_PREFIX = ${CMAKE_INSTALL_PREFIX}")
+  include(CPack)
+endfunction()
+
+if (ENABLE_TAR)
+  pack_tar()
+else()
+  pack_built_in()
+endif()

@@ -105,11 +105,18 @@ file(GLOB ASCENDC_CHECK_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/kernel_vec_sort_check.cpp
 )
 
+if (ENABLE_TAR)
+  set(LIB_TYPE STATIC)
+else()
+  set(LIB_TYPE SHARED)
+endif()
+
 foreach(product_type ${PRODUCT_TYPE_LIST})
-    add_library(tikcpp_debug_${product_type} SHARED
+    add_library(tikcpp_debug_${product_type} ${LIB_TYPE}
         ${COMMOM_LIB_SRC}
-        ${ASCENDC_CHECK_SRC}
+        $<$<NOT:$<BOOL:${ENABLE_TAR}>>:${ASCENDC_CHECK_SRC}>
         model/pv_factory_base.cpp
+        model/model_factory_mask.cpp
         $<$<STREQUAL:${product_type},ascend910>:model/tik_pv_factory.cpp;${MEM_BASE_LIB_SRC}>
         $<$<STREQUAL:${product_type},ascend610>:model/tik_pv_factory.cpp;${MEM_BASE_LIB_SRC}>
         $<$<STREQUAL:${product_type},ascend310p>:model/tik_pv_factory.cpp;${MEM_BASE_LIB_SRC}>
@@ -146,8 +153,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         target_include_directories(tikcpp_debug_${product_type} PRIVATE
             ${CPULIB_GEN_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/inc
+            $<$<NOT:$<BOOL:${ENABLE_TAR}>>:${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check>
+            $<$<NOT:$<BOOL:${ENABLE_TAR}>>:${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/inc>
             ${CMAKE_CURRENT_SOURCE_DIR}/../../include
             $<$<STREQUAL:${product_type},ascend910>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_v100/pv_model/inc>
             $<$<STREQUAL:${product_type},ascend610>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_v200/pv_model/inc>
@@ -171,8 +178,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         target_include_directories(tikcpp_debug_${product_type} PRIVATE
             ${CPULIB_GEN_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/inc
+            $<$<NOT:$<BOOL:${ENABLE_TAR}>>:${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check>
+            $<$<NOT:$<BOOL:${ENABLE_TAR}>>:${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/inc>
             ${CMAKE_CURRENT_SOURCE_DIR}/../../include
             $<$<STREQUAL:${product_type},ascend910>:${TOP_DIR}/ace/csruntime/model/model_v100/pv_model/inc>
             $<$<STREQUAL:${product_type},ascend610>:${TOP_DIR}/ace/csruntime/model/model_v200/pv_model/inc>
@@ -245,18 +252,27 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
 
     add_dependencies(tikcpp_debug_${product_type} tar_stub)
 
-    set_target_properties(tikcpp_debug_${product_type} PROPERTIES
-        OUTPUT_NAME tikcpp_debug
-        LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${product_type}
-    )
-
-    if(BUILD_OPEN_PROJECT)
-        product_dir(${product_type} Product_cap)
+    if (ENABLE_TAR)
+        set_target_properties(tikcpp_debug_${product_type} PROPERTIES
+            OUTPUT_NAME cpudebug_model
+            ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${product_type})
         install(TARGETS tikcpp_debug_${product_type}
-            LIBRARY DESTINATION tools/tikicpulib/lib/${Product_cap} OPTIONAL)
+            ARCHIVE DESTINATION tools/tikicpulib/lib/${product_type} OPTIONAL)
+        install(FILES
+            ${CMAKE_CURRENT_SOURCE_DIR}/model/model_factory_mask.h
+            DESTINATION tools/tikicpulib/lib/include/model OPTIONAL)
     else()
-        install(TARGETS tikcpp_debug_${product_type}
-            LIBRARY DESTINATION ${INSTALL_LIBRARY_DIR}/${product_type} OPTIONAL
-        )
+        set_target_properties(tikcpp_debug_${product_type} PROPERTIES
+            OUTPUT_NAME tikcpp_debug
+            LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${product_type})
+
+        if(BUILD_OPEN_PROJECT)
+            product_dir(${product_type} Product_cap)
+            install(TARGETS tikcpp_debug_${product_type}
+                LIBRARY DESTINATION tools/tikicpulib/lib/${Product_cap} OPTIONAL)
+        else()
+            install(TARGETS tikcpp_debug_${product_type}
+                LIBRARY DESTINATION ${INSTALL_LIBRARY_DIR}/${product_type} OPTIONAL)
+        endif()
     endif()
 endforeach()

@@ -93,6 +93,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/pv_factory_base.cpp
+        ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/model_factory_mask.cpp
         ${LOCAL_DIR}/common/dlog_stub.cpp
         $<$<STREQUAL:${product_type},ascend910>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
         $<$<STREQUAL:${product_type},ascend610>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
@@ -373,6 +374,7 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/pv_factory_base.cpp
+        ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/model_factory_mask.cpp
         ${LOCAL_DIR}/common/dlog_stub.cpp
         $<$<STREQUAL:${product_type},ascend910>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>
         $<$<STREQUAL:${product_type},ascend610>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/tik_pv_factory.cpp;${LOCAL_DIR}/common/tik_pv_wrapper.cpp;${LOCAL_DIR}/common/alog_stub.cpp>

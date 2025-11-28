@@ -14,7 +14,6 @@
  */
 
 #include "kernel_check_params.h"
-#include "../../model/cpulib/model/model_factory.h"
 #include "kernel_vec_binary_check.h"
 
 namespace AscendC {

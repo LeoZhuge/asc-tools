@@ -29,7 +29,11 @@ int64_t g_ubBase = 0;
 uint64_t g_tilingKey = 0;
 int32_t g_coreType = 0; // mix = 0; cube = 1; vec = 2;
 int32_t g_matmulCount = 0;
-std::map<std::string, uint64_t> g_argVal;
+std::map<std::string, uint64_t>& GetArgVal() {
+    static std::map<std::string, uint64_t> instance;
+    return instance;
+}
+
 int32_t g_taskRation = 2;
 uint32_t g_threadDimX = 1u;
 uint32_t g_threadDimY = 1u;
@@ -38,15 +42,30 @@ thread_local uint32_t g_threadIdxX = 0u;
 thread_local uint32_t g_threadIdxY = 0u;
 thread_local uint32_t g_threadIdxZ = 0u;
 int32_t sub_block_idx = 0;
-std::string g_strCoreType = "mix";
+std::string& GetStrCoreType() {
+    static std::string config = "mix";
+    return config;
+}
 uint64_t* g_workspaceSharedPtr = nullptr;
 uint64_t g_fullSizeOfWorkspace = 0;
 KernelMode g_kernelMode = KernelMode::MIX_MODE;
 SocVersion g_socVersion = SocVersion::VER_MAX;
-std::vector<ArgInfoT> g_argInfoList;
-std::vector<std::string> g_validArgTypeList;
-std::vector<std::string> g_tmpFileName;
-std::vector<int32_t> g_processId;
+std::vector<ArgInfoT>& GetArgInfoList() {
+    static std::vector<ArgInfoT> instance;
+    return instance;
+}
+std::vector<std::string>& GetValidArgTypeList() {
+    static std::vector<std::string> instance;
+    return instance;
+}
+std::vector<std::string>& GetTmpFileName() {
+    static std::vector<std::string> instance;
+    return instance;
+}
+std::vector<int32_t>& GetProcessId() {
+    static std::vector<int32_t> instance;
+    return instance;
+}
 int32_t g_mainPid = 0;
 int32_t g_processNum = 0;
 uint64_t g_fixpipeNdNzParam = 0;
@@ -76,12 +95,12 @@ void SetKernelMode(KernelMode mode)
 
 void AddNameArg(const char* name, unsigned long val)
 {
-    g_argVal.emplace(name, val);
+    GetArgVal().emplace(name, val);
 }
 
 unsigned long GetNameArg(const char* name)
 {
-    return static_cast<unsigned long>(g_argVal.find(name)->second);
+    return static_cast<unsigned long>(GetArgVal().find(name)->second);
 }
 
 std::string BuildExp(uint64_t val)
@@ -90,7 +109,7 @@ std::string BuildExp(uint64_t val)
     std::string name = "";
     uint64_t offset = ARG_STEP;
 
-    for (auto it : g_argVal) {
+    for (auto it : GetArgVal()) {
         if (offset > val - it.second) {
             offset = val - it.second;
             name = it.first;
@@ -290,6 +309,6 @@ void SetGCoreType(int type)
 
 void SetArgInfoList(const std::vector<ArgInfoT> &argInfoList)
 {
-    g_argInfoList = argInfoList;
+    GetArgInfoList() = argInfoList;
 }
 } // namespace AscendC

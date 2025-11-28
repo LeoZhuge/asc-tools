@@ -16,8 +16,8 @@
 #include "securec.h"
 #include "tikicpulib.h"
 
-extern std::vector<std::string> g_tmpFileName;
-extern std::vector<int32_t> g_processId;
+extern std::vector<std::string>& GetTmpFileName();
+extern std::vector<int32_t>& GetProcessId();
 extern int32_t g_mainPid;
 extern int32_t g_processNum;
 
@@ -148,17 +148,17 @@ TEST_F(StubBacktraceTest, SIG_ACTION_HANDLE)
 
     g_mainPid = 0;
     g_processNum = 1;
-    g_processId.clear();
-    g_processId.push_back(1);
-    g_tmpFileName.clear();
-    g_tmpFileName.push_back("/tmp/tmp_handled_ut.txt");
+    GetProcessId().clear();
+    GetProcessId().push_back(1);
+    GetTmpFileName().clear();
+    GetTmpFileName().push_back("/tmp/tmp_handled_ut.txt");
     MOCKER(getpid).stubs().will(returnValue(0));
     MOCKER(waitpid).stubs().will(returnValue(0));
     MOCKER(stat).stubs().will(returnValue(1));
     MOCKER(AscendCExit).stubs();
     Handler(SIGFPE);
-    g_processId.clear();
-    g_tmpFileName.clear();
+    GetProcessId().clear();
+    GetTmpFileName().clear();
     GlobalMockObject::verify();
     std::cout.rdbuf(pold);
     fout.close();

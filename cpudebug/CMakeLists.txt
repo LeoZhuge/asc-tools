@@ -53,7 +53,9 @@ add_subdirectory(src/regfwk)
 add_subdirectory(model/ccelib)
 add_subdirectory(model/npuchklib)
 add_subdirectory(model/cpulib)
-add_subdirectory(src/acl_stub)
+if (NOT ENABLE_TAR)
+  add_subdirectory(src/acl_stub)
+endif()
 
 foreach(product_type ${PRODUCT_TYPE_LIST})
   add_library(tikicpulib_${product_type} INTERFACE)
@@ -134,71 +136,85 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     LIBRARY DESTINATION lib OPTIONAL)
 endforeach()
 
-if(BUILD_OPEN_PROJECT)
+if (ENABLE_TAR)
   install(FILES
     ${CPULIB_GEN_DIR}/stub_fun.h
-    include/intri_fun.h
-    include/intri_fmt.h
-    include/stub_def.h
-    include/stub_reg.h
-    include/kernel_fp16.h
-    include/kernel_vectorized.h
-    include/kernel_bf16.h
-    include/kernel_fp8_e4m3.h
-    include/kernel_fp8_e5m2.h
-    include/kernel_fp4_e2m1.h
-    include/kernel_fp4_e1m2.h
-    include/kernel_hif8.h
-    include/kernel_print_lock.h
-    include/kern_fwk.h
-    include/tikicpulib.h
-    include/kernel_raise_signal.h
     DESTINATION tools/tikicpulib/lib/include OPTIONAL
   )
-else()
   install(FILES
-    ${CPULIB_GEN_DIR}/stub_fun.h
-    include/intri_fun.h
-    include/intri_fmt.h
-    include/stub_def.h
-    include/stub_reg.h
-    include/kernel_fp16.h
-    include/kernel_vectorized.h
-    include/kernel_bf16.h
-    include/kernel_fp8_e4m3.h
-    include/kernel_fp8_e5m2.h
-    include/kernel_fp4_e2m1.h
-    include/kernel_fp4_e1m2.h
-    include/kernel_hif8.h
-    include/kernel_print_lock.h
-    include/kern_fwk.h
-    include/tikicpulib.h
-    include/kernel_raise_signal.h
-    DESTINATION ${INSTALL_LIBRARY_DIR}/include OPTIONAL
+    ${CMAKE_CURRENT_SOURCE_DIR}/model/scripts/compile_options_config.json
+    DESTINATION tools/tikicpulib/lib/scripts OPTIONAL
   )
-endif()
-
-include(CMakePackageConfigHelpers)
-configure_package_config_file(cmake/tikicpulib-config.cmake.in
-  ${CMAKE_CURRENT_BINARY_DIR}/tikicpulib-config.cmake
-  INSTALL_DESTINATION ${INSTALL_LIBRARY_DIR}/cmake
-)
-
-if(BUILD_OPEN_PROJECT)
   install(EXPORT targets-tikicpulib
     DESTINATION tools/tikicpulib/lib/cmake OPTIONAL
   )
-  install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/tikicpulib-config.cmake
-    DESTINATION tools/tikicpulib/lib/cmake OPTIONAL
-  )
 else()
-  install(EXPORT targets-tikicpulib
-    DESTINATION ${INSTALL_LIBRARY_DIR}/cmake OPTIONAL
-  )
+  if(BUILD_OPEN_PROJECT)
+    install(FILES
+      ${CPULIB_GEN_DIR}/stub_fun.h
+      include/intri_fun.h
+      include/intri_fmt.h
+      include/stub_def.h
+      include/stub_reg.h
+      include/kernel_fp16.h
+      include/kernel_vectorized.h
+      include/kernel_bf16.h
+      include/kernel_fp8_e4m3.h
+      include/kernel_fp8_e5m2.h
+      include/kernel_fp4_e2m1.h
+      include/kernel_fp4_e1m2.h
+      include/kernel_hif8.h
+      include/kernel_print_lock.h
+      include/kern_fwk.h
+      include/tikicpulib.h
+      include/kernel_raise_signal.h
+      DESTINATION tools/tikicpulib/lib/include OPTIONAL
+    )
+  else()
+    install(FILES
+      ${CPULIB_GEN_DIR}/stub_fun.h
+      include/intri_fun.h
+      include/intri_fmt.h
+      include/stub_def.h
+      include/stub_reg.h
+      include/kernel_fp16.h
+      include/kernel_vectorized.h
+      include/kernel_bf16.h
+      include/kernel_fp8_e4m3.h
+      include/kernel_fp8_e5m2.h
+      include/kernel_fp4_e2m1.h
+      include/kernel_fp4_e1m2.h
+      include/kernel_hif8.h
+      include/kernel_print_lock.h
+      include/kern_fwk.h
+      include/tikicpulib.h
+      include/kernel_raise_signal.h
+      DESTINATION ${INSTALL_LIBRARY_DIR}/include OPTIONAL
+    )
+  endif()
 
-  install(FILES
+  include(CMakePackageConfigHelpers)
+  configure_package_config_file(cmake/tikicpulib-config.cmake.in
     ${CMAKE_CURRENT_BINARY_DIR}/tikicpulib-config.cmake
-    DESTINATION ${INSTALL_LIBRARY_DIR}/cmake OPTIONAL
+    INSTALL_DESTINATION ${INSTALL_LIBRARY_DIR}/cmake
   )
+  
+  if(BUILD_OPEN_PROJECT)
+    install(EXPORT targets-tikicpulib
+      DESTINATION tools/tikicpulib/lib/cmake OPTIONAL
+    )
+    install(FILES
+      ${CMAKE_CURRENT_BINARY_DIR}/tikicpulib-config.cmake
+      DESTINATION tools/tikicpulib/lib/cmake OPTIONAL
+    )
+  else()
+    install(EXPORT targets-tikicpulib
+      DESTINATION ${INSTALL_LIBRARY_DIR}/cmake OPTIONAL
+    )
+  
+    install(FILES
+      ${CMAKE_CURRENT_BINARY_DIR}/tikicpulib-config.cmake
+      DESTINATION ${INSTALL_LIBRARY_DIR}/cmake OPTIONAL
+    )
+  endif()
 endif()

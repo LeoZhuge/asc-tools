@@ -148,7 +148,7 @@ extern uint32_t g_threadDimZ;
 extern thread_local uint32_t g_threadIdxX;
 extern thread_local uint32_t g_threadIdxY;
 extern thread_local uint32_t g_threadIdxZ;
-extern std::string g_strCoreType;
+std::string& GetStrCoreType();
 extern int32_t sub_block_idx;
 extern uint64_t* g_workspaceSharedPtr;
 extern uint64_t g_fullSizeOfWorkspace;
@@ -176,10 +176,10 @@ using ArgInfoT =  struct ArgInfoT {   // parameter info
 
 extern KernelMode g_kernelMode;
 extern SocVersion g_socVersion;
-extern std::vector<ArgInfoT> g_argInfoList;
-extern std::vector<std::string> g_validArgTypeList;
-extern std::vector<std::string> g_tmpFileName;
-extern std::vector<int32_t> g_processId;
+std::vector<ArgInfoT>& GetArgInfoList();
+std::vector<std::string>& GetValidArgTypeList();
+std::vector<std::string>& GetTmpFileName();
+std::vector<int32_t>& GetProcessId();
 extern int32_t g_mainPid;
 extern int32_t g_processNum;
 
