@@ -20,7 +20,7 @@
     </dir_info>
 
     <generate_info value="asc_tools_version.h" dst_path="share/info/asc-tools" install_path="$(TARGET_ENV)/include/version" install_mod="440" install_type="devel" generator="version_header">
-       <ASC_TOOLS_VERSION>$(VERSION_DIR)</ASC_TOOLS_VERSION>
+       <ASC_TOOLS_VERSION>$(ASCEND_VER)</ASC_TOOLS_VERSION>
        <ASC_TOOLS_TIMESTAMP>$(TIMESTAMP_NO)</ASC_TOOLS_TIMESTAMP>
     </generate_info>
     <generate_info value="scene.info" dst_path="share/info/asc-tools" install_path="share/info/asc-tools" install_mod="440">
