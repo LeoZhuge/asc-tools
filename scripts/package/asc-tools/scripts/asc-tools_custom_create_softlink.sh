@@ -79,7 +79,7 @@ do_create_stub_softlink() {
     fi
 
     local pwdbak="$(pwd)"
-    cd $install_path/$version_dir/tools && ln -sf "$arch_linux_path/simulator" "simulator"
+    cd $install_path/$version_dir/tools && ln -sf "../$arch_name-linux/simulator" "simulator"
     cd $pwdbak
 }
 
@@ -132,7 +132,6 @@ createToolSoftLink()
         fi
     fi
 }
-
 
 createCanndevSoft() {
     local _install_path=$1
