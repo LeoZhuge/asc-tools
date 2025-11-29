@@ -27,10 +27,16 @@ function(run_llt_test)
                 COMMENT "Run ${LLT_TARGET} with asan"
         )
     else()
+        if(LLT_ENV_FILE)
+            set(ENV_PREFIX . ${LLT_ENV_FILE} && )
+        else()
+            set(ENV_PREFIX "")
+        endif()
+
         add_custom_command(
-                TARGET ${LLT_TARGET} POST_BUILD
-                COMMAND . ${LLT_ENV_FILE} && export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && $<TARGET_FILE:${LLT_TARGET}>
-                COMMENT "Run ${LLT_TARGET}"
+            TARGET ${LLT_TARGET} POST_BUILD
+            COMMAND ${ENV_PREFIX} export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && $<TARGET_FILE:${LLT_TARGET}>
+            COMMENT "Run ${LLT_TARGET}"
         )
     endif()
 
