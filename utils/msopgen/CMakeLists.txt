@@ -17,7 +17,9 @@ if(BUILD_OPEN_PROJECT)
 
   add_custom_target(MsopgenFiles ALL DEPENDS ${MSOPGEN_WHEEL_IMAGE})
 
-  add_custom_command(OUTPUT ${MSOPGEN_WHEEL_IMAGE}
+  include(third_party/makeself.cmake)
+  add_custom_command(OUTPUT ${MSOPGEN_WHEEL_IMAGE} DEPENDS makeself_code
+                    COMMAND mkdir -p ${CMAKE_CURRENT_SOURCE_DIR}/../op_project_templates/op_project_tmpl/cmake/util/makeself
                     COMMAND rm -rf ${MSOPGEN_WHEEL_OUT}
                     COMMAND cd ${MSOPGEN_BUILD_PATH} && ./build_whl.sh ${HI_PYTHON}
                     COMMAND ${CMAKE_COMMAND} -E copy ${MSOPGEN_WHEEL_OUT}${MSOPGEN_WHEEL_IMAGE} ${CMAKE_CURRENT_BINARY_DIR}
