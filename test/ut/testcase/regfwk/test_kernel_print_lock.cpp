@@ -86,3 +86,4 @@ TEST_F(TestKernelPrintLock, KernelPrintLockMapFail)
     EXPECT_TRUE(static_cast<int>(reinterpret_cast<intptr_t>(KernelPrintLock::printLock)) == -1);
     KernelPrintLock::printLock = nullptr;
 }
+
