@@ -16,13 +16,19 @@ if(BUILD_OPEN_PROJECT)
   set(MSOPGEN_WHEEL_IMAGE op_gen-0.1-py3-none-any.whl)
 
   add_custom_target(MsopgenFiles ALL DEPENDS ${MSOPGEN_WHEEL_IMAGE})
+  set(MAKESELF_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../op_templates/op_project_templates/ascendc/customize/cmake/util/makeself)
 
-  include(third_party/makeself.cmake)
-  add_custom_command(OUTPUT ${MSOPGEN_WHEEL_IMAGE} DEPENDS makeself_code
-                    COMMAND mkdir -p ${CMAKE_CURRENT_SOURCE_DIR}/../op_templates/op_project_templates/ascendc/customize/cmake/util/makeself
+  add_custom_command(OUTPUT ${MSOPGEN_WHEEL_IMAGE}
+                    COMMAND mkdir -p ${MAKESELF_PATH}
                     COMMAND rm -rf ${MSOPGEN_WHEEL_OUT}
                     COMMAND cd ${MSOPGEN_BUILD_PATH} && ./build_whl.sh ${HI_PYTHON}
                     COMMAND ${CMAKE_COMMAND} -E copy ${MSOPGEN_WHEEL_OUT}${MSOPGEN_WHEEL_IMAGE} ${CMAKE_CURRENT_BINARY_DIR}
+                    COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/COPYING ${MAKESELF_PATH}
+                    COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/Makefile ${MAKESELF_PATH}
+                    COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/makeself.1 ${MAKESELF_PATH}
+                    COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/*.sh ${MAKESELF_PATH}
+                    COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/README.md ${MAKESELF_PATH}
+                    COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/VERSION ${MAKESELF_PATH}
                     COMMAND rm -rf ${MSOPGEN_WHEEL_OUT}
                     )
 
