@@ -1,2 +1,0 @@
-recursive-include ../op_gen/json_template *
-recursive-include ../op_gen/config *
