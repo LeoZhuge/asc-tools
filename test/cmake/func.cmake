@@ -27,11 +27,19 @@ function(run_llt_test)
                 COMMENT "Run ${LLT_TARGET} with asan"
         )
     else()
-        add_custom_command(
-                TARGET ${LLT_TARGET} POST_BUILD
-                COMMAND . ${LLT_ENV_FILE} && export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && $<TARGET_FILE:${LLT_TARGET}>
-                COMMENT "Run ${LLT_TARGET}"
-        )
+        if (LLT_ENV_FILE)
+            add_custom_command(
+                    TARGET ${LLT_TARGET} POST_BUILD
+                    COMMAND . {LLT_ENV_FILE} && export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && $<TARGET_FILE:${LLT_TARGET}>
+                    COMMENT "Run ${LLT_TARGET}"
+            )
+        else()
+            add_custom_command(
+                    TARGET ${LLT_TARGET} POST_BUILD
+                    COMMAND export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && $<TARGET_FILE:${LLT_TARGET}>
+                    COMMENT "Run ${LLT_TARGET}"
+            )
+        endif()
     endif()
 
     if(ENABLE_GCOV)
