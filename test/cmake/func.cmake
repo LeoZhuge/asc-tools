@@ -29,7 +29,7 @@ function(run_llt_test)
     else()
         add_custom_command(
                 TARGET ${LLT_TARGET} POST_BUILD
-                COMMAND export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && $<TARGET_FILE:${LLT_TARGET}>
+                COMMAND . ${LLT_ENV_FILE} && export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && $<TARGET_FILE:${LLT_TARGET}>
                 COMMENT "Run ${LLT_TARGET}"
         )
     endif()
