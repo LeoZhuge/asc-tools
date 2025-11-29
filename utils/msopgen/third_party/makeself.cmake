@@ -14,7 +14,7 @@
 # ============================================================================
 include(ExternalProject)
 
-set(MAKESLF_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../op_project_templates/op_project_tmpl/cmake/util/makeself)
+set(MAKESLF_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../op_templates/op_project_templates/ascendc/customize/cmake/util/makeself)
 
 ExternalProject_Add(makeself_third
   URL               ${_makeself_url}
