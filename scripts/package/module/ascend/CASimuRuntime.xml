@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <block name="CASimuRuntime" copy_type="delivery" src_path="lib/host" dst_path="" install_path="" install_own="$username:$usergroup" install_mod="550" install_type="run;devel" feature="ascendc">
     <dir_info value="simulator">
-        <path value="$(TARGET_ENV)/simulator"/>
+        <path value="tools"/>
+        <path value="$(TARGET_ENV)/simulator" install_softlink="tools/simulator"/>
         <path value="$(TARGET_ENV)/simulator/common"/>
         <path value="$(TARGET_ENV)/simulator/common/data"/>
         <path value="$(TARGET_ENV)/simulator/Ascend310" chip="Ascend310"/>
