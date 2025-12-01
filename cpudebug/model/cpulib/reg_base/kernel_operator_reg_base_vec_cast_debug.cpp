@@ -170,7 +170,6 @@ GET_TAG_LIST_RND_TAG(vector_f32, vector_f32, int32_t);
 GET_TAG_LIST_RND_TAG(vector_f16, vector_f16, int32_t);
 GET_TAG_LIST_RND_TAG(vector_bf16, vector_bf16, int32_t);
 GET_TAG_LIST_RND_TAG(vector_s32, vector_f32, int32_t);
-GET_TAG_LIST_RND_TAG(vector_f32, vector_f16, int32_t);
 GET_TAG_LIST_RND_TAG(vector_s16, vector_f16, int32_t);
 GET_TAG_LIST_RND_TAG(vector_f16, vector_bf16, int32_t);
 
