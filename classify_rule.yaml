@@ -14,8 +14,7 @@ asc-tools:
     release:
       -cpudebug
       -npuchk
-      -utils/msobjdump
-      -utils/show_kernel_debug_data
+      -utils
     unrelease:
   llt:
     ut_check: true
