@@ -34,7 +34,7 @@ from tbe.common.utils import para_check
 from tbe.tikcpp import compile_op, replay_op, check_op_cap, generalize_op_params, get_code_channel, OpInfo
 from tbe.tikcpp.compile_op import CommonUtility, AscendCLogLevel
 from tbe.common.buildcfg import get_default_build_config
-from impl.util.platform_adapter import tbe_register
+import tbe.common.register as tbe_register
 from tbe.common.buildcfg import get_current_build_config
 PYF_PATH = os.path.dirname(os.path.realpath(__file__))
 
