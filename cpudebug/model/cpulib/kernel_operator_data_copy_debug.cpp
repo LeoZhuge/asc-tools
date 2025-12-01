@@ -602,6 +602,7 @@ void CopyL1ToFbPv(void *dst, void *src, uint16_t nBurst, uint16_t burstLen, uint
 
 #if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
 namespace {
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 3101)
 void CopyL1ToBt(std::string srcType, void *dst, void *src, uint16_t convControl, uint16_t nBurst, uint16_t burstLen,
     uint16_t srcGap, uint16_t dstGap)
 {
@@ -645,6 +646,7 @@ void CopyL1ToBt(std::string srcType, void *dst, void *src, uint16_t convControl,
     modelFactory.RunWithPipeId(encoding.instrValue, pipeID);
     modelFactory.GetOutput(readMemAddr, PVMemScope::BT, dst, dstLen);
 }
+#endif
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5102)
 void CopyL1ToBt(std::string srcType, void *dst, void *src, uint16_t convControl, uint16_t nBurst, uint16_t burstLen,
     uint16_t srcGap, uint16_t dstGap, const uint8_t fixVal)

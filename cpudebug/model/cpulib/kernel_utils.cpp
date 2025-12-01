@@ -52,6 +52,7 @@ std::string FormatEvent(int32_t w)
     return "";
 }
 
+#if defined (__NPU_ARCH__) && __NPU_ARCH__ == 2201
 class EventIDPairedChecker {
 public:
     bool IsValidForSetFlag(pipe_t srcPipe, pipe_t dstPipe, event_t eventID);
@@ -136,6 +137,7 @@ void EventIDPairedChecker::Reset()
 {
     eventIdState_.clear();
 }
+#endif
 }  // namespace
 
 __aicore__ __gm__ uint8_t* __gm__ GetSysWorkSpacePtr()
