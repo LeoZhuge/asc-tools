@@ -25,7 +25,11 @@
 #include "stub_def.h"
 
 namespace {
-std::map<std::string, uint64_t> binaryBaseMap;
+std::map<std::string, uint64_t>& BinaryBaseMap() {
+    static std::map<std::string, uint64_t> instance;
+    return instance;
+}
+
 }
 
 namespace AscendC {
@@ -41,14 +45,17 @@ const std::map<int, std::string> &GetCoreTypeMap()
     return coreTypeMap;
 }
 
-std::map<int, std::string> g_signalMessage = {
-    { SIGILL, "SIGILL Signal (Illegal instruction) catched" },
-    { SIGBUS, "SIGBUS Signal (Bus error) catched" },
-    { SIGFPE, "SIGFPE Signal (Floating point exception) catched" },
-    { SIGSEGV, "SIGSEGV Signal (Invalid memory reference) catched" },
-    { SIGPIPE, "SIGPIPE Signal (Broken pipe: write to pipe with no readers) catched" },
-    { SIGABRT, "SIGABRT Signal (Abort Signal from abort) catched" },
-};
+std::map<int, std::string>& GetSignalMessage () {
+    static std::map<int, std::string> g_signalMessage = {
+        { SIGILL, "SIGILL Signal (Illegal instruction) catched" },
+        { SIGBUS, "SIGBUS Signal (Bus error) catched" },
+        { SIGFPE, "SIGFPE Signal (Floating point exception) catched" },
+        { SIGSEGV, "SIGSEGV Signal (Invalid memory reference) catched" },
+        { SIGPIPE, "SIGPIPE Signal (Broken pipe: write to pipe with no readers) catched" },
+        { SIGABRT, "SIGABRT Signal (Abort Signal from abort) catched" },
+    };
+    return g_signalMessage;
+}
 
 struct BacktraceData {
     std::string exeObjName;
@@ -107,11 +114,11 @@ _Unwind_Reason_Code UnwindCallback(struct _Unwind_Context *context, void *arg)
     }
 
     std::string objName = GetExecName(info.dli_fname);
-    if (binaryBaseMap.count(objName) == 0) {
+    if (BinaryBaseMap().count(objName) == 0) {
         return _URC_NO_REASON;
     }
 
-    uint64_t baseAddr = binaryBaseMap[objName];
+    uint64_t baseAddr = BinaryBaseMap()[objName];
     uint64_t errorPC = static_cast<uint64_t>(pc) - baseAddr;
     std::vector<char> btCmd(BT_MAX);
     if (!IsValidBinary(info.dli_fname)) {
@@ -176,10 +183,10 @@ int32_t DlCallback(struct dl_phdr_info *info, size_t size, void *data)
     if (strlen(info->dlpi_name) == 0) {
         // first frame dlpi name is empty, means the main execut obj self
         if (count == 0) {
-            binaryBaseMap.insert(std::make_pair(GetMainExecName(), info->dlpi_addr));
+            BinaryBaseMap().insert(std::make_pair(GetMainExecName(), info->dlpi_addr));
         }
     } else {
-        binaryBaseMap.insert(std::make_pair(GetExecName(info->dlpi_name), info->dlpi_addr));
+        BinaryBaseMap().insert(std::make_pair(GetExecName(info->dlpi_name), info->dlpi_addr));
     }
     count++;
     return 0;
@@ -260,7 +267,7 @@ void BacktracePrint(int sig)
     ret += std::to_string(getpid());
     ret += "] error happened! ========= \n";
     // samples: SIGSEGV Signal (Invalid memory reference) catched, backtrace info:
-    ret += g_signalMessage[sig] + ", backtrace info:\n";
+    ret += GetSignalMessage()[sig] + ", backtrace info:\n";
     ret += StackTrace();
     // using process lock to keep content clear
     AscendC::KernelPrintLock::GetLock()->Lock();

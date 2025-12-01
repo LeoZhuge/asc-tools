@@ -24,7 +24,7 @@ file(GLOB REGFWK_FILFS
 )
 
 add_library(tikicpulib_stubreg SHARED
-  $<$<BOOL:NOT ${ENABLE_TAR}>:${REGFWK_FILFS}>
+  $<$<NOT:$<BOOL:${ENABLE_TAR}>>:${REGFWK_FILFS}>
   ${CPULIB_SRC_DIR}/model/cpulib/kernel_fp16.cpp
   ${CPULIB_GEN_DIR}/intri_fun.cc
   ${CPULIB_GEN_DIR}/intri_fmt.cc)

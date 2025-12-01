@@ -39,7 +39,11 @@ if(BUILD_OPEN_PROJECT)
 
 endif()
 
-set(PRODUCT_TYPE_LIST ascend610 ascend910 ascend310p ascend910B1 ascend310B1 ascend610Lite ascend910_9599 bs9sx2aa mc61am21aa mc62cm12aa)
+set(PRODUCT_TYPE_LIST ascend610 ascend910 ascend310p ascend910B1 ascend310B1 ascend610Lite bs9sx2aa mc61am21aa)
+if (NOT ENABLE_TAR)
+  list(APPEND PRODUCT_TYPE_LIST ascend910_9599 mc62cm12aa)
+endif()
+
 set(CPULIB_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(CPULIB_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 file(MAKE_DIRECTORY ${CPULIB_GEN_DIR})
