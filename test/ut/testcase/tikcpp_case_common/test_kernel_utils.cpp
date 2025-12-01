@@ -139,6 +139,12 @@ protected:
     void TearDown() {}
 };
 
+class TEST_UTILS : public testing::Test {
+protected:
+    void SetUp() {}
+    void TearDown() {}
+};
+
 TEST_F(ModelRegisterTest, TestRegisters)
 {
     uint64_t sprFMatrix = 0x11110000;
@@ -192,12 +198,6 @@ TEST_F(ModelRegisterTest, TestRegisters)
     modelFactory.SetL3dRpt(dataExp);
     EXPECT_EQ(modelFactory.GetL3dRpt(), dataExp);
 }
-
-class TEST_UTILS : public testing::Test {
-protected:
-    void SetUp() {}
-    void TearDown() {}
-};
 
 TEST_F(TEST_UTILS, UTILS_PARAM_TEST)
 {
