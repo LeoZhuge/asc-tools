@@ -27,7 +27,7 @@ std::string GetExecName(const std::string& msg);
 std::string StackTrace();
 std::string ExecCmd(const char *cmd);
 extern bool IsValidBinary(const std::string& exceutePath);
-extern std::map<int, std::string> g_signalMessage;
+extern std::map<int, std::string>& GetSignalMessage();
 } // namespace AscendC
 
 using namespace AscendC;
@@ -122,7 +122,7 @@ TEST_F(StubBacktraceTest, GET_BACKTRACE)
     streambuffer << resultFile.rdbuf();
     std::string resultString(streambuffer.str());
     EXPECT_TRUE(resultString.find("error happened! =========") != std::string::npos);
-    EXPECT_TRUE(resultString.find(AscendC::g_signalMessage[exceptionSig]) != std::string::npos);
+    EXPECT_TRUE(resultString.find(AscendC::GetSignalMessage()[exceptionSig]) != std::string::npos);
     EXPECT_EQ(remove(fileName.c_str()), 0);
 }
 
