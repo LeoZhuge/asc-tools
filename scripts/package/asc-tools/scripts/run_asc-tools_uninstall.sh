@@ -94,7 +94,7 @@ uninstallTool()
     fi
     local custom_options_="--custom-options=--logfile=$logFile,--quiet=$quiet,--pylocal=$pylocal,\
 --feature=$feature_type --chip=$chip_type"
-    "$INSTALL_COMMON_PARSER_PATH" --uninstall ${shell_options_} ${custom_options_} --use-share-info\
+    "$INSTALL_COMMON_PARSER_PATH" --uninstall ${shell_options_} ${custom_options_} --use-share-info --remove-install-info\
         "${install_type}" "${input_install_path}" "${FILELIST_PATH}" "${feature_type}"
     if [ $? -ne 0 ]; then
         log_and_print $LEVEL_ERROR "Uninstall ${PACKAGE_NAME} files failed."

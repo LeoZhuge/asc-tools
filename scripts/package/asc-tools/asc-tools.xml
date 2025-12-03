@@ -17,6 +17,7 @@
         <path value="compiler/conf" install_mod="750"/>
         <path value="share"/>
         <path value="share/info" install_mod="750"/>
+        <path value="share/info/asc-tools" install_mod="750"/>
         <path value="$(TARGET_ENV)/include/version"/>
         <path value="$(TARGET_ENV)/conf"/>
     </dir_info>
