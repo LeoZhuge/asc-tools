@@ -203,21 +203,6 @@ createPythonLocalDir() {
     return 0
 }
 
-createPythonLocalDirSoftlink() {
-    local _py_dirs="$@"
-    [ -z "$_py_dirs" ] && return
-
-    createPythonLocalDir "$install_path/$PACKAGE"
-    # create softlink python/site-packages to AscTools/python/site-packages
-    local _py_pkg_path="$install_path/$PACKAGE/python/site-packages"
-    for item in ${_py_dirs[@]}; do
-        if [ -d "${_py_pkg_path}/${item}" ] || [ -f "${_py_pkg_path}/${item}" ]; then
-            rm -f "${_py_pkg_path}/${item}"
-        fi
-        ln -s "../../../python/site-packages/${item}" "${_py_pkg_path}/${item}"
-    done
-}
-
 installPyWhlLocal() {
     local _whl_name="$1"
     local _py_whl_path="$install_path/tools/$_whl_name"
@@ -244,8 +229,6 @@ installPyWhlLocal() {
         cp -Rfp "$_temp_install_path/$dir" "$_py_install_path"
     done
 
-    # create softlink python/site-packages to AscTools/python/site-packages
-    createPythonLocalDirSoftlink "$_py_dirs"
     # remove temp
     rm -rf "$_temp_install_path"
     return 0
