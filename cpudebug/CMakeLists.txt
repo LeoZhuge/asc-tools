@@ -91,10 +91,6 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     -Wl,--as-needed)
   product_dir(${product_type} Product_cap)
   target_link_directories(tikicpulib_${product_type} INTERFACE
-    $<INSTALL_INTERFACE:tools/tikicpulib/lib>
-    $<INSTALL_INTERFACE:tools/tikicpulib/lib/${Product_cap}>
-    $<INSTALL_INTERFACE:${CMAKE_SYSTEM_PROCESSOR}-linux/simulator/${Product_cap}/lib>
-    $<INSTALL_INTERFACE:lib64>
     $<INSTALL_INTERFACE:lib>
     $<INSTALL_INTERFACE:lib/${Product_cap}>
     $<INSTALL_INTERFACE:../simulator/${Product_cap}/lib>
@@ -103,15 +99,6 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<BUILD_INTERFACE:${CPULIB_GEN_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/model/cpulib>
-    $<INSTALL_INTERFACE:tools/tikicpulib/lib/include>
-    $<INSTALL_INTERFACE:include>
-    $<INSTALL_INTERFACE:${CMAKE_SYSTEM_PROCESSOR}-linux/tikcpp/tikcfw>
-    $<INSTALL_INTERFACE:${CMAKE_SYSTEM_PROCESSOR}-linux/tikcpp/tikcfw/impl>
-    $<INSTALL_INTERFACE:${CMAKE_SYSTEM_PROCESSOR}-linux/tikcpp/tikcfw/interface>
-    $<INSTALL_INTERFACE:${CMAKE_SYSTEM_PROCESSOR}-linux/ascendc/include/highlevel_api/lib/>
-    $<INSTALL_INTERFACE:${CMAKE_SYSTEM_PROCESSOR}-linux/ascendc/include/highlevel_api/impl/>
-    $<INSTALL_INTERFACE:${CMAKE_SYSTEM_PROCESSOR}-linux/ascendc/include/highlevel_api/lib/matmul>
-    $<INSTALL_INTERFACE:include/base>
     $<INSTALL_INTERFACE:lib/include>
     $<INSTALL_INTERFACE:../../include>
     $<INSTALL_INTERFACE:../../compiler/tikcpp/tikcfw>
@@ -164,7 +151,7 @@ else()
       include/kern_fwk.h
       include/tikicpulib.h
       include/kernel_raise_signal.h
-      DESTINATION tools/tikicpulib/lib/include OPTIONAL
+      DESTINATION lib/include OPTIONAL
     )
   else()
     install(FILES
@@ -198,11 +185,11 @@ else()
   
   if(BUILD_OPEN_PROJECT)
     install(EXPORT targets-tikicpulib
-      DESTINATION tools/tikicpulib/lib/cmake OPTIONAL
+      DESTINATION lib/cmake OPTIONAL
     )
     install(FILES
       ${CMAKE_CURRENT_BINARY_DIR}/tikicpulib-config.cmake
-      DESTINATION tools/tikicpulib/lib/cmake OPTIONAL
+      DESTINATION lib/cmake OPTIONAL
     )
   else()
     install(EXPORT targets-tikicpulib

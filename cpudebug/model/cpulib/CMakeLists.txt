@@ -270,7 +270,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         if(BUILD_OPEN_PROJECT)
             product_dir(${product_type} Product_cap)
             install(TARGETS tikcpp_debug_${product_type}
-                LIBRARY DESTINATION tools/tikicpulib/lib/${Product_cap} OPTIONAL)
+                LIBRARY DESTINATION lib/${Product_cap} OPTIONAL)
         else()
             install(TARGETS tikcpp_debug_${product_type}
                 LIBRARY DESTINATION ${INSTALL_LIBRARY_DIR}/${product_type} OPTIONAL)

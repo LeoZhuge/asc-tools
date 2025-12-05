@@ -69,7 +69,7 @@ target_compile_options(tikicpulib_npuchk PRIVATE
 
 if(BUILD_OPEN_PROJECT)
   install(TARGETS tikicpulib_npuchk EXPORT targets-tikicpulib
-    LIBRARY DESTINATION tools/tikicpulib/lib OPTIONAL)
+    LIBRARY DESTINATION lib OPTIONAL)
 else()
   install(TARGETS tikicpulib_npuchk EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
