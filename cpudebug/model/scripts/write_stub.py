@@ -12,6 +12,7 @@
 
 import json
 import sys
+import copy
 
 
 def load_cfg(jf):
@@ -43,12 +44,23 @@ def write_enum(econf):
     return elines
 
 
-def write_func(fconf):
+def write_func(fconf, enum_arch_ns_map, ns_list=None):
     ret = fconf.get('ret')
     fn = fconf.get('fn')
     ats = fconf.get('argtypes')
     ans = fconf.get('argnames')
-    return ['{} {}({});'.format(ret, fn, build_args(ats, ans))]
+    if ns_list is not None:
+        ats_copy = copy.deepcopy(ats)
+        for idx, at in enumerate(ats_copy):
+            if at in enum_arch_ns_map:
+                ats_copy[idx] = f'{enum_arch_ns_map[at]}::{at}'
+        result = '{} {}({});'.format(ret, fn, build_args(ats_copy, ans))
+    else:
+        result = '{} {}({});'.format(ret, fn, build_args(ats, ans))
+    if ns_list is not None:
+        for ns in ns_list:
+            result = f'{result} //namespace {ns} '
+    return [result]
 
 
 def write_stub_h(cfgf, stub, ns):
@@ -70,11 +82,26 @@ def write_stub_h(cfgf, stub, ns):
     lines.append('#include "kernel_fp4_e1m2.h"')
     lines.append('#include "kernel_hif8.h"')
     lines.append('#include "stub_def.h"')
+    enum_arch_ns_map = {}
     for it in conf:
         ctype = it.get('type')
         cfn = it.get('fn')
         if ctype == 'enum':
-            lines.extend(write_enum(it))
+            one_enum = write_enum(it)
+            lines.extend(one_enum)
+            lines.append('')
+            ns_arch_list = it.get('ns')
+            if ns_arch_list is not None:
+                for ns_arch in ns_arch_list:
+                    one_enum_ns_arch = []
+                    for ns_arch_sp in ns_arch_list[ns_arch]:
+                        one_enum_ns_arch.append(f'namespace {ns_arch_sp} {{')
+                    enum_arch_ns_map[it.get('name')] = '::'.join(ns_arch_list[ns_arch])
+                    one_enum_ns_arch += one_enum
+                    for ns_arch_sp in ns_arch_list[ns_arch]:
+                        one_enum_ns_arch.append(f'}} // namespace {ns_arch_sp}')
+                    lines.extend(one_enum_ns_arch)
+                    lines.append('')
         elif ctype == 'func':
             fns0 = it.get('fns0')
             fns1 = it.get('fns1')
@@ -85,15 +112,27 @@ def write_stub_h(cfgf, stub, ns):
             if ns_need and (cfn in fn_name) and (not ns_ended):
                 lines.append('}} // namespace {}'.format(ns))
                 ns_ended = True
+            if ns is not None and ((fns0 is not None) or (fns1 is not None)):
+                lines.append('namespace {} {{'.format(ns))
             if (fns0 is not None):
                 lines.append('namespace {} {{'.format(fns0))
             if (fns1 is not None):
                 lines.append('namespace {} {{'.format(fns1))
-            lines.extend(write_func(it))
+            lines.extend(write_func(it, enum_arch_ns_map))
             if (fns0 is not None):
                 lines.append('}} // namespace {}'.format(fns1))
             if (fns1 is not None):
                 lines.append('}} // namespace {}'.format(fns0))
+            if ns is not None and ((fns0 is not None) or (fns1 is not None)):
+                lines.append('}} // namespace {}'.format(ns))
+            ns_arch_list = it.get('ns')
+            if ns_arch_list is not None:
+                for ns_arch in ns_arch_list:
+                    for ns_arch_sp in ns_arch_list[ns_arch]:
+                        lines.append('namespace {} {{'.format(ns_arch_sp))
+                    lines.extend(write_func(it, enum_arch_ns_map, ns_arch_list[ns_arch]))
+                    for ns_arch_sp in ns_arch_list[ns_arch]:
+                        lines.append('}} // namespace {}'.format(ns_arch_sp))
         else:
             print('Error config type: {}'.format(it))
     lines.append('#endif')

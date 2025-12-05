@@ -13,23 +13,30 @@
 import subprocess
 import sys
 import os
+import re
+
+
+def extract_namespace(line):
+    matches = re.findall(r'//namespace\s+(\w+)', line)
+    return matches[:3]
 
 
 def parse_fun(fun):
     toks = fun.split()
     if len(toks) == 0:
-        return None, None, None
+        return None, None, None, None
     rett = toks[0]
     fsp = fun.find(' ')
     if fsp < 0:
-        return None, None, None
+        return None, None, None, None
     astart = fun.find('(')
     if astart < 0:
-        return None, None, None
+        return None, None, None, None
     aend = fun.find(');')
     if aend < 0:
-        return None, None, None
+        return None, None, None, None
     fn = fun[fsp + 1: astart]
+    ns_list = extract_namespace(fun)
     argstr = fun[astart + 1: aend]
     args = argstr.split(',')
     atps = []
@@ -39,7 +46,7 @@ def parse_fun(fun):
         ax = arg.strip().split(' ')
         at = ax[:-1]
         atps.append(' '.join(at))
-    return rett, fn, atps
+    return rett, fn, atps, ns_list
 
 
 def build_args(ats):
@@ -66,7 +73,7 @@ def gen_reg_fun(stubh, file, start=0):
         for line in lines:
             if line.strip().startswith('//'):
                 continue
-            rt, fn, ats = parse_fun(line)
+            rt, fn, ats, ns_list = parse_fun(line)
             if rt is None:
                 continue
             if rt != 'void':
@@ -75,7 +82,7 @@ def gen_reg_fun(stubh, file, start=0):
                 ret = ''
             stubs += '{} _{:04d}_{} ({}) {{{}}}\n'.format(rt,
                                                           fid, fn, build_args(ats), ret)
-            fws[fid] = [rt, fn, ats]
+            fws[fid] = [rt, fn, ats, ns_list]
             fid += 1
     stubs += '}'
     with open(file, 'w+') as fd:
@@ -130,8 +137,11 @@ def get_new_funs(stub, outlib, stubh):
 
 
 def gen_stub(fw, fid):
-    ret, fn, args = fw
-    fstr = [f"{ret} {fn}({build_args(args)}) {{",
+    ret, fn, args, ns_list = fw
+    fstr = [""]
+    for ns in ns_list:
+        fstr.append(f"namespace {ns} {{")
+    fstr += [f"{ret} {fn}({build_args(args)}) {{",
             f"    typedef {ret} (*pf_{fn})({build_args(args)});",
             f"    {ret} ret;" if ret != 'void' else "",
             f"    for (int i = INTRI_TYPE_MAX - 1; i >= 0; i--) {{",
@@ -141,15 +151,18 @@ def gen_stub(fw, fid):
             f"        }}",
             f"    }}",
             f"    {'return ret;' if ret != 'void' else ''}",
-            f"}}",
-            f""]
+            f"}}"]
+    for _ in ns_list:
+        fstr.append(f"}} ")
+    fstr += [""]
     return '\n'.join(fstr)
 
 
-def gen_fun_add():
+def gen_fun_add(dup_fn_num=0):
     fun = []
+    fun.append(f'#define DUP_FUN_BY_NAMESPACE_NUM {dup_fn_num}')
     fun.append(
-        'static PfIntriFun g_intri_funs[INTRI_FUN_NUM][INTRI_TYPE_MAX];')
+        'static PfIntriFun g_intri_funs[INTRI_FUN_NUM + DUP_FUN_BY_NAMESPACE_NUM][INTRI_TYPE_MAX];')
     fun.append(
         'void IntriFunAdd(int fid, IntriTypeT type, PfIntriFun fun) {')
     fun.append('    g_intri_funs[fid][type] = fun;')
@@ -165,6 +178,7 @@ def gen_num_check(var, val):
     nls.append('#endif')
     nls.append('')
     return '\n'.join(nls)
+
 
 
 def gen_stubs_cc(name, fws):

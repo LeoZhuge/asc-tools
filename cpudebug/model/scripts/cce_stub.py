@@ -30,6 +30,11 @@ const char *get_pipe_name(pipe_t p) {
 filter_func_list = ["get_workspace", "set_core_type", "get_process_num", "set_block_dim"]
 
 
+def extract_namespaces(line):
+    matches = re.findall(r'//namespace\s+(\w+)', line)
+    return matches[:3]
+
+
 def read_head(head):
     new_data = ''
     header = ''
@@ -40,9 +45,12 @@ def read_head(head):
         lines = fd.readlines()
         for line in lines:
             n = line.strip()
+            if n.startswith('} // namespace') or n.startswith('namespace '):
+                continue
             p = n.find('//')
+            ns_list = extract_namespaces(line)
             if p >= 0:
-                n = n[0:p]
+                n = n[0:p].strip()
             n = re.sub(' +', ' ', n)
             if len(n) == 0:
                 continue
@@ -57,15 +65,15 @@ def read_head(head):
                 clo = 1
                 fun = n
             elif fx == 10:
-                fun = fun + ' ' + n
+                fun = n
                 clo = 0
-                fdef, nf = gen_fun(fun)
+                fdef, nf = gen_fun(fun, ns_list)
                 code += '\n' + nf
                 header += '\n' + fdef
             elif fx == 11:
                 clo = 0
                 fun = n
-                fdef, nf = gen_fun(fun)
+                fdef, nf = gen_fun(fun, ns_list)
                 code += '\n' + nf
                 header += '\n' + fdef
             else:
@@ -165,12 +173,12 @@ def get_fbody_fret(fun, args, fbody, fn):
     return fbody, fret
 
 
-def gen_fun(fun):
-    tmp = fun
+def gen_fun(fun, ns_list):
+    tmp = f"{fun}_{'_'.join(ns_list)}"
     if fmap.get(tmp):
         return '', ''
     fmap[tmp] = True
-    if tmp.startswith('void dcci'):
+    if fun.startswith('void dcci'):
         return '', ''
     fbody = '    GetCceStream() << \"'
     argtail = ' << \", \"'
@@ -192,7 +200,13 @@ def gen_fun(fun):
 
     fbody, fret = get_fbody_fret(fun, args, fbody, fn)
     fdef = fdef.replace(fn + '(', fn + '(')
-    return fdef[:-3] + ';', fdef + exps + fbody + fret + fend
+    head = fdef[:-3]
+    body = fdef + exps + fbody + fret + fend
+    body = f'namespace cceprint {{\n{body}}}\n'
+    for ns in reversed(ns_list):
+        head = f'namespace {ns} {{\n{head}}}\n'
+        body = f'namespace {ns} {{\n{body}}}\n'
+    return head, body
 
 
 if __name__ == "__main__":
@@ -203,6 +217,7 @@ if __name__ == "__main__":
         f.write('#include <fstream>\n')
         f.write('namespace cceprint {\n')
         f.write('extern std::ofstream &GetCceStream(void);\n')
+        f.write('}\n')
+        f.write('using cceprint::GetCceStream; \n')
         f.write(GET_PNAME_API)
         f.write(code_content)
-        f.write('}\n')
