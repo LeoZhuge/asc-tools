@@ -738,17 +738,13 @@ uninstallOldRun() {
 }
 
 upgradeRun() {
-    # uninstall
-    get_version_dir "pkg_version_dir" "${VERSION_PATH}"
-    if [ ! -z "$pkg_version_dir" ]; then
-        # uninstall latest
-        uninstallLatest
-        [ $? -ne 0 ] && return 1
-    fi
     # uninstall current version package
     if [ -f "$installInfo" ]; then
         uninstallRun
         [ $? -ne 0 ] && return 1
+    else
+        log_and_print $LEVEL_ERROR "ERR_NO:0x0080;ERR_DES: Package is not installed on the path $install_dir, upgrade failed."
+        return 1
     fi
     # install
     installRun
@@ -774,12 +770,6 @@ checkUninstallState() {
 }
 
 startOperation() {
-    if [ ! -z "$pkg_version_dir" ]; then
-        # uninstall none multi-version package
-        uninstallOldRun
-        [ $? -ne 0 ] && return 1
-    fi
-
     if [ $uninstall = y ]; then
         if [ -f "$installInfo" ]; then
             uninstallRun
