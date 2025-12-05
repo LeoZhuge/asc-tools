@@ -68,7 +68,7 @@ target_link_libraries(tikicpulib_stubreg PRIVATE
 
 if(BUILD_OPEN_PROJECT)
   install(TARGETS tikicpulib_stubreg EXPORT targets-tikicpulib
-    LIBRARY DESTINATION tools/tikicpulib/lib OPTIONAL)
+    LIBRARY DESTINATION lib OPTIONAL)
 else()
   install(TARGETS tikicpulib_stubreg EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
