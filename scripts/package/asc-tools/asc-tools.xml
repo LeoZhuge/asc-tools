@@ -35,6 +35,7 @@
     <block_info dependtree="false" dst_path="asc-tools" block_conf_path="ascend">
         <block name="EngineeringCommon"/>
         <block name="EngineeringFiles"/>
+        <block name="ToolsCommon"/>
     </block_info>
 
     <version_info install="true" install_path="asc-tools" install_own="$username:$usergroup" install_mod="750"/>
