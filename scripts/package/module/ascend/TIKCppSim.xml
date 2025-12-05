@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <block name="TIKCppSim" copy_type="delivery" src_path="lib/host" dst_path="" install_path="" install_own="$username:$usergroup" install_mod="750" install_type="run;devel" feature="ascendc">
     <dir_info value="TIKCppSim" install_mod="550">
-        <path value="toolkit"/>
-        <path value="tools" install_softlink="toolkit/tools"/>
+        <path value="tools"/>
         <path value="tools/ascendc_tools"/>
         <path value="tools/opbuild"/>
         <path value="tools/tikicpulib"/>
