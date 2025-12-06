@@ -58,6 +58,9 @@ bool CheckTensorSizeOverflow(uint64_t expectedSize, uint64_t tensorSize, const s
         curMode = " when in normal mode";
     } else if (mode == ModeType::COUNTER_MODE) {
         curMode = " when in counter mode";
+    } else {
+        
+        return true;
     }
     ASCENDC_CHECK_AND_LOG(expectedSize <= tensorSize, {CHECK_LOG_ERROR("Failed to check %s size in %s%s, tensor size "
         "needs to be at least %lu bytes, while current tensor size is only %lu bytes.", tensorName.c_str(),
