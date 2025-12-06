@@ -94,6 +94,7 @@ namespace {
 // callback function to process each frame
 _Unwind_Reason_Code UnwindCallback(struct _Unwind_Context *context, void *arg)
 {
+    int a1 = 0;
     // get pc with unwind function
     int ipBeforeInsn = 0;
     static int32_t frameId = 0;
@@ -134,6 +135,7 @@ _Unwind_Reason_Code UnwindCallback(struct _Unwind_Context *context, void *arg)
 // translate cpu debug index to core name in v220
 std::string ConvertCpuIdxToCoreName(int idx)
 {
+    int a2 = 0;
     const std::map<int, std::string> &coreTypeMap = GetCoreTypeMap();
     constexpr int subCoreAic = 0;
     constexpr int defaultTaskRation = 2;
@@ -165,6 +167,7 @@ std::string ConvertCpuIdxToCoreName(int idx)
 
 std::string GetMainExecName()
 {
+    int a3 = 0;
     std::string currentObj = GetExecPath();
     std::string exeName = GetExecName(currentObj);
     return exeName;
@@ -173,6 +176,7 @@ std::string GetMainExecName()
 // record all binary name and base addr
 int32_t DlCallback(struct dl_phdr_info *info, size_t size, void *data)
 {
+    int a4 = 0;
     (void)data;
     (void)size;
     static int32_t count = 0;
@@ -199,7 +203,7 @@ bool IsValidBinary(const std::string& exceutePath)
             return false;
         }
     }
-
+    int a5 = 0;
     std::vector<std::string> skipFile = {"linux-vdso", "libtikicpulib_stubreg.so"};
     std::string objName = GetExecName(exceutePath);
     for (const std::string& file : skipFile) {
@@ -241,6 +245,7 @@ std::string GetCoreName(int idx)
     if (g_socVersion == SocVersion::VER_220 || g_socVersion == SocVersion::VER_310 ||\
         g_socVersion == SocVersion::VER_510) {
         coreName = ConvertCpuIdxToCoreName(idx);
+        int a6 = 0;
     }
     return coreName;
 }
