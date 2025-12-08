@@ -80,7 +80,7 @@ file(GLOB ASCENDC_API_CHECK_CASE_SRC_FILES
 )
 
 foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
-    add_executable(tikcpp_utest_${product_type}
+    add_executable(asctools_datafunc_utest_${product_type}
         ${ASCENDC_SRC_FILES}
         ${LOCAL_DIR}/main_global.cpp
         ${CMAKE_CURRENT_BINARY_DIR}/stub/intri_fun.cpp
@@ -127,10 +127,10 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         ${ASCENDC_TEST_${product_type}_CASE_SRC_FILES}
     )
 
-    add_dependencies(tikcpp_utest_${product_type} prepare_target_ut mockcpp_static)
+    add_dependencies(asctools_datafunc_utest_${product_type} prepare_target_ut mockcpp_static)
     # add soc version flags
     if(${product_type} STREQUAL "ascend910")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __CCE_AICORE__=100
             __NPU_ARCH__=1001
@@ -138,7 +138,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __UT_CHIP_VER__=910
     )
     elseif(${product_type} STREQUAL "ascend610")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __CCE_AICORE__=200
             __NPU_ARCH__=2002
@@ -146,7 +146,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __UT_CHIP_VER__=610
         )
     elseif(${product_type} STREQUAL "ascend310p")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __CCE_AICORE__=200
             __NPU_ARCH__=2002
@@ -154,23 +154,25 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __UT_CHIP_VER__=710
         )
     elseif(${product_type} STREQUAL "ascend910B1_AIC")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __CCE_AICORE__=220
             __NPU_ARCH__=2201
             __DAV_C220__
             __DAV_C220_CUBE__
+            __DAV_CUBE__
         )
     elseif(${product_type} STREQUAL "ascend910B1_AIV")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __CCE_AICORE__=220
             __NPU_ARCH__=2201
             __DAV_C220__
             __DAV_C220_VEC__
+            __DAV_VEC__
         )
     elseif(${product_type} STREQUAL "ascend310B1")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __CCE_AICORE__=300
             __NPU_ARCH__=3002
@@ -178,7 +180,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __UT_CHIP_VER__=300
         )
     elseif(${product_type} STREQUAL "ascend610Lite")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __CCE_AICORE__=310
             __DAV_M310__
@@ -186,7 +188,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __UT_CHIP_VER__=310
         )
     elseif(${product_type} STREQUAL "ascend910_9599_AIC")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __CCE_AICORE__=310
             __DAV_C310__
@@ -195,7 +197,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __DAV_C310_CUBE__
         )
     elseif(${product_type} STREQUAL "ascend910_9599_AIV_BASIC")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             ST_TEST
             __CCE_AICORE__=310
             __DAV_C310__
@@ -204,7 +206,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __DAV_C310_VEC__
         )
     elseif(${product_type} STREQUAL "ascend910_9599_AIV_FRAMEWORK")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             ST_TEST
             __CCE_AICORE__=310
             __DAV_C310__
@@ -213,7 +215,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __DAV_C310_VEC__
         )
     elseif(${product_type} STREQUAL "ascend910_9599_AIV_HIGH_LEVEL")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             ST_TEST
             __CCE_AICORE__=310
             __DAV_C310__
@@ -222,7 +224,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __DAV_C310_VEC__
         )
     elseif(${product_type} STREQUAL "ascend910_9599_AIV_MICRO")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             ST_TEST
             __CCE_AICORE__=310
             __DAV_C310__
@@ -231,7 +233,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __DAV_C310_VEC__
         )
     elseif(${product_type} STREQUAL "ascend910_9599_AIV_SIMT")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             ST_TEST
             __CCE_AICORE__=310
             __DAV_C310__
@@ -240,37 +242,37 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __DAV_C310_VEC__
         )
     elseif(${product_type} STREQUAL "mc62cm12aa_FRAMEWORK")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __NPU_ARCH__=5102
         )
     elseif(${product_type} STREQUAL "mc62cm12aa_BASIC")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __NPU_ARCH__=5102
         )
     elseif(${product_type} STREQUAL "mc62cm12aa_MICRO")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __NPU_ARCH__=5102
         )
     elseif(${product_type} STREQUAL "mc62cm12aa_SIMT")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __NPU_ARCH__=5102
         )
     elseif(${product_type} STREQUAL "mc62cm12aa_AIC")
-        target_compile_definitions(tikcpp_utest_${product_type} PRIVATE
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
             UT_TEST
             __NPU_ARCH__=5102
         )
     endif()
 
-    target_compile_definitions(tikcpp_utest_${product_type} PRIVATE ASCENDC_CPU_DEBUG=1
+    target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE ASCENDC_CPU_DEBUG=1
                                                                     ASCENDC_OOM=1)
 
 
-    target_include_directories(tikcpp_utest_${product_type} PRIVATE
+    target_include_directories(asctools_datafunc_utest_${product_type} PRIVATE
         ${ASCENDC_TEST_HEADER_FILES}
         ${ASCENDC_SYS_DIR}/include/base/
         ${ASCENDC_SYS_DIR}/include/experiment/metadef/
@@ -278,14 +280,14 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         slog_headers
     )
 
-    target_compile_options(tikcpp_utest_${product_type} PRIVATE
+    target_compile_options(asctools_datafunc_utest_${product_type} PRIVATE
         -g
         -fno-access-control
         -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
         -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
     )
 
-    target_link_libraries(tikcpp_utest_${product_type} PRIVATE
+    target_link_libraries(asctools_datafunc_utest_${product_type} PRIVATE
         $<BUILD_INTERFACE:intf_llt_pub>
         $<BUILD_INTERFACE:mmpa_headers>
         -Wl,--no-as-needed
@@ -296,7 +298,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
     )
 
     run_llt_test(
-        TARGET tikcpp_utest_${product_type}
+        TARGET asctools_datafunc_utest_${product_type}
         TASK_NUM 1
     )
 endforeach()
@@ -419,6 +421,7 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
             __NPU_ARCH__=2201
             __DAV_C220__
             __DAV_C220_CUBE__
+            __DAV_CUBE__
         )
     elseif(${product_type} STREQUAL "ascend910B1_AIV")
         target_compile_definitions(tikicpulib_utest_${product_type} PRIVATE
@@ -427,6 +430,7 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
             __NPU_ARCH__=2201
             __DAV_C220__
             __DAV_C220_VEC__
+            __DAV_VEC__
         )
     elseif(${product_type} STREQUAL "ascend310B1")
         target_compile_definitions(tikicpulib_utest_${product_type} PRIVATE
@@ -511,7 +515,7 @@ add_custom_target(utest_env
     COMMAND echo "export OPS_SRC_FILE_PATH=${LOCAL_DIR}/testcase/opbuild" >> ${CMAKE_CURRENT_BINARY_DIR}/opbuild_env.sh
 )
 
-add_executable(tikcpp_utest_opbuild
+add_executable(asctools_utest_opbuild
     ${LOCAL_DIR}/main.cpp
     ${LOCAL_DIR}/testcase/opbuild/test_opbuild.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_build.cpp
@@ -523,18 +527,18 @@ add_executable(tikcpp_utest_opbuild
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_custom_registry_generator.cpp
 )
 
-add_dependencies(tikcpp_utest_opbuild ops_utest utest_env)
+add_dependencies(asctools_utest_opbuild ops_utest utest_env)
 
-target_compile_definitions(tikcpp_utest_opbuild PRIVATE
+target_compile_definitions(asctools_utest_opbuild PRIVATE
     UT_TEST
 )
 
-target_compile_options(tikcpp_utest_opbuild PRIVATE
+target_compile_options(asctools_utest_opbuild PRIVATE
     -g
     -Werror
 )
 
-target_include_directories(tikcpp_utest_opbuild PRIVATE
+target_include_directories(asctools_utest_opbuild PRIVATE
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/common/
     ${ASCENDC_TEST_HEADER_FILES}
@@ -547,11 +551,11 @@ target_include_directories(tikcpp_utest_opbuild PRIVATE
     ${ASCEND_HOME_PATH}/tools/msopgen/template/custom_operator_sample/DSL/Onnx/metadef/inc
 )
 
-target_link_directories(tikcpp_utest_opbuild PRIVATE
+target_link_directories(asctools_utest_opbuild PRIVATE
     ${ASCEND_DEP_LIB_DIR}
 )
 
-target_link_libraries(tikcpp_utest_opbuild PRIVATE
+target_link_libraries(asctools_utest_opbuild PRIVATE
     $<BUILD_INTERFACE:intf_llt_pub>
     # $<BUILD_INTERFACE:metadef_headers>
     -Wl,--no-as-needed
@@ -560,7 +564,7 @@ target_link_libraries(tikcpp_utest_opbuild PRIVATE
 )
 
 run_llt_test(
-    TARGET tikcpp_utest_opbuild
+    TARGET asctools_utest_opbuild
     ENV_FILE ${CMAKE_CURRENT_BINARY_DIR}/opbuild_env.sh
     TASK_NUM 1
 )
