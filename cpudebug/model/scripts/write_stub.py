@@ -78,7 +78,6 @@ def write_stub_h(cfgf, stub, ns):
     lines.append('#include "kernel_vectorized.h"')
     lines.append('#include "kernel_fp8_e5m2.h"')
     lines.append('#include "kernel_fp8_e4m3.h"')
-    lines.append('#include "kernel_fp8_e8m0.h"')
     lines.append('#include "kernel_fp4_e2m1.h"')
     lines.append('#include "kernel_fp4_e1m2.h"')
     lines.append('#include "kernel_hif8.h"')

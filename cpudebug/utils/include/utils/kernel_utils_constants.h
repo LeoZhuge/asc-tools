@@ -457,10 +457,6 @@ template <> struct GetPadValueType<fp8_e5m2_t> {
     using Type = uint8_t;
 };
 
-template <> struct GetPadValueType<fp8_e8m0_t> {
-    using Type = uint8_t;
-};
-
 template <> struct GetPadValueType<fp8_e4m3fn_t> {
     using Type = uint8_t;
 };
@@ -566,7 +562,6 @@ using int2b_t = IntegerSubType<INT2_BIT_NUM, true>;
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
 using mx_fp8_e5m2_t = struct {};
 using mx_fp8_e4m3_t = struct {};
-using mx_fp8_e8m0_t = struct {};
 
 template <typename T>
 struct GetDstType {
@@ -575,10 +570,6 @@ struct GetDstType {
 
 template <> struct GetDstType<mx_fp8_e5m2_t> {
     using Type = fp8_e5m2_t;
-};
-
-template <> struct GetDstType<mx_fp8_e8m0_t> {
-    using Type = fp8_e8m0_t;
 };
 
 template <> struct GetDstType<mx_fp8_e4m3_t> {
