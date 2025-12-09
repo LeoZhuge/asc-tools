@@ -15,6 +15,8 @@
 #ifndef ASCENDC_MODULE_UTILS_STRUCT_NORM_SORT_H
 #define ASCENDC_MODULE_UTILS_STRUCT_NORM_SORT_H
 
+#include <cstdint>
+
 namespace AscendC {
 template <typename T> class LocalTensor;
 template <typename T> class GlobalTensor;
