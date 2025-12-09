@@ -23,11 +23,6 @@ target_include_directories(tikicpulib_cceprint PRIVATE ${CPULIB_SRC_DIR}/include
 target_link_libraries(tikicpulib_cceprint PRIVATE tikicpulib_stubreg
   $<BUILD_INTERFACE:intf_pub>)
 
-target_compile_options(tikicpulib_cceprint PRIVATE 
-  -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-  -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-)
-
 if(BUILD_OPEN_PROJECT)
   install(TARGETS tikicpulib_cceprint EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)

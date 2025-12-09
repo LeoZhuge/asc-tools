@@ -283,8 +283,6 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
     target_compile_options(asctools_datafunc_utest_${product_type} PRIVATE
         -g
         -fno-access-control
-        -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-        -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
     )
 
     target_link_libraries(asctools_datafunc_utest_${product_type} PRIVATE
@@ -463,8 +461,6 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
     target_compile_options(tikicpulib_utest_${product_type} PRIVATE
         -g
         -fno-access-control
-        -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-        -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
     )
 
     target_link_libraries(tikicpulib_utest_${product_type} PRIVATE
