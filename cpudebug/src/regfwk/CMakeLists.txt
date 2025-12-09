@@ -30,11 +30,6 @@ add_library(tikicpulib_stubreg SHARED
   ${CPULIB_GEN_DIR}/intri_fmt.cc)
 add_dependencies(tikicpulib_stubreg tar_intri)
 
-target_compile_options(tikicpulib_stubreg PRIVATE 
-  -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-  -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-)
-
 if(BUILD_OPEN_PROJECT)
   target_include_directories(tikicpulib_stubreg PRIVATE
     ${CPULIB_SRC_DIR}/include

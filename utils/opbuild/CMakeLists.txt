@@ -17,11 +17,7 @@ add_executable(op_build op_build.cpp op_generator.cpp op_generator_factory.cpp o
   op_build_params.cpp
 )
 
-target_compile_options(op_build PRIVATE
-  -Wextra -Wfloat-equal -fno-common
-  -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-  -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-)
+target_compile_options(op_build PRIVATE -Wextra -Wfloat-equal -fno-common)
 
 if(BUILD_OPEN_PROJECT)
   target_include_directories(op_build PRIVATE

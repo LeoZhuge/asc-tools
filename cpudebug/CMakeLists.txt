@@ -110,8 +110,6 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<INSTALL_INTERFACE:../../include/base>)
   target_compile_options(tikicpulib_${product_type} INTERFACE
     $<INSTALL_INTERFACE:-std=c++17>
-    -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
-    -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
   )
   add_library(tikicpulib::${product_type} ALIAS tikicpulib_${product_type})
   install(TARGETS tikicpulib_${product_type} EXPORT targets-tikicpulib
