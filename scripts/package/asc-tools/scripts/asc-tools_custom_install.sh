@@ -135,6 +135,11 @@ installOpPython() {
         return 1
     fi
 
+    installWhlPackage "${install_path}/tools/op_test_frame-0.1-py3-none-any.whl"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
     return 0
 }
 
@@ -161,6 +166,11 @@ installAllPython() {
     fi
 
     installWhlPackage "${install_path}/tools/op_gen-0.1-py3-none-any.whl"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    installWhlPackage "${install_path}/tools/op_test_frame-0.1-py3-none-any.whl"
     if [ $? -ne 0 ]; then
         return 1
     fi
@@ -244,6 +254,9 @@ installOpPythonLocal() {
     installPyWhlLocal "op_gen-0.1-py3-none-any.whl"
     [ $? -ne 0 ] && return 1
 
+    installPyWhlLocal "op_test_frame-0.1-py3-none-any.whl"
+    [ $? -ne 0 ] && return 1
+
     log $LEVEL_INFO "Install opeator python package succeed."
     return 0
 }
@@ -256,6 +269,9 @@ installAllPythonLocal() {
     [ $? -ne 0 ] && return 1
 
     installPyWhlLocal "op_gen-0.1-py3-none-any.whl"
+    [ $? -ne 0 ] && return 1
+
+    installPyWhlLocal "op_test_frame-0.1-py3-none-any.whl"
     [ $? -ne 0 ] && return 1
 
     log $LEVEL_INFO "Install all module python package succeed."
