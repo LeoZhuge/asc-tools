@@ -78,10 +78,7 @@ class IROpInfo(OpInfo):
         self.op_path = argument.input_path
         self.gen_flag = argument.gen_flag
         self.output_path = argument.output_path
-        if self.gen_flag:
-            self.choose_op = argument.op_type
-        else:
-            self.mi_cmd = argument.mi_cmd
+        self.choose_op = argument.op_type
 
     @staticmethod
     def _get_sheets(ir_file: str) -> any:
@@ -236,12 +233,8 @@ class IROpInfo(OpInfo):
         """
         Parse the IR excel, store the parse result in OpInfo attribute
         """
-        if self.gen_flag:
-            self._parse_xls_to_info()
-            self._check_input_output_info()
-        else:
-            if self.mi_cmd == ConstManager.INPUT_ARGUMENT_CMD_MI_QUERY:
-                self._parse_xls_to_json()
+        self._parse_xls_to_info()
+        self._check_input_output_info()
 
     def get_op_path(self: any) -> str:
         """

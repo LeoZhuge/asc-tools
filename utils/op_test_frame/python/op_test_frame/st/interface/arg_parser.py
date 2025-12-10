@@ -28,8 +28,6 @@ class MsopstArgParser:
             'create', help='Create test case json file.', allow_abbrev=False)
         run_parser = subparsers.add_parser(
             'run', help='Run the test case on the aihost.', allow_abbrev=False)
-        mi_parser = subparsers.add_parser(
-            'mi', help='Interaction with the IDE.', allow_abbrev=False)
         gen_ascendc_parser = subparsers.add_parser(
             'ascendc_test', help='Generate test code to call of kernel function for AscendC operators.',
             allow_abbrev=False)
@@ -37,7 +35,6 @@ class MsopstArgParser:
             parse.print_usage()
             raise utils.OpTestGenException(ConstManager.OP_TEST_GEN_INVALID_PARAM_ERROR)
         self._create_parser(create_parser)
-        self._mi_parser(mi_parser)
         self._run_parser(run_parser)
         self._gen_ascendc_parser(gen_ascendc_parser)
         self.input_file = ""
@@ -55,12 +52,6 @@ class MsopstArgParser:
         args = parse.parse_args(sys.argv[1:])
         if sys.argv[1] == 'create':
             self._check_create_args(args)
-        elif sys.argv[1] == 'mi':
-            if len(sys.argv) <= 2:
-                mi_parser.print_usage()
-                raise utils.OpTestGenException(ConstManager.OP_TEST_GEN_INVALID_PARAM_ERROR)
-            else:
-                self._check_mi_args(args)
         elif sys.argv[1] == 'ascendc_test':
             self._check_gen_ascendc_test_args(args)
         else:
@@ -147,67 +138,6 @@ class MsopstArgParser:
             help="<Optional> the output path", required=False)
 
     @staticmethod
-    def _mi_gen_parser(gen_json_parser, gen_testcase_parser):
-        # gen acl_op.json
-        gen_json_parser.add_argument(
-            "-i", "--input", dest="input_file", default="",
-            help="<Required> the input file, .json file, ", required=True)
-        gen_json_parser.add_argument(
-            "-out", "--output", dest="output_path", default="",
-            help="<Optional> the output path", required=False)
-        gen_json_parser.add_argument(
-            '-c', "--case_name", dest="case_name", default='all',
-            help="<Optional> the case name to run or gen, splits with ',', like "
-                 "'case0,case1'.", required=False)
-        # gen_testcase_parser
-        gen_testcase_parser.add_argument(
-            "-i", "--input", dest="input_file", default="",
-            help="<Required> the input file, st_report.json file, ", required=True)
-        gen_testcase_parser.add_argument(
-            "-out", "--output", dest="output_path", default="",
-            help="<Optional> the output path", required=False)
-        gen_testcase_parser.add_argument(
-            '-d', "--device_id", dest="device_id", default="0",
-            help="<Optional> input device id, default is 0.", required=False)
-
-    @staticmethod
-    def _mi_compare_parser(compare_parser, compare_by_path_parser):
-        compare_parser.add_argument(
-            "-i", "--report path", dest="report_path", default="",
-            help="<Required> the st report file path",
-            required=False)
-        compare_parser.add_argument(
-            "-out", "--output", dest="output_path", default="",
-            help="<Optional> the output path", required=False)
-        compare_parser.add_argument(
-            '-err_thr', "--error_threshold", dest="error_threshold",
-            default="[0.01, 0.05]",
-            help="<Optional> error_threshold, Error threshold of result"
-                 "comparison, like [0.001, 0.001].",
-            required=False)
-        compare_parser.add_argument(
-            '-err_report', "--error_report", dest="error_report",
-            default="false", choices=['false', 'true'],
-            help="<Optional> Generate error reports (.csv) for failed ST cases. "
-                 "This option is available when the script for expected result verification is specified.",
-            required=False)
-
-        # compare_by_path parse
-        compare_by_path_parser.add_argument(
-            "-result", "--result path", dest="result_path", default="",
-            help="<Required> the result file path, ", required=True)
-        compare_by_path_parser.add_argument(
-            "-expect", "--expect path", dest="expect_path", default="",
-            help="<Required> the expect result file path",
-            required=True)
-        compare_by_path_parser.add_argument(
-            '-err_report', "--error_report", dest="error_report",
-            default="false", choices=['false', 'true'],
-            help="<Optional> Generate error reports (.csv) for failed ST cases. "
-                 "This option is available when the script for expected result verification is specified.",
-            required=False)
-
-    @staticmethod
     def _check_file_valid(input_file, isdir=False):
         utils.check_path_valid(input_file, isdir)
         return input_file
@@ -231,82 +161,6 @@ class MsopstArgParser:
         :return: output path
         """
         return self.output_path
-
-    def _mi_parser(self, mi_parser):
-        """
-        parse mi cmd
-        :param mi_parser:
-        """
-        subparsers = mi_parser.add_subparsers(help='commands')
-        get_shape_parser = subparsers.add_parser(
-            'get_shape', help='Get shape.')
-        change_shape_parser = subparsers.add_parser(
-            'change_shape', help='Change shape.')
-        gen_json_parser = subparsers.add_parser(
-            'gen', help='Generate acl_op.json for the ascend operator.')
-        gen_testcase_parser = subparsers.add_parser(
-            'gen_testcase', help='Generate testcase resource and data.')
-        compare_parser = subparsers.add_parser(
-            'compare', help='Compare result data with expect output.')
-        compare_by_path_parser = subparsers.add_parser(
-            'compare_by_path', help='Compare result data with expect output by st '
-                                    'report.')
-
-        # get shape parser
-        get_shape_parser.add_argument(
-            "-m", "--model", dest="model_path", default="",
-            help="<Required> the model path", required=True)
-        get_shape_parser.add_argument(
-            "-out", "--output", dest="output_path", default="",
-            help="<Optional> the output path", required=False)
-
-        # change shape parser
-        change_shape_parser.add_argument(
-            "-m", "--model", dest="model_path", default="",
-            help="<Required> the model path", required=True)
-        change_shape_parser.add_argument(
-            "-i", "--input", dest="input_file", default="",
-            help="<Required> the input file, .json file", required=True)
-        change_shape_parser.add_argument(
-            "-out", "--output", dest="output_path", default="",
-            help="<Optional> the output path", required=False)
-
-        # gen parser
-        self._mi_gen_parser(gen_json_parser, gen_testcase_parser)
-
-        # compare parse
-        self._mi_compare_parser(compare_parser, compare_by_path_parser)
-
-    def _check_mi_args(self, args):
-        if sys.argv[2] == 'get_shape':
-            self.model_path = args.model_path
-            self._check_path_permission_valid(self.model_path)
-            self.output_path = args.output_path
-        elif sys.argv[2] == 'change_shape':
-            self.input_file = args.input_file
-            self._check_path_permission_valid(self.input_file)
-            self.model_path = args.model_path
-            self._check_path_permission_valid(self.model_path)
-            self.output_path = args.output_path
-        if sys.argv[2] == 'gen':
-            self.input_file = args.input_file
-            self._check_path_permission_valid(self.input_file)
-            self._check_case_name_valid(args.case_name)
-            self.output_path = args.output_path
-        if sys.argv[2] == 'gen_testcase':
-            self.input_file = args.input_file
-            self._check_path_permission_valid(self.input_file)
-            self._check_device_id(args.device_id)
-            self.output_path = args.output_path
-        if sys.argv[2] == 'compare':
-            self.report_path = args.report_path
-            self._gen_error_threshold(args.error_threshold)
-            self.error_report = args.error_report
-            self.output_path = args.output_path
-        if sys.argv[2] == 'compare_by_path':
-            self.result_path = self._check_file_valid(args.result_path, isdir=True)
-            self.expect_path = self._check_file_valid(args.expect_path, isdir=True)
-            self.error_report = args.error_report
 
     def _check_gen_ascendc_test_args(self, args):
         self.input_file = self._check_file_valid(args.input_file)

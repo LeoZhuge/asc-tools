@@ -71,12 +71,8 @@ class JsonIROpInfo(OpInfo):
         """
         Parse the IR json, store the parse result in OpInfo attribute
         """
-        if self.gen_flag:
-            self._parse_json_to_info()
-            self._check_input_output_info()
-        else:
-            if self.mi_cmd == ConstManager.INPUT_ARGUMENT_CMD_MI_QUERY:
-                self._parse_template_to_json()
+        self._parse_json_to_info()
+        self._check_input_output_info()
 
     def check_type_format_length(self, check_map: dict) -> dict:
         return self._check_type_format_length(check_map)
