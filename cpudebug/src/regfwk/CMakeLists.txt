@@ -37,9 +37,7 @@ if(BUILD_OPEN_PROJECT)
     ${CPULIB_GEN_DIR}
     ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base
     ${ASCEND_CANN_PACKAGE_PATH}/include
-    ${ASCEND_CANN_PACKAGE_PATH}/include/experiment/metadef
     ${ASCEND_CANN_PACKAGE_PATH}/include/base
-    ${ASCEND_CANN_PACKAGE_PATH}/include/experiment
   )
 else()
   target_include_directories(tikicpulib_stubreg PRIVATE
