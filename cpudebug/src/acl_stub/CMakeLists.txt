@@ -36,6 +36,10 @@ target_link_libraries(ascendc_acl_stub PRIVATE
   c_sec
 )
 
+target_link_options(ascendc_acl_stub PRIVATE
+    $<$<CONFIG:Release>:-s>
+)
+
 install(TARGETS ascendc_acl_stub
     LIBRARY DESTINATION ${INSTALL_LIBRARY_DIR} OPTIONAL
     ARCHIVE DESTINATION ${INSTALL_LIBRARY_DIR} OPTIONAL

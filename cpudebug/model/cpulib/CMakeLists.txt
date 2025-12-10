@@ -250,6 +250,10 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
 
     add_dependencies(tikcpp_debug_${product_type} tar_stub)
 
+    target_link_options(tikcpp_debug_${product_type} PRIVATE
+        $<$<CONFIG:Release>:-s>
+    )
+
     if (ENABLE_TAR)
         set_target_properties(tikcpp_debug_${product_type} PROPERTIES
             OUTPUT_NAME cpudebug_model
