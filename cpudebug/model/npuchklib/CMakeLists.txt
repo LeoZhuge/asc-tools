@@ -60,6 +60,10 @@ target_compile_options(tikicpulib_npuchk PRIVATE
   -Wextra
 )
 
+target_link_options(tikicpulib_npuchk PRIVATE
+  $<$<CONFIG:Release>:-s>
+)
+
 if(BUILD_OPEN_PROJECT)
   install(TARGETS tikicpulib_npuchk EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)

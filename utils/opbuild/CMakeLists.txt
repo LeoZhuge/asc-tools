@@ -52,6 +52,10 @@ target_link_libraries(op_build PRIVATE
   error_manager
 )
 
+target_link_options(op_build PRIVATE
+    $<$<CONFIG:Release>:-s>
+)
+
 install(TARGETS op_build
   RUNTIME DESTINATION lib OPTIONAL
 )

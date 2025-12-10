@@ -61,6 +61,10 @@ target_link_libraries(tikicpulib_stubreg PRIVATE
   dl
 )
 
+target_link_options(tikicpulib_stubreg PRIVATE
+  $<$<CONFIG:Release>:-s>
+)
+
 if(BUILD_OPEN_PROJECT)
   install(TARGETS tikicpulib_stubreg EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)

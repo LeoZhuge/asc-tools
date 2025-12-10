@@ -23,6 +23,10 @@ target_include_directories(tikicpulib_cceprint PRIVATE ${CPULIB_SRC_DIR}/include
 target_link_libraries(tikicpulib_cceprint PRIVATE tikicpulib_stubreg
   $<BUILD_INTERFACE:intf_pub>)
 
+target_link_options(tikicpulib_cceprint PRIVATE
+  $<$<CONFIG:Release>:-s>
+)
+
 if(BUILD_OPEN_PROJECT)
   install(TARGETS tikicpulib_cceprint EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
