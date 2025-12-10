@@ -31,6 +31,17 @@ from op_test_frame.st.interface.result_comparer import ResultCompare
 abnormal_termination = False
 
 
+def _generate_json(args, report, machine_type):
+    # design test case list from json file
+    design = CaseDesign(args.input_file, args.case_name, report)
+    case_list, compile_flag = design.design()
+    output_path = os.path.realpath(args.output_path)
+    # atc tools transform acl_op.json of single operator to om model.
+    if not utils.is_gen_python_st(case_list[0]):
+        atc_transform = AtcTransformOm(case_list, output_path, compile_flag, machine_type, report)
+        atc_transform.create_acl_op()
+
+
 def _create_op_generator(case_list, output_path, args, machine_type, report, advance_args=None):
     if case_list[0].get(ConstManager.ST_MODE) == 'ms_python_train':
         return MsOpGenerator(case_list, (output_path, args.device_id), machine_type, report)
@@ -115,6 +126,41 @@ def _generate_testcase(args, report, machine_type):
     # generate data
     data_generator = DataGenerator(case_list, output_path, machine_type, report)
     data_generator.generate()
+
+
+def _do_mi_cmd(args, cmd, report):
+    try:
+        if cmd == "get_shape":
+            get_shape(args)
+        elif cmd == "change_shape":
+            change_shape(args)
+        elif cmd == "gen":
+            _generate_json(args, report, True)
+        elif cmd == "gen_testcase":
+            _generate_testcase(args, report, True)
+        elif cmd == "compare_by_path":
+            ResultCompare.compare_by_path(args.result_path, args.expect_path, args.error_report)
+        elif cmd == "compare":
+            # when the report is input,should avoid update the report
+            global abnormal_termination
+            abnormal_termination = True
+            report_path = os.path.realpath(args.report_path)
+            utils.check_path_valid(report_path)
+            report.load(report_path)
+            utils.print_info_log("Load %s success." % args.report_path)
+            run_dir = os.path.dirname(report_path)
+            # compare
+            compare_obj = ResultCompare(report, run_dir, args.err_thr, args.error_report)
+            compare_obj.compare()
+            report.save(report_path)
+            utils.print_info_log('The st report saved in: %s.' % report_path)
+            report.console_print()
+        else:
+            pass
+    except utils.OpTestGenException as ex:
+        sys.exit(ex.error_info)
+    finally:
+        pass
 
 
 def _gen_ascendc_test_cmd(args, report, machine_type):
@@ -253,6 +299,8 @@ def main():
             sys.exit(ex.error_info)
     elif sys.argv[1] == 'run':
         _do_run_cmd(args, report)
+    else:
+        _do_mi_cmd(args, sys.argv[2], report)
     utils.print_info_log("Process finished!")
     sys.exit(ConstManager.OP_TEST_GEN_NONE_ERROR)
 

@@ -125,6 +125,8 @@ class ConstManager:
 
     # input arguments
     INPUT_ARGUMENT_CMD_GEN = 'gen'
+    INPUT_ARGUMENT_CMD_MI = 'mi'
+    INPUT_ARGUMENT_CMD_MI_QUERY = 'query'
     INPUT_ARGUMENT_CMD_COMPILE = 'compile'
     INPUT_ARGUMENT_CMD_SIM = 'sim'
 

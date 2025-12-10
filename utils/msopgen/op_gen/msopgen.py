@@ -11,6 +11,7 @@ import sys
 from op_gen.interface.arg_parser import ArgParser
 from op_gen.interface.op_file_generator import OpFileGenerator
 from op_gen.interface.op_file_compile import OpFileCompile
+from op_gen.interface.op_info_parser import OpInfoParser
 from op_gen.interface import utils
 from op_gen.interface.const_manager import ConstManager
 from op_gen.simulator import Simulator, Dump2TraceException
@@ -19,6 +20,11 @@ from op_gen.simulator import Simulator, Dump2TraceException
 def _do_gen_cmd(argument: ArgParser) -> None:
     op_file_generator = OpFileGenerator(argument)
     op_file_generator.generate()
+
+
+def _do_mi_cmd(argument: ArgParser) -> None:
+    if argument.mi_cmd == ConstManager.INPUT_ARGUMENT_CMD_MI_QUERY:
+        OpInfoParser(argument)
 
 
 def _do_compile_cmd(argument: ArgParser) -> None:
@@ -38,6 +44,8 @@ def _msopgen_task():
         _do_gen_cmd(argument)
     elif argument.compile_flag:
         _do_compile_cmd(argument)
+    elif argument.mi_flag:
+        _do_mi_cmd(argument)
     else:
         _do_sim_cmd(argument)
 
