@@ -23,9 +23,6 @@ class ArgParser:
     def __init__(self: any) -> None:
         parse = argparse.ArgumentParser()
         subparsers = parse.add_subparsers(help='commands')
-        mi_parser = subparsers.add_parser(
-            ConstManager.INPUT_ARGUMENT_CMD_MI, help='Machine interface for IDE.',
-            allow_abbrev=False)
         gen_parser = subparsers.add_parser(
             ConstManager.INPUT_ARGUMENT_CMD_GEN, help='Generator operator project.',
             allow_abbrev=False)
@@ -47,7 +44,6 @@ class ArgParser:
         if sys.argv[1] == ConstManager.INPUT_ARGUMENT_CMD_GEN:
             self.gen_flag = True
             self.compile_flag = True
-            self.mi_flag = True
             self.input_path = ""
             self.framework = ""
             self.compute_unit = ""
@@ -64,19 +60,9 @@ class ArgParser:
             self._check_op_type_valid(args.operator)
             self._check_lan_valid(args.language)
             return
-        if sys.argv[1] == ConstManager.INPUT_ARGUMENT_CMD_MI:
-            self.gen_flag = False
-            self.compile_flag = False
-            self.mi_flag = True
-            if len(sys.argv) <= 2:
-                mi_parser.print_usage()
-                raise utils.MsOpGenException(ConstManager.MS_OP_GEN_INVALID_PARAM_ERROR)
-            self.mi_cmd = sys.argv[2]
-            self._check_mi_cmd_param(args)
         if sys.argv[1] == ConstManager.INPUT_ARGUMENT_CMD_COMPILE:
             self.gen_flag = False
             self.compile_flag = True
-            self.mi_flag = False
             if len(sys.argv) <= 2:
                 compile_parser.print_usage()
                 raise utils.MsOpGenException(ConstManager.MS_OP_GEN_INVALID_PARAM_ERROR)
@@ -84,7 +70,6 @@ class ArgParser:
         if sys.argv[1] == ConstManager.INPUT_ARGUMENT_CMD_SIM:
             self.gen_flag = False
             self.compile_flag = False
-            self.mi_flag = False
             if len(sys.argv) <= 6:
                 sim_parser.print_usage()
                 raise utils.MsOpGenException(ConstManager.MS_OP_GEN_INVALID_PARAM_ERROR)
@@ -112,26 +97,6 @@ class ArgParser:
             help="<Optional> quiet mode, skip human-computer interactions",
             required=False)
 
-    @staticmethod
-    def _mi_parse_add_arguments(mi_parser: any) -> None:
-        mi_subparsers = mi_parser.add_subparsers(help='commands')
-        query_parser = mi_subparsers.add_parser(
-            ConstManager.INPUT_ARGUMENT_CMD_MI_QUERY, help='Query the operators from '
-                                                           'the \"Op\" sheet in IR '
-                                                           'excel.')
-        # query Op parser and add arguments
-        query_parser.add_argument("-i", "--input",
-                                  dest="input",
-                                  default="",
-                                  help="<Required> the input file, %s file, "
-                                       "which needs to be existed and "
-                                       "readable." % (ConstManager.MI_VALID_TYPE,),
-                                  required=True)
-        query_parser.add_argument("-out", "--output",
-                                  dest="output",
-                                  default=os.getcwd(),
-                                  help="<Optional> output path",
-                                  required=False)
 
     @staticmethod
     def _gen_parse_add_arguments(gen_parser: any) -> None:
@@ -225,18 +190,6 @@ class ArgParser:
         self.input_path = os.path.realpath(args.input_project)
         self._check_compile_path(args.cann_path, isdir=True)
         self.cann_path = args.cann_path
-
-    def _check_mi_cmd_param(self: any, args: any) -> None:
-        if self.mi_cmd == ConstManager.INPUT_ARGUMENT_CMD_MI_QUERY:
-            if not args.input.endswith(ConstManager.MI_VALID_TYPE):
-                utils.print_error_log(
-                    'The file "%s" is invalid. Only the %s file is supported. Please '
-                    'modify it.' % (args.input, ConstManager.MI_VALID_TYPE))
-                raise utils.MsOpGenException(
-                    ConstManager.MS_OP_GEN_INVALID_PATH_ERROR)
-            utils.check_path_valid(args.input)
-            self.input_path = args.input
-            self._check_output_path(args.output)
 
     def _check_op_type_valid(self: any, args_operator: str) -> None:
         if args_operator != '':
