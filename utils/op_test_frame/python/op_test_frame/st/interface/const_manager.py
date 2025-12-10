@@ -207,6 +207,8 @@ class ConstManager:
     ASCENDC_CXX_TYPE_MAP = "ASCENDC_CXX_TYPE_MAP"
     # ----------------------------model_parser---------------------------
     GET_MODEL_NODES_FUNC = 'get_model_nodes'
+    GET_SHAPE_FUNC = 'get_shape'
+    CHANGE_SHAPE_FUNC = 'change_shape'
     FILE_NAME_SUFFIX = '_model_parser'
     FRAMEWORK_CONFIG_PATH = './framework/framework.json'
 
