@@ -170,7 +170,6 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             $<$<STREQUAL:${product_type},mc61am21aa>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
             ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base
             ${ASCEND_CANN_PACKAGE_PATH}/include
-            ${ASCEND_CANN_PACKAGE_PATH}/include/experiment/metadef
             ${ASCEND_CANN_PACKAGE_PATH}/include/base
             ${ASCEND_CANN_PACKAGE_PATH}/include/ascendc/highlevel_api
         )

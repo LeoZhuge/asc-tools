@@ -275,7 +275,6 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
     target_include_directories(asctools_datafunc_utest_${product_type} PRIVATE
         ${ASCENDC_TEST_HEADER_FILES}
         ${ASCENDC_SYS_DIR}/include/base/
-        ${ASCENDC_SYS_DIR}/include/experiment/metadef/
         mmpa_headers
         slog_headers
     )
@@ -453,7 +452,6 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
     target_include_directories(tikicpulib_utest_${product_type} PRIVATE
         ${TIKICPULIB_TEST_HEADER_FILES}
         ${ASCENDC_SYS_DIR}/include/base/
-        ${ASCENDC_SYS_DIR}/include/experiment/metadef/
         mmpa_headers
         slog_headers
     )
@@ -487,8 +485,6 @@ target_include_directories(ops_utest PRIVATE
     ${ASCENDC_SYS_DIR}/include
     ${ASCENDC_TEST_HEADER_FILES}
     ${ASCENDC_SYS_DIR}/include/base/
-    ${ASCENDC_SYS_DIR}/include/experiment/metadef/
-    ${ASCENDC_SYS_DIR}/include/experiment/
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/common/
     ${ASCEND_HOME_PATH}/tools/msopgen/template/custom_operator_sample/DSL/Onnx/metadef/inc
     mmpa_headers
@@ -539,8 +535,7 @@ target_include_directories(asctools_utest_opbuild PRIVATE
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/common/
     ${ASCENDC_TEST_HEADER_FILES}
     ${ASCENDC_SYS_DIR}/include/base/
-    ${ASCENDC_SYS_DIR}/include/experiment/metadef/
-    ${ASCENDC_SYS_DIR}/include/experiment/
+    $<$<BOOL:${ENABLE_TEST}>:${ASCENDC_SYS_DIR}/include/experiment/>
     ${ASCENDC_SYS_DIR}/include
     mmpa_headers
     slog_headers
