@@ -7,7 +7,7 @@ project(instrs_rdv)
 function(add_ccec_target)
     cmake_parse_arguments(NPU "" "TARGET;PRODUCT;CORE;OUTPUT_FILE" "CCE_FILE;CPP_FILE" ${ARGN})
     set(ascendc_inc_opts
-        "-I${install_path}/acllib/include"
+        "-I${install_path}/include"
         "-I${install_path}/compiler/tikcpp/tikcfw"
         "-I${install_path}/compiler/tikcpp/tikcfw/impl"
         "-I${install_path}/compiler/tikcpp/tikcfw/interface"
@@ -78,7 +78,7 @@ add_executable(${smoke_testcase}_cpu
 )
 
 target_include_directories(${smoke_testcase}_cpu PRIVATE
-    ${install_path}/acllib/include
+    ${install_path}/include
 )
 
 target_link_libraries(${smoke_testcase}_cpu PRIVATE
