@@ -68,20 +68,3 @@ def get_model_nodes(args, op_type):
     """
     return _function_call(args, op_type, ConstManager.GET_MODEL_NODES_FUNC)
 
-
-def get_shape(args):
-    """
-    get shape by framework
-    :param args: the argument
-    :return: the shape list
-    """
-    return _function_call(args, '', ConstManager.GET_SHAPE_FUNC)
-
-
-def change_shape(args):
-    """
-    change shape by framework
-    :param args: the argument
-    :return: the shape list
-    """
-    return _function_call(args, '', ConstManager.CHANGE_SHAPE_FUNC)
