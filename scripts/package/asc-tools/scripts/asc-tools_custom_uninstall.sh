@@ -186,15 +186,6 @@ uninstallAllPython() {
     return 0
 }
 
-uninstallMsprofPython() {
-    # remove msprof
-    changeDirMode 750 ${install_path}/tools/profiler/profiler_tool
-    changeFileMode 750 ${install_path}/tools/profiler/profiler_tool
-    whlUninstallPackage msprof ${install_path}/tools/profiler/profiler_tool analysis
-    [ $? -ne 0 ] && return 1
-    return 0
-}
-
 uninstallPython() {
     local _py_path="$install_path/$PACKAGE/python"
     # remove python softlink in asc-tools
@@ -206,9 +197,6 @@ uninstallPython() {
     [ $? -ne 0 ] && return 1
 
     uninstallAllPython
-    [ $? -ne 0 ] && return 1
-
-    uninstallMsprofPython
     [ $? -ne 0 ] && return 1
 
     # remove python dir
