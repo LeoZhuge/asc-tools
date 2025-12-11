@@ -224,7 +224,7 @@ installPyWhlLocal() {
     [ $? -ne 0 -o ! -d "$_temp_install_path" ] && return 1
 
     changeDirMode 750 "$_temp_install_path"
-    changeFileMode 550 "$_temp_install_path"
+    changeFileMode 750 "$_temp_install_path"
     chown -RP "$username:$usergroup" "$_temp_install_path">/dev/null 2>&1
 
     # copy temp to dest path
