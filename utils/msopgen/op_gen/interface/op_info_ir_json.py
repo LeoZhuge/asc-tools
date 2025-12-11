@@ -30,8 +30,6 @@ class JsonIROpInfo(OpInfo):
         if self.gen_flag:
             self.choose_op = argument.op_type
             self.framework = argument.framework
-        else:
-            self.mi_cmd = argument.mi_cmd
 
     @staticmethod
     def _mapping_input_output_type(ir_type: str, ir_name: str) -> any:
@@ -74,9 +72,6 @@ class JsonIROpInfo(OpInfo):
         if self.gen_flag:
             self._parse_json_to_info()
             self._check_input_output_info()
-        else:
-            if self.mi_cmd == ConstManager.INPUT_ARGUMENT_CMD_MI_QUERY:
-                self._parse_template_to_json()
 
     def check_type_format_length(self, check_map: dict) -> dict:
         return self._check_type_format_length(check_map)
