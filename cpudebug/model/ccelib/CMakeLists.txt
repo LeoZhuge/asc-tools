@@ -14,23 +14,23 @@ gen_cce_stub(tar_cce ${CPULIB_GEN_DIR}/stub_fun.h
   ${CPULIB_GEN_DIR}/cce_stub.cc)
 add_dependencies(tar_cce tar_stub)
 
-add_library(tikicpulib_cceprint SHARED ${CPULIB_GEN_DIR}/cce_stub.cc
+add_library(cpudebug_cceprint SHARED ${CPULIB_GEN_DIR}/cce_stub.cc
   cceprint.cpp)
-add_dependencies(tikicpulib_cceprint tar_cce)
-target_include_directories(tikicpulib_cceprint PRIVATE ${CPULIB_SRC_DIR}/include
+add_dependencies(cpudebug_cceprint tar_cce)
+target_include_directories(cpudebug_cceprint PRIVATE ${CPULIB_SRC_DIR}/include
   ${CPULIB_SRC_DIR}/model/cpulib
   ${CPULIB_GEN_DIR})
-target_link_libraries(tikicpulib_cceprint PRIVATE tikicpulib_stubreg
+target_link_libraries(cpudebug_cceprint PRIVATE cpudebug_stubreg
   $<BUILD_INTERFACE:intf_pub>)
 
-target_link_options(tikicpulib_cceprint PRIVATE
+target_link_options(cpudebug_cceprint PRIVATE
   $<$<CONFIG:Release>:-s>
 )
 
 if(BUILD_OPEN_PROJECT)
-  install(TARGETS tikicpulib_cceprint EXPORT targets-tikicpulib
+  install(TARGETS cpudebug_cceprint EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
 else()
-  install(TARGETS tikicpulib_cceprint EXPORT targets-tikicpulib
+  install(TARGETS cpudebug_cceprint EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
 endif()

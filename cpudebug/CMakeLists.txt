@@ -86,8 +86,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},mc61am21aa>:-lpem_davinci>>
     $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},mc62cm12aa>:-lpem_davinci>>
     $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},mc62cm12aa>:pthread>>
-    $<INSTALL_INTERFACE:-ltikcpp_debug>
-    tikicpulib_stubreg tikicpulib_cceprint tikicpulib_npuchk
+    $<INSTALL_INTERFACE:-lcpudebug>
+    cpudebug_stubreg cpudebug_cceprint cpudebug_npuchk
     -Wl,--as-needed)
   product_dir(${product_type} Product_cap)
   target_link_directories(tikicpulib_${product_type} INTERFACE

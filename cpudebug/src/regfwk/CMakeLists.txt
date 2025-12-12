@@ -23,15 +23,15 @@ file(GLOB REGFWK_FILFS
   kernel_print_lock.cpp
 )
 
-add_library(tikicpulib_stubreg SHARED
+add_library(cpudebug_stubreg SHARED
   $<$<NOT:$<BOOL:${ENABLE_TAR}>>:${REGFWK_FILFS}>
   ${CPULIB_SRC_DIR}/model/cpulib/kernel_fp16.cpp
   ${CPULIB_GEN_DIR}/intri_fun.cc
   ${CPULIB_GEN_DIR}/intri_fmt.cc)
-add_dependencies(tikicpulib_stubreg tar_intri)
+add_dependencies(cpudebug_stubreg tar_intri)
 
 if(BUILD_OPEN_PROJECT)
-  target_include_directories(tikicpulib_stubreg PRIVATE
+  target_include_directories(cpudebug_stubreg PRIVATE
     ${CPULIB_SRC_DIR}/include
     ${CPULIB_SRC_DIR}/model/cpulib
     ${CPULIB_GEN_DIR}
@@ -40,7 +40,7 @@ if(BUILD_OPEN_PROJECT)
     ${ASCEND_CANN_PACKAGE_PATH}/include/base
   )
 else()
-  target_include_directories(tikicpulib_stubreg PRIVATE
+  target_include_directories(cpudebug_stubreg PRIVATE
     ${CPULIB_SRC_DIR}/include
     ${CPULIB_SRC_DIR}/model/cpulib
     ${CPULIB_GEN_DIR}
@@ -51,7 +51,7 @@ else()
   )
 endif()
 
-target_link_libraries(tikicpulib_stubreg PRIVATE
+target_link_libraries(cpudebug_stubreg PRIVATE
   $<BUILD_INTERFACE:intf_pub>
   $<BUILD_INTERFACE:tikcfw_headers>
   $<BUILD_INTERFACE:mmpa_headers>
@@ -59,14 +59,14 @@ target_link_libraries(tikicpulib_stubreg PRIVATE
   dl
 )
 
-target_link_options(tikicpulib_stubreg PRIVATE
+target_link_options(cpudebug_stubreg PRIVATE
   $<$<CONFIG:Release>:-s>
 )
 
 if(BUILD_OPEN_PROJECT)
-  install(TARGETS tikicpulib_stubreg EXPORT targets-tikicpulib
+  install(TARGETS cpudebug_stubreg EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
 else()
-  install(TARGETS tikicpulib_stubreg EXPORT targets-tikicpulib
+  install(TARGETS cpudebug_stubreg EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
 endif()

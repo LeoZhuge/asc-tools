@@ -21,40 +21,40 @@
     </dir_info>
     <!-- tikcpp simulator -->
     <file_info value="tikcpp_simulator_ascend910" chip="Ascend910" copy_type="delivery" src_path="lib/host" dst_path="lib/Ascend910A" install_path="tools/tikicpulib/lib/Ascend910A">
-        <file value="ascend910/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="ascend910/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/Ascend910A/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_ascend310p" chip="Ascend310P" copy_type="delivery" src_path="lib/host" dst_path="lib/Ascend310P1" install_path="tools/tikicpulib/lib/Ascend310P1">
-        <file value="ascend310p/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="ascend310p/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/Ascend310P1/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_ascend610" chip="Ascend610" copy_type="delivery" src_path="lib/host" dst_path="lib/Ascend610" install_path="tools/tikicpulib/lib/Ascend610">
-        <file value="ascend610/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="ascend610/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/Ascend610/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_ascend910B1" chip="Ascend910B" copy_type="delivery" src_path="lib/host" dst_path="lib/Ascend910B1" install_path="tools/tikicpulib/lib/Ascend910B1">
-        <file value="ascend910B1/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="ascend910B1/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/Ascend910B1/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_ascend310B1" chip="Ascend310B" copy_type="delivery" src_path="lib/host" dst_path="lib/Ascend310B1" install_path="tools/tikicpulib/lib/Ascend310B1">
-        <file value="ascend310B1/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="ascend310B1/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/Ascend310B1/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_ascend610Lite" chip="Ascend610Lite" copy_type="delivery" src_path="lib/host" dst_path="lib/Ascend610Lite" install_path="tools/tikicpulib/lib/Ascend610Lite">
-        <file value="ascend610Lite/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="ascend610Lite/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/Ascend610Lite/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_bs9sx2aa" chip="BS9SX2AA" copy_type="delivery" src_path="lib/host" dst_path="lib/BS9SX2AA" install_path="tools/tikicpulib/lib/BS9SX2AA">
-        <file value="bs9sx2aa/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="bs9sx2aa/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/BS9SX2AA/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_mc61am21aa" chip="MC61AM21AA" copy_type="delivery" src_path="lib/host" dst_path="lib/MC61AM21AA" install_path="tools/tikicpulib/lib/MC61AM21AA">
-        <file value="mc61am21aa/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="mc61am21aa/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/MC61AM21AA/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_ascend910_9599" chip="Ascend910_95" copy_type="delivery" src_path="lib/host" dst_path="lib/Ascend910_9599" install_path="tools/tikicpulib/lib/Ascend910_9599">
-        <file value="ascend910_9599/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="ascend910_9599/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/Ascend910_9599/libtikcpp_debug.so"/>
     </file_info>
     <file_info value="tikcpp_simulator_mc62cm12aa" chip="MC62CM12AA" copy_type="delivery" src_path="lib/host" dst_path="lib/MC62CM12AA" install_path="tools/tikicpulib/lib/MC62CM12AA">
-        <file value="mc62cm12aa/libtikcpp_debug.so" file_type="shared" install_mod="555"/>
+        <file value="mc62cm12aa/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/MC62CM12AA/libtikcpp_debug.so"/>
     </file_info>
     <!-- tikcpp simulator libs -->
     <file_info value="tikcpp_simulator_libs" copy_type="delivery" src_path="lib/host" dst_path="lib" install_path="tools/tikicpulib/lib/">
-        <file value="libtikicpulib_stubreg.so" file_type="shared" install_mod="555"/>
-        <file value="libtikicpulib_cceprint.so" file_type="shared" install_mod="555"/>
-        <file value="libtikicpulib_npuchk.so" file_type="shared" install_mod="555"/>
+        <file value="libcpudebug_stubreg.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/libtikicpulib_stubreg.so"/>
+        <file value="libcpudebug_cceprint.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/libtikicpulib_cceprint.so"/>
+        <file value="libcpudebug_npuchk.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/libtikicpulib_npuchk.so"/>
     </file_info>
 
     <!-- tikcpp simulator headers -->
@@ -88,6 +88,6 @@
         <file value="op_build" file_type= "executable"/>
     </file_info>
     <file_info value="ascendc_acl_stub" copy_type="delivery" src_path="lib/host/" dst_path="lib" install_path="tools/tikicpulib/lib" install_mod="440" feature="ascendc">
-        <file value="libascendc_acl_stub.so" file_type="shared" install_mod="555"/>
+        <file value="libcpudebug_acl_stub.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/libascendc_acl_stub.so"/>
     </file_info>
 </block>
