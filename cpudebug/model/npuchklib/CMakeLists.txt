@@ -22,7 +22,7 @@ gen_npuchk_stub(tar_npuchk_stub ${CMAKE_CURRENT_BINARY_DIR}/all_cfg.json
   ${CPULIB_GEN_DIR}/npuchk_stub.cc)
 add_dependencies(tar_npuchk_stub tar_merge_config)
 
-add_library(tikicpulib_npuchk SHARED
+add_library(cpudebug_npuchk SHARED
   npuchk.cpp
   engine.cpp
   executor.cpp
@@ -31,17 +31,17 @@ add_library(tikicpulib_npuchk SHARED
   npucheck_common.cpp
   ${CPULIB_GEN_DIR}/npuchk_stub.cc)
 
-add_dependencies(tikicpulib_npuchk tar_npuchk_stub)
+add_dependencies(cpudebug_npuchk tar_npuchk_stub)
 
 if(BUILD_OPEN_PROJECT)
-  target_include_directories(tikicpulib_npuchk PRIVATE
+  target_include_directories(cpudebug_npuchk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CPULIB_SRC_DIR}/include
     ${CPULIB_SRC_DIR}/model/cpulib
     ${CPULIB_GEN_DIR}
   )
 else()
-  target_include_directories(tikicpulib_npuchk PRIVATE
+  target_include_directories(cpudebug_npuchk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CPULIB_SRC_DIR}/include
     ${CPULIB_SRC_DIR}/model/cpulib
@@ -50,24 +50,24 @@ else()
 endif()
 
 
-target_link_libraries(tikicpulib_npuchk PRIVATE
-  tikicpulib_stubreg
+target_link_libraries(cpudebug_npuchk PRIVATE
+  cpudebug_stubreg
   c_sec
   $<BUILD_INTERFACE:intf_pub>)
 
-target_compile_options(tikicpulib_npuchk PRIVATE
+target_compile_options(cpudebug_npuchk PRIVATE
   -fno-common
   -Wextra
 )
 
-target_link_options(tikicpulib_npuchk PRIVATE
+target_link_options(cpudebug_npuchk PRIVATE
   $<$<CONFIG:Release>:-s>
 )
 
 if(BUILD_OPEN_PROJECT)
-  install(TARGETS tikicpulib_npuchk EXPORT targets-tikicpulib
+  install(TARGETS cpudebug_npuchk EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
 else()
-  install(TARGETS tikicpulib_npuchk EXPORT targets-tikicpulib
+  install(TARGETS cpudebug_npuchk EXPORT targets-tikicpulib
     LIBRARY DESTINATION lib OPTIONAL)
 endif()

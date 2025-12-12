@@ -204,7 +204,7 @@ bool IsValidBinary(const std::string& exceutePath)
         }
     }
 
-    std::vector<std::string> skipFile = {"linux-vdso", "libtikicpulib_stubreg.so"};
+    std::vector<std::string> skipFile = {"linux-vdso", "libcpudebug_stubreg.so"};
     std::string objName = GetExecName(exceutePath);
     for (const std::string& file : skipFile) {
         size_t n = objName.find(file);

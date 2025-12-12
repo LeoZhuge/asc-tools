@@ -87,7 +87,7 @@ TEST_F(StubBacktraceTest, GET_EXEC_CMD_ERROR_2)
 
 TEST_F(StubBacktraceTest, GET_IS_VALID_BINARY)
 {
-    std::string objName = "/home/libtikicpulib_stubreg.so";
+    std::string objName = "/home/libcpudebug_stubreg.so";
     bool ret = AscendC::IsValidBinary(objName);
     EXPECT_EQ(ret, false);
 }
