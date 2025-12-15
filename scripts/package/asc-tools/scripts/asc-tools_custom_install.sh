@@ -16,6 +16,7 @@ LEVEL_INFO="INFO"
 LEVEL_WARN="WARNING"
 LEVEL_ERROR="ERROR"
 MIN_PIP_VERSION=18
+PLT_ARCH=$(uname -m)
 
 source "${COMMON_SHELL_PATH}"
 
@@ -294,6 +295,22 @@ init() {
     fi
 }
 
+createSoftLink()
+{
+    local _src_dir="$1"
+    local _dst_dir="$2"
+    local _name="$3"
+
+    [ ! -d "$_src_dir" -o ! -d "$_dst_dir" ] && return
+    [ ! -f "$_src_dir/$_name" -a ! -d "$_src_dir/$_name" ] && return
+
+    if [ -L "$_dst_dir/$_name" ]; then
+        rm -rf "$_dst_dir/$_name"
+    fi
+
+    ln -s "$_src_dir/$_name" "$_dst_dir/$_name"
+}
+
 log_file=""
 is_quiet=n
 pylocal=n
@@ -337,5 +354,8 @@ init
 
 installPython
 [ $? -ne 0 ] && exit 1
+
+createSoftLink "${install_path}/python/site-packages/bin" "${install_path}/${PLT_ARCH}-linux/bin/" "msopgen"
+createSoftLink "${install_path}/python/site-packages/bin" "${install_path}/${PLT_ARCH}-linux/bin/" "msopst"
 
 exit 0
