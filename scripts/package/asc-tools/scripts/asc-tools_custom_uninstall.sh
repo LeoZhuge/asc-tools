@@ -15,6 +15,7 @@ PACKAGE=asc-tools
 LEVEL_INFO="INFO"
 LEVEL_WARN="WARNING"
 LEVEL_ERROR="ERROR"
+PLT_ARCH=$(uname -m)
 
 source "${COMMON_SHELL_PATH}"
 
@@ -221,6 +222,14 @@ init() {
     fi
 }
 
+removeSoftLink()
+{
+    local _dst_dir="$1"
+    local _name="$2"
+
+    [ -L "$_dst_dir/$_name" ] && rm -rf "$_dst_dir/$_name"
+}
+
 log_file=""
 is_quiet=n
 pylocal=n
@@ -264,5 +273,8 @@ init
 
 uninstallPython
 [ $? -ne 0 ] && exit 1
+
+removeSoftLink "${install_path}/${PLT_ARCH}-linux/bin/" "msopgen"
+removeSoftLink "${install_path}/${PLT_ARCH}-linux/bin/" "msopst"
 
 exit 0
