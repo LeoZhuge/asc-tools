@@ -9,6 +9,7 @@
 */
 #include <gtest/gtest.h>
 #include <cmath>
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ != 3101)
 #include "kernel_fp16.h"
 #include "kernel_fp4_e2m1.h"
 #include "kernel_fp4_e1m2.h"
@@ -437,3 +438,4 @@ TEST_F(TEST_FP16, Fp4e2m1Test2)
     fp4x2_e2m1_t b(m);
     EXPECT_EQ(b.val, 1);
 }
+#endif

@@ -18,6 +18,7 @@
 #include <mockcpp/mockcpp.hpp>
 using namespace std;
 using namespace AscendC;
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ != 3101)
 namespace AscendC {
 int32_t TensorWriteFile(const std::string& fileName, const void* buffer, size_t size);
 std::string FormatEvent(int32_t w);
@@ -348,3 +349,62 @@ TEST_F(TEST_UTILS, TEST_WriteBackOverflow)
     WriteBackOverflow(overflow);
     EXPECT_EQ(tmp[3], 0);
 }
+#endif
+
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 3101)
+class ModelRegisterTestC310 : public testing::Test {
+protected:
+    void SetUp() {}
+    void TearDown() {}
+};
+
+TEST_F(ModelRegisterTestC310, TestRegistersC310)
+{
+    uint64_t sprFMatrix = 0x11110000;
+    uint64_t sprPadding = 0xAAAABBBB;
+    int16_t sprPaddingS16 = 0xAA;
+    half sprPaddingHalf = 0xBB;
+    uint64_t* address = nullptr;
+    int16_t offset = 0;
+    int64_t offset1 = 0;
+    int64_t prefetchLen = 0;
+    int64_t flagID = 0;
+    uint64_t sprFpc = 0;
+    uint64_t xnVal = 0;
+    uint64_t x = 0;
+    int64_t idx = 0;
+    int64_t n = 0;
+    AscendC::bisheng::cce::set_fpc(sprFpc);
+    AscendC::bisheng::cce::set_fmatrix(sprFMatrix);
+    AscendC::bisheng::cce::set_fmatrix_b(sprFMatrix);
+    AscendC::bisheng::cce::set_padding(sprPaddingS16);
+    AscendC::bisheng::cce::set_padding(sprPaddingHalf);
+    AscendC::bisheng::cce::set_padding(sprPadding);
+    AscendC::bisheng::cce::set_st_atomic_cfg(atomic_type_t::ATOMIC_F16, atomic_op_t::ATOMIC_SUM);
+    AscendC::bisheng::cce::dc_preload(address, offset);
+    AscendC::bisheng::cce::dc_preload(address, offset1);
+    AscendC::bisheng::cce::preload(address, prefetchLen);
+    AscendC::bisheng::cce::preload(address);
+    AscendC::bisheng::cce::get_ar();
+    AscendC::bisheng::cce::get_arch_ver();
+    AscendC::bisheng::cce::get_ctrl();
+    AscendC::bisheng::cce::get_pc();
+    AscendC::bisheng::cce::get_vms4_sr();
+    AscendC::bisheng::cce::sff0(xnVal);
+    AscendC::bisheng::cce::sff1(xnVal);
+    AscendC::bisheng::cce::sbitset0(x, idx);
+    AscendC::bisheng::cce::sbitset1(x, idx);
+    AscendC::bisheng::cce::set_ctrl(xnVal);
+    AscendC::bisheng::cce::set_quant_pre(xnVal);
+    AscendC::bisheng::cce::pipe_barrier(pipe_t::PIPE_S);
+    AscendC::bisheng::cce::set_flag(pipe_t::PIPE_S, pipe_t::PIPE_V, event_t::EVENT_ID0);
+    AscendC::bisheng::cce::wait_flag(pipe_t::PIPE_S, pipe_t::PIPE_V, xnVal);
+    ModelFactory& modelFactory = ModelFactory::Instance();
+    int64_t stAtomic = AscendC::bisheng::cce::get_st_atomic_cfg();
+    EXPECT_EQ(modelFactory.GetSprFMatrix(), sprFMatrix);
+    EXPECT_EQ(modelFactory.GetSprPadding(), sprPadding);
+    EXPECT_EQ((stAtomic & 0x7), 0);
+    EXPECT_EQ(((stAtomic >> 3) & 0x3), 0);
+    EXPECT_EQ(AscendC::bisheng::cce::get_icache_prl_st(), 0);
+}
+#endif
