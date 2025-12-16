@@ -51,6 +51,7 @@ if (NOT EXISTS "${CMAKE_INSTALL_PREFIX}/mockcpp/lib/libmockcpp.a")
     include(ExternalProject)
     ExternalProject_Add(mockcpp
         URL "https://gitcode.com/cann-src-third-party/mockcpp/releases/download/v2.7-h2/mockcpp-2.7.tar.gz"
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
         URL_HASH SHA256=73ab0a8b6d1052361c2cebd85e022c0396f928d2e077bf132790ae3be766f603
         DOWNLOAD_DIR ${third_party_TEM_DIR}
         SOURCE_DIR ${mockcpp_SRC_DIR}
