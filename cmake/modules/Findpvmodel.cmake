@@ -81,14 +81,14 @@ find_library(ascend610Lite_LIBRARY
     NO_CMAKE_FIND_ROOT_PATH)
 
 include(FindPackageHandleStandardArgs)
-find_package_handle_standard_args(pvmodel_ascend910
+find_package_handle_standard_args(pvmodel
     FOUND_VAR
-    pvmodel_ascend910_FOUND
+    pvmodel_FOUND
     REQUIRED_VARS
         ascend910_LIBRARY
 )
 
-if(pvmodel_ascend910_FOUND)
+if(pvmodel_FOUND)
     message(STATUS "Variables in pvmodel module:")
     cmake_print_variables(ascend910_LIBRARY)
     cmake_print_variables(ascend310p_LIBRARY)

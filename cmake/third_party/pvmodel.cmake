@@ -30,6 +30,7 @@ else()
     FetchContent_Declare(
         ${PVMODEL_NAME}
         URL ${SIMULATOR_URL}
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
         TLS_VERIFY FALSE
         DOWNLOAD_DIR ${DEPS_FILE_PATH}
         SOURCE_DIR ${PVMODEL_PATH}
