@@ -9,6 +9,7 @@
 */
 #include <gtest/gtest.h>
 #include <cmath>
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ != 3101)
 #include "kernel_hif8.h"
 
 using namespace std;
@@ -39,3 +40,4 @@ TEST_F(TEST_FP8, ToFloatTest2)
     float ret = res2.ToFloat();
     ASSERT_EQ(ret, -256.0);
 }
+#endif

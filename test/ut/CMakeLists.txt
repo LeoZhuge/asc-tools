@@ -107,7 +107,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_HIGH_LEVEL>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_MICRO>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_SIMT>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
-        $<$<STREQUAL:${product_type},ascend910_9599_AIC>:${ASCENDC_SRC_REG_BASE_FILES}>
+        $<$<STREQUAL:${product_type},ascend910_9599_AIC>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_TEST_COMMON_CASE_SRC_FILES}>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_BASIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_FRAMEWORK>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend910_9599_AIV_HIGH_LEVEL>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend910_9599_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>

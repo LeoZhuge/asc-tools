@@ -1644,5 +1644,172 @@ REGISTER_ST_DEV(st_dev, uint32_t, int16_t);
 REGISTER_ST_DEV(st_dev, uint16_t, int16_t);
 REGISTER_ST_DEV(st_dev, uint8_t, int16_t);
 #endif
+
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 3101)
+namespace bisheng {
+namespace cce {
+void preload(const void *addr, int64_t prefetchLen)
+{
+    AscendC::preload(addr, prefetchLen);
+}
+
+void preload(const void *addr)
+{
+    AscendC::preload(addr);
+}
+
+void dc_preload(__gm__ uint64_t *address, int16_t offset)
+{
+    AscendC::dc_preload(address, offset);
+}
+
+void dc_preload(__gm__ uint64_t *address, int64_t offset)
+{
+    AscendC::dc_preload(address, offset);
+}
+
+void ffts_cross_core_sync(pipe_t pipe, uint64_t config)
+{
+    AscendC::ffts_cross_core_sync(pipe, config);
+}
+
+void wait_flag_dev(int64_t flagID)
+{
+    AscendC::wait_flag_dev(flagID);
+}
+
+void set_fpc(uint64_t sprFpc)
+{
+    AscendC::set_fpc(sprFpc);
+}
+
+int64_t get_ar()
+{
+    return AscendC::get_ar();
+}
+
+int64_t get_arch_ver()
+{
+    return AscendC::get_arch_ver();
+}
+
+int64_t get_ctrl()
+{
+    return AscendC::get_ctrl();
+}
+
+int64_t get_icache_prl_st()
+{
+    return AscendC::get_icache_prl_st();
+}
+
+int64_t get_pc()
+{
+    return AscendC::get_pc();
+}
+
+int64_t get_st_atomic_cfg()
+{
+    return AscendC::get_st_atomic_cfg();
+}
+
+int64_t get_vms4_sr()
+{
+    return AscendC::get_vms4_sr();
+}
+
+void pipe_barrier(pipe_t pipe)
+{
+    AscendC::pipe_barrier(pipe);
+}
+
+uint64_t sbitset0(uint64_t x, int64_t idx)
+{
+    return AscendC::sbitset0(x, idx);
+}
+
+uint64_t sbitset1(uint64_t x, int64_t idx)
+{
+    return AscendC::sbitset1(x, idx);
+}
+
+void set_ctrl(uint64_t sprOverflowValue)
+{
+    AscendC::set_ctrl(sprOverflowValue);
+}
+
+void set_flag(pipe_t w, pipe_t dst, event_t event)
+{
+    AscendC::set_flag(w, dst, event);
+}
+
+void set_fmatrix(uint64_t sprFMatrix)
+{
+    AscendC::set_fmatrix(sprFMatrix);
+}
+
+void set_fmatrix_b(uint64_t sprFMatrixB)
+{
+    AscendC::set_fmatrix_b(sprFMatrixB);
+}
+
+void set_intra_block(pipe_t pipe, uint64_t sync_id)
+{
+    AscendC::set_intra_block(pipe, sync_id);
+}
+
+void set_padding(uint16_t padValue) {
+    AscendC::set_padding(padValue);
+}
+
+void set_padding(int16_t padValue) {
+    AscendC::set_padding(padValue);
+}
+
+void set_padding(half padValue) {
+    AscendC::set_padding(padValue);
+}
+
+void set_padding(uint64_t padValue) {
+    AscendC::set_padding(padValue);
+}
+
+void set_quant_pre(uint64_t sprQuantPre)
+{
+    AscendC::set_quant_pre(sprQuantPre);
+}
+
+void set_st_atomic_cfg(atomic_type_t type, atomic_op_t op)
+{
+    AscendC::set_st_atomic_cfg(type, op);
+}
+
+int64_t sff0(uint64_t xnVal)
+{
+    AscendC::sff0(xnVal);
+}
+
+int64_t sff1(uint64_t xnVal)
+{
+    AscendC::sff1(xnVal);
+}
+
+void trap()
+{
+    AscendC::trap();
+}
+
+void wait_flag(pipe_t w, pipe_t dst, uint64_t event)
+{
+    AscendC::wait_flag(w, dst, event);
+}
+
+void wait_intra_block(pipe_t pipe, uint64_t sync_id)
+{
+    AscendC::wait_intra_block(pipe, sync_id);
+}
+}
+}
+#endif
 } // namespace AscendC
 #endif // ASCENDC_CPU_DEBUG

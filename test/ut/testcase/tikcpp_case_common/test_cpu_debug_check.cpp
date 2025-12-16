@@ -7,6 +7,7 @@
 * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 * See LICENSE in the root of the software repository for the full text of the License.
 */
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ != 3101)
 #include <gtest/gtest.h>
 #define private public
 #define protected public
@@ -71,3 +72,4 @@ TEST_F(TestCpuDebugApiCheckSuite, GetHardWarebufferSize)
     uint64_t L0ASize = AscendC::check::GetHardWarebufferSize(3);
     EXPECT_EQ(L0ASize, 65536);
 }
+#endif
