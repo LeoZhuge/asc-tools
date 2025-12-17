@@ -31,7 +31,7 @@ if (NOT EXISTS ${CMAKE_SOURCE_DIR}/libraries/lib/include/stub_fun.h)
   FetchContent_MakeAvailable(${PKG_NAME})
 
   execute_process(
-    COMMAND tar -xf ${CPUDEBUG_PKG_PATH} -C ${CMAKE_SOURCE_DIR}/libraries --strip-components 3
+    COMMAND tar -xf ${CMAKE_SOURCE_DIR}/build/_deps/cpudebug_deps-src/${CPUDEBUG_PKG_PATH} -C ${CMAKE_SOURCE_DIR}/libraries --strip-components 3
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/libraries
     RESULT_VARIABLE result
   )
