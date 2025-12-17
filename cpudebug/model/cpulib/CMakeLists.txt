@@ -258,10 +258,10 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             OUTPUT_NAME cpudebug_model
             ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${product_type})
         install(TARGETS cpudebug_${product_type}
-            ARCHIVE DESTINATION tools/tikicpulib/lib/${product_type} OPTIONAL)
+            ARCHIVE DESTINATION lib/${product_type} OPTIONAL)
         install(FILES
             ${CMAKE_CURRENT_SOURCE_DIR}/model/model_factory_mask.h
-            DESTINATION tools/tikicpulib/lib/include/model OPTIONAL)
+            DESTINATION lib/include/model OPTIONAL)
     else()
         set_target_properties(cpudebug_${product_type} PROPERTIES
             OUTPUT_NAME cpudebug
