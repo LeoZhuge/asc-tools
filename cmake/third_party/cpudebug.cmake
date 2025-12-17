@@ -11,7 +11,7 @@
 set(PKG_NAME "cpudebug_deps")
 
 if (NOT EXISTS ${CMAKE_SOURCE_DIR}/libraries/lib/include/stub_fun.h)
-  set(CPUDEBUG_PKG_NAME cpudebug_deps_linux-${CMAKE_SYSTEM_PROCESSOR}.tar.gz)
+  set(CPUDEBUG_PKG_NAME cann-asc-tools-cpudebug_deps-lib_8.5.0_linux-${CMAKE_SYSTEM_PROCESSOR}.tar.gz)
   set(CPUDEBUG_PKG_PATH ${DEPS_FILE_PATH}/${CPUDEBUG_PKG_NAME})
   if (NOT EXISTS ${CPUDEBUG_PKG_PATH})
       set(CPUDEBUG_PKG_URL "https://mirrors.huaweicloud.com/artifactory/cann-run/8.5.0.alpha001/try/${CMAKE_SYSTEM_PROCESSOR}/${CPUDEBUG_PKG_NAME}")
@@ -31,7 +31,7 @@ if (NOT EXISTS ${CMAKE_SOURCE_DIR}/libraries/lib/include/stub_fun.h)
   FetchContent_MakeAvailable(${PKG_NAME})
 
   execute_process(
-    COMMAND tar -xf ${CPUDEBUG_PKG_PATH} -C ${CMAKE_SOURCE_DIR}/libraries --strip-components 3
+    COMMAND tar -xf ${CPUDEBUG_PKG_PATH} -C ${CMAKE_SOURCE_DIR}/libraries --strip-components 1
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/libraries
     RESULT_VARIABLE result
   )
