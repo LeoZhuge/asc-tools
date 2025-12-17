@@ -119,14 +119,14 @@ endforeach()
 if (ENABLE_TAR)
   install(FILES
     ${CPULIB_GEN_DIR}/stub_fun.h
-    DESTINATION tools/tikicpulib/lib/include OPTIONAL
+    DESTINATION lib/include OPTIONAL
   )
   install(FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/model/scripts/compile_options_config.json
-    DESTINATION tools/tikicpulib/lib/scripts OPTIONAL
+    DESTINATION lib/scripts OPTIONAL
   )
   install(EXPORT targets-tikicpulib
-    DESTINATION tools/tikicpulib/lib/cmake OPTIONAL
+    DESTINATION lib/cmake OPTIONAL
   )
 else()
   if(BUILD_OPEN_PROJECT)
