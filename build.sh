@@ -13,7 +13,7 @@ set -e
 
 SUPPORTED_SHORT_OPTS=("h" "j" "t" "p")
 SUPPORTED_LONG_OPTS=(
-  "help" "cov" "cache" "pkg" "asan" "make_clean" "cann_3rd_lib_path" "test" "cann_path"
+  "help" "cov" "cache" "pkg" "asan" "make_clean" "cann_3rd_lib_path" "test" "cann_path" "tar"  "build-type"
 )
 
 CURRENT_DIR=$(dirname $(readlink -f ${BASH_SOURCE[0]}))
@@ -22,9 +22,10 @@ OUTPUT_DIR=${CURRENT_DIR}/build_out
 USER_ID=$(id -u)
 CPU_NUM=$(($(cat /proc/cpuinfo | grep "^processor" | wc -l)))
 THREAD_NUM=${CPU_NUM}
-CUSTOM_OPTION="-DCMAKE_INSTALL_PREFIX=${OUTPUT_DIR} -DBUILD_OPEN_PROJECT=ON -DCMAKE_BUILD_TYPE=Debug"
+CUSTOM_OPTION="-DCMAKE_INSTALL_PREFIX=${OUTPUT_DIR} -DBUILD_OPEN_PROJECT=ON"
 CANN_3RD_LIB_PATH=${CURRENT_DIR}/third_party
-DEPS_FILE_PATH=${CURRENT_DIR}/third_party
+SIMULATOR_LIB_PATH=${CURRENT_DIR}/third_party
+BUILD_TYPE="Release"
 
 dotted_line="----------------------------------------------------------------"
 
@@ -45,6 +46,20 @@ usage() {
         echo "Examples:"
         echo "    bash build.sh --pkg -j 8"
         echo "    bash build.sh --pkg --asan -j 32"
+        return
+        ;;
+      build_tar)
+        echo "Package Build Options:"
+        echo $dotted_line
+        echo "    --tar                Compile tar package"
+        echo "    -p, --cann_path      Set the cann package installation directory, eg: /usr/local/Ascend/latest"
+        echo "    -j                   Compile thread nums, default is 16, eg: -j 8"
+        echo "    --cann_3rd_lib_path  Set the path for third-party library dependencies, eg: ./build"
+        echo "    --asan               Enable ASAN (address Sanitizer)"
+        echo $dotted_line
+        echo "Examples:"
+        echo "    bash build.sh --tar -j 8"
+        echo "    bash build.sh --tar --asan -j 32"
         return
         ;;
       test)
@@ -84,10 +99,13 @@ usage() {
   echo "    -t, --test           Build and run all unit tests"
   echo "    -p, --cann_path      Set the cann package installation directory, eg: /usr/local/Ascend/latest"
   echo "    --pkg                Compile run package"
+  echo "    --tar                Compile tar package"
   echo "    --cann_3rd_lib_path  Set the path for third-party library dependencies, eg: ./build"
   echo "    --cov                Enable code coverage for unit tests"
   echo "    --asan               Enable ASAN (address Sanitizer)"
   echo "    --make_clean         Clean build artifacts"
+  echo "    --build-type=<TYPE>"
+  echo "                         Specify build type (TYPE options: Release/Debug), Default:Release"
 }
 
 function log() {
@@ -95,18 +113,12 @@ function log() {
   echo "[$current_time] "$1
 }
 
-function copy_deps_file() {
-  if ls ${BUILD_DIR}/simulator*.tar.gz 1> /dev/null 2>&1; then
-    cp -r ${BUILD_DIR}/simulator*.tar.gz ${DEPS_FILE_PATH}
-  fi
-
-  if ls ${BUILD_DIR}/cpudebug_deps*.tar.gz 1> /dev/null 2>&1; then
-    cp -r ${BUILD_DIR}/cpudebug_deps*.tar.gz ${DEPS_FILE_PATH}
-  fi
-}
-
 function clean()
 {
+  if ls ${BUILD_DIR}/simulator*.tar.gz 1> /dev/null 2>&1; then
+    cp -r ${BUILD_DIR}/simulator*.tar.gz ${SIMULATOR_LIB_PATH}
+  fi
+
   if [ -n "${BUILD_DIR}" ];then
     rm -rf ${BUILD_DIR}
   fi
@@ -126,6 +138,10 @@ check_option_validity() {
   fi
 
   if [[ "$arg" =~ ^-[^-] ]]; then
+    if [[ $arg =~ ^-j[0-9]+$ ]]; then
+      return 0
+    fi
+
     if [[ ! " ${SUPPORTED_SHORT_OPTS[@]} " =~ " ${arg:1} " ]]; then
       log "[ERROR] Invalid short option: ${arg}"
       return 1
@@ -146,12 +162,14 @@ check_help_combinations() {
   local has_test=false
   local has_cov=false
   local has_pkg=false
+  local has_tar=false
 
   for arg in "${arg[@]}"; do
     case "$arg" in
       -t|--test) has_test=true ;;
       --cov) has_cov=true ;;
       --pkg) has_pkg=true ;;
+      --tar) has_tar=true ;;
       -h|--help) ;;
     esac
   done
@@ -160,7 +178,18 @@ check_help_combinations() {
     log "[ERROR] --pkg cannot be used with test(-t, --test)."
     return 1
   fi
-  if [[ "$has_cov" == "true" && ("$has_test" == "true") ]]; then
+
+  if [[ ("$has_test" == "true") && "$has_tar" == "true" ]]; then
+    log "[ERROR] --tar cannot be used with test(-t, --test)."
+    return 1
+  fi
+
+  if [[ ("$has_pkg" == "true") && "$has_tar" == "true" ]]; then
+    log "[ERROR] --tar cannot be used with build run package(--pkg)."
+    return 1
+  fi
+
+  if [[ "$has_cov" == "true" && ("$has_test" != "true") ]]; then
     log "[ERROR] --cov must be used with test(-t, --test)."
     return 1
   fi
@@ -214,7 +243,7 @@ function cmake_config()
 {
   local extra_option="$1"
   log "Info: cmake config ${CUSTOM_OPTION} ${extra_option} ."
-  cmake ..  ${CUSTOM_OPTION} ${extra_option}
+  cmake .. ${CUSTOM_OPTION} ${extra_option}
 }
 
 function build()
@@ -280,10 +309,22 @@ check_param_clean() {
   fi
 }
 
-check_param_test_pkg() {
+check_param_test_pkg_tar() {
   if [[ "$TEST" == "all" && "$PKG" == "true" ]]; then
     log "[ERROR] --pkg cannot be used with test(-t, --test)."
     exit 1
+  fi
+  if [[ "$TEST" == "all" && "$TAR" == "true" ]]; then
+    log "[ERROR] --tar cannot be used with test(-t, --test)."
+    exit 1
+  fi
+  if [[ "$TEST" == "all" && "$IS_BUILD" == "true" ]]; then
+    log "[ERROR] --build-type cannot be used with test(-t, --test)."
+    exit 1
+  fi
+  if [[ ("$PKG" == "true") && "$TAR" == "true" ]]; then
+    log "[ERROR] --tar cannot be used with build package(--pkg)."
+    return 1
   fi
 }
 
@@ -316,7 +357,7 @@ set_options() {
       ;;
     -t|--test)
       TEST="all"
-      check_param_test_pkg
+      check_param_test_pkg_tar
       shift
       ;;
     --asan)
@@ -330,7 +371,12 @@ set_options() {
       ;;
     --pkg)
       PKG="true"
-      check_param_test_pkg
+      check_param_test_pkg_tar
+      shift
+      ;;
+    --tar)
+      TAR="true"
+      check_param_test_pkg_tar
       shift
       ;;
     --cann_3rd_lib_path=*)
@@ -347,6 +393,11 @@ set_options() {
       clean
       exit 0
       ;;
+    -j*)
+      THREAD_NUM="${1#-j}"
+      check_param_j
+      shift
+      ;;
     -j=*)
       THREAD_NUM="${1#*=}"
       check_param_j
@@ -355,6 +406,16 @@ set_options() {
     -j)
       THREAD_NUM="$2"
       check_param_j
+      shift 2
+      ;;
+    --build-type=*)
+      IS_BUILD="true"
+      BUILD_TYPE="${1#*=}"
+      shift
+      ;;
+    --build-type)
+      IS_BUILD="true"
+      BUILD_TYPE="$2"
       shift 2
       ;;
     *)
@@ -371,12 +432,11 @@ main() {
   set_options "$@"
   set_env
 
-  copy_deps_file
-
   clean
 
   if [ -n "${TEST}" ];then
     CUSTOM_OPTION="${CUSTOM_OPTION} -DENABLE_TEST=ON"
+    BUILD_TYPE="Debug"
   fi
 
   if [ "${ASAN}" == "true" ];then
@@ -391,7 +451,11 @@ main() {
     CUSTOM_OPTION="${CUSTOM_OPTION} -DPACKAGE_OPEN_PROJECT=ON"
   fi
 
-  CUSTOM_OPTION="${CUSTOM_OPTION} -DASCEND_CANN_PACKAGE_PATH=${ASCEND_CANN_PACKAGE_PATH} -DCANN_3RD_LIB_PATH=${CANN_3RD_LIB_PATH}  -DDEPS_FILE_PATH=${DEPS_FILE_PATH}"
+  if [ "${TAR}" == "true" ];then
+    CUSTOM_OPTION="${CUSTOM_OPTION} -DPACKAGE_OPEN_PROJECT=ON -DENABLE_TAR=ON"
+  fi
+
+  CUSTOM_OPTION="${CUSTOM_OPTION} -DASCEND_CANN_PACKAGE_PATH=${ASCEND_CANN_PACKAGE_PATH} -DCANN_3RD_LIB_PATH=${CANN_3RD_LIB_PATH}  -DSIMULATOR_LIB_PATH=${SIMULATOR_LIB_PATH} -DCMAKE_BUILD_TYPE=${BUILD_TYPE}"
 
   if [[ ! -d "${BUILD_DIR}" ]]; then
     mkdir -p "${BUILD_DIR}"
