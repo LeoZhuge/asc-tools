@@ -12,10 +12,10 @@ asc-tools:
   team: "asc-tools"
   src:
     release:
-      - cpudebug
       - npuchk
       - utils
     unrelease:
+      - cpudebug
   llt:
     ut_check: true
     st_check: false
