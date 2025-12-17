@@ -16,6 +16,11 @@ asc-tools:
       - npuchk
       - utils
     unrelease:
+      - cpudebug\include\kernel_bf16.h
+      - cpudebug\include\kernel_raise_signal.h
+      - "cpudebug\src\api_check\*.cpp"
+      - "cpudebug\src\api_check\inc\*.h"
+      - "cpudebug\src\regfwk\*.cpp"
   llt:
     ut_check: true
     st_check: false
