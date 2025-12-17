@@ -517,6 +517,8 @@ add_executable(asctools_utest_opbuild
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_cfg_generator.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_proto_generator.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_custom_registry_generator.cpp
+    ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_aclnn_generator.cpp
+    ${ASCENDC_TOOLS_ROOT_DIR}/utils/opbuild/op_aclnn_fallback_generator.cpp
 )
 
 add_dependencies(asctools_utest_opbuild ops_utest utest_env)
