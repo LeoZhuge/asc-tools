@@ -14,24 +14,26 @@ else()
     set(PVMODEL_NAME "pvmodel")
     file(GLOB SIMULATOR_PKG
         LIST_DIRECTORIES True
-        ${DEPS_FILE_PATH}/simulator*.tar.gz
+        ${SIMULATOR_LIB_PATH}/simulator*.tar.gz
     )
 
     if(NOT EXISTS ${SIMULATOR_PKG})
-        set(SIMULATOR_FILE simulator_8.5.0.alpha001_linux-${CMAKE_SYSTEM_PROCESSOR}.tar.gz)
-        set(SIMULATOR_URL "https://mirrors.huaweicloud.com/artifactory/cann-run/8.5.0.alpha001/try/${CMAKE_SYSTEM_PROCESSOR}/${SIMULATOR_FILE}")
-        message(STATUS "Pvmodel pkg not found in ${DEPS_FILE_PATH}, downloading pvmodel from ${SIMULATOR_URL}")
+        set(SIMULATOR_FILE simulator_8.5.0_linux-${CMAKE_SYSTEM_PROCESSOR}.tar.gz)
+        set(SIMULATOR_VERSION 8.5.0.alpha001)
+
+        set(SIMULATOR_URL "https://mirrors.huaweicloud.com/artifactory/cann-run/${SIMULATOR_VERSION}/inner/${CMAKE_SYSTEM_PROCESSOR}/${SIMULATOR_FILE}")
+        message(STATUS "Pvmodel pkg not found in ${SIMULATOR_PKG}, downloading pvmodel from ${SIMULATOR_URL}")
     else()
         set(SIMULATOR_URL ${SIMULATOR_PKG})
     endif()
 
-    set(SIMULATOR_DIR ${DEPS_FILE_PATH}/${SIMULATOR_FILE})
+    set(SIMULATOR_DIR ${SIMULATOR_LIB_PATH}/${SIMULATOR_FILE})
     include(FetchContent)
     FetchContent_Declare(
         ${PVMODEL_NAME}
         URL ${SIMULATOR_URL}
         TLS_VERIFY FALSE
-        DOWNLOAD_DIR ${DEPS_FILE_PATH}
+        DOWNLOAD_DIR ${SIMULATOR_LIB_PATH}
         SOURCE_DIR ${PVMODEL_PATH}
     )
     FetchContent_MakeAvailable(${PVMODEL_NAME})
@@ -39,6 +41,8 @@ else()
     find_package(pvmodel MODULE)
 endif()
 
-install(DIRECTORY ${PVMODEL_PATH}
-    DESTINATION tools
-)
+if (NOT ENABLE_TAR)
+    install(DIRECTORY ${PVMODEL_PATH}
+        DESTINATION tools
+    )
+endif()
