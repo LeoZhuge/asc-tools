@@ -318,6 +318,121 @@ struct LoadData2dTransposeParamsV300 {
     uint8_t addrMode = 0;
 };
 
+struct LoadData2dTransposeParamsV300 {
+    __aicore__ LoadData2dTransposeParamsV300()
+    {
+        startIndex = 0;
+        repeatTimes = 0;
+        srcStride = 0;
+        dstGap = 0;
+        dstFracGap = 0;
+        addrMode = 0;
+    }
+
+    __aicore__ LoadData2dTransposeParamsV300(const uint16_t startIndexIn, const uint8_t repeatTimesIn,
+        const uint16_t srcStrideIn, const uint16_t dstGapIn, const uint16_t dstfracGapIn, const uint8_t addrModeIn)
+    {
+        startIndex = startIndexIn;
+        repeatTimes = repeatTimesIn;
+        srcStride = srcStrideIn;
+        dstGap = dstGapIn;
+        dstFracGap = dstfracGapIn;
+        addrMode = addrModeIn;
+    }
+
+    __aicore__ LoadData2dTransposeParamsV300(const uint16_t startIndexIn, const uint8_t repeatTimesIn,
+        const uint16_t srcStrideIn, const uint16_t dstGapIn, const uint16_t dstfracGapIn)
+    {
+        startIndex = startIndexIn;
+        repeatTimes = repeatTimesIn;
+        srcStride = srcStrideIn;
+        dstGap = dstGapIn;
+        dstFracGap = dstfracGapIn;
+    }
+
+    __aicore__ inline void SetStartIndex(uint16_t startIndex_)
+    {
+        startIndex = startIndex_;
+    }
+
+    __aicore__ inline void SetRepeatTimes(uint8_t repeatTimes_)
+    {
+        repeatTimes = repeatTimes_;
+    }
+
+    __aicore__ inline void SetSrcStride(uint16_t srcStride_)
+    {
+        srcStride = srcStride_;
+    }
+
+    __aicore__ inline void SetDstGap(uint16_t dstGap_)
+    {
+        dstGap = dstGap_;
+    }
+
+    __aicore__ inline void SetDstFracGap(uint16_t dstFracGap_)
+    {
+        dstFracGap = dstFracGap_;
+    }
+
+    __aicore__ inline void SetAddrMode(uint8_t addrMode_)
+    {
+        addrMode = addrMode_;
+    }
+
+    __aicore__ inline void SetMStartPosition(uint32_t mStartPosition_)
+    {
+        (void)mStartPosition_;
+    }
+
+    __aicore__ inline void SetKStartPosition(uint32_t kStartPosition_)
+    {
+        (void)kStartPosition_;
+    }
+
+    __aicore__ inline void SetMStep(uint16_t mStep_)
+    {
+        (void)mStep_;
+    }
+
+    __aicore__ inline void SetKStep(uint16_t kStep_)
+    {
+        (void)kStep_;
+    }
+
+    __aicore__ inline void SetSrcStride(int32_t srcStride_)
+    {
+        (void)srcStride_;
+    }
+
+    __aicore__ inline void SetDstStride(uint16_t dstStride_)
+    {
+        (void)dstStride_;
+    }
+
+    __aicore__ inline void SetIfTranspose(bool ifTranspose_)
+    {
+        (void)ifTranspose_;
+    }
+
+    __aicore__ inline void SetSid(uint8_t sid_)
+    {
+        (void)sid_;
+    }
+
+    __aicore__ inline void SetQmode(uint8_t qmode_)
+    {
+        (void)qmode_;
+    }
+
+    uint16_t startIndex = 0;
+    uint8_t repeatTimes = 0;
+    uint16_t srcStride = 0;
+    uint16_t dstGap = 0;
+    uint16_t dstFracGap = 0;
+    uint8_t addrMode = 0;
+};
+
 struct LoadData2DParamsV311Gen {
     __aicore__ LoadData2DParamsV311Gen()
     {
