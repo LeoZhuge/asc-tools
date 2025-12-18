@@ -1786,12 +1786,12 @@ void set_st_atomic_cfg(atomic_type_t type, atomic_op_t op)
 
 int64_t sff0(uint64_t xnVal)
 {
-    AscendC::sff0(xnVal);
+    return AscendC::sff0(xnVal);
 }
 
 int64_t sff1(uint64_t xnVal)
 {
-    AscendC::sff1(xnVal);
+    return AscendC::sff1(xnVal);
 }
 
 void trap()
