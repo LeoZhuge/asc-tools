@@ -911,11 +911,14 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
             Generator::SetErrorMessage(soc);
             return;
         }
+        if ((it->first).find("kirin") == 0) {
+            continue;
+        }
         socSupportSet.insert(it->second);
-        str.append(it->second);
-        if (iter != std::prev(map.end())) {
+        if (!str.empty()) {
             str.append(",");
         }
+        str.append(it->second);
         socSupportListLen++;
     }
     auto computeUnitCfg = opbuild::Params::GetInstance().Optional("compute_unit");
@@ -932,7 +935,7 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
                 Generator::SetErrorMessage(soc);
                 return;
             }
-            if (socSupportSet.find(it->second) == socSupportSet.end()) {
+            if ((socSupportSet.find(it->second) == socSupportSet.end()) && ((it->first).find("kirin") != 0)) {
                 str.append(",");
                 str.append(it->second);
                 socSupportListLen++;
