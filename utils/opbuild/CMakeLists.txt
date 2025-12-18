@@ -17,7 +17,7 @@ add_executable(op_build op_build.cpp op_generator.cpp op_generator_factory.cpp o
   op_build_params.cpp
 )
 
-target_compile_options(op_build PRIVATE -Wextra -Wfloat-equal -fno-common)
+target_compile_options(op_build PRIVATE -Wextra -Wfloat-equal -fno-common -fpie)
 
 if(BUILD_OPEN_PROJECT)
   target_include_directories(op_build PRIVATE
@@ -51,6 +51,7 @@ target_link_libraries(op_build PRIVATE
 )
 
 target_link_options(op_build PRIVATE
+    -pie
     $<$<CONFIG:Release>:-s>
 )
 
