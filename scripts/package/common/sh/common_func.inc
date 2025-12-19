@@ -1248,3 +1248,15 @@ exec_with_param() {
         "$@"
     fi
 }
+
+# 是否为版本目录
+is_version_dirpath() {
+    local version_dirpath="$1"
+    if [ -d "$version_dirpath/share/info" ]; then
+        return 0
+    fi
+    if [ -f "$version_dirpath/var/ascend_package_db.info" ]; then
+        return 0
+    fi
+    return 1
+}

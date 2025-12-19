@@ -113,7 +113,7 @@ function(pack_built_in)
   set(CONF_FILES
       ${CMAKE_SOURCE_DIR}/scripts/package/common/cfg/path.cfg
   )
-  install(FILES ${CMAKE_SOURCE_DIR}/version.info
+  install(FILES ${ASC_TOOLS_VERSION_FILE}
       DESTINATION share/info/asc-tools
   )
   install(FILES ${CMAKE_SOURCE_DIR}/cpudebug/model/scripts/compile_options_config.json
