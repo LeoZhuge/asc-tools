@@ -3,6 +3,7 @@
     <dir_info value="simulator">
         <path value="tools"/>
         <path value="$(TARGET_ENV)/simulator" install_softlink="tools/simulator"/>
+        <path value="$(TARGET_ENV)/simulator/bin"/>
         <path value="$(TARGET_ENV)/simulator/common"/>
         <path value="$(TARGET_ENV)/simulator/common/data"/>
         <path value="$(TARGET_ENV)/simulator/Ascend310" chip="Ascend310"/>
@@ -364,5 +365,8 @@
         <file value="camodel" install_mod="440"/>
         <file value="libruntime_camodel.so" install_mod="440" file_type="shared" dst_path="tools/simulator/lib64/Ascend910_9599/camodel" install_path="$(TARGET_ENV)/simulator/Ascend910_9599/camodel"/>
         <file value="libruntime_cmodel.so" install_mod="440" file_type="shared" dst_path="tools/simulator/lib64/Ascend910_9599/camodel" install_path="$(TARGET_ENV)/simulator/Ascend910_9599/camodel"/>
+    </file_info>
+    <file_info value="ascend910_9599_cannsim" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/bin" dst_path="tools/simulator/bin" install_path="$(TARGET_ENV)/simulator/bin" install_mod="755">
+        <file value="cannsim" />
     </file_info>
 </block>
