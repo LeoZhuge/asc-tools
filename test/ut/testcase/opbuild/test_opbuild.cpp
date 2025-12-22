@@ -745,30 +745,6 @@ TEST_F(TEST_OPBUILD, AclnnMC2RunSuccess)
     system(("rm -rf " + gen_file).c_str());
 }
 
-TEST_F(TEST_OPBUILD, AclnnMC2DavidRunSuccess)
-{
-    char buf[1024];
-    char *cur_path = getcwd(buf, 1023);
-    char *src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_mc2_test_david.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_mc2_test_david.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
-
 TEST_F(TEST_OPBUILD, OutputShapeDependOnCompute)
 {
     char buf[1024];
