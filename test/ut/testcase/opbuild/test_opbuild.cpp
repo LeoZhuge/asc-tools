@@ -488,10 +488,10 @@ public:
         this->EnableFallBack();
     }
 };
-OP_ADD(FallBackTest);
 
 TEST_F(TEST_OPBUILD, AclnnFallBackRunSuccess)
 {
+    OP_ADD(FallBackTest);
     char buf[1024];
     char* cur_path = getcwd(buf, 1023);
     char* so_path = getenv("OPS_DSO_FILE_PATH");
