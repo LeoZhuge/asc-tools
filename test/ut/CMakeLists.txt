@@ -349,6 +349,7 @@ file(GLOB TIKICPULIB_SRC_FILES
     ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/ccelib/*.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/npuchklib/*.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/src/regfwk/*.cpp
+    ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/src/acl_stub/*.cpp
 )
 
 file(GLOB TEST_TIKICPULIB_CASE_FILES
@@ -361,6 +362,7 @@ file(GLOB TEST_TIKICPULIB_CASE_FILES
     ${LOCAL_DIR}/testcase/regfwk/test_stub_base.cpp
     ${LOCAL_DIR}/testcase/regfwk/test_stub_reg.cpp
     ${LOCAL_DIR}/testcase/regfwk/test_kernel_print_lock.cpp
+    ${LOCAL_DIR}/testcase/acl_stub/test_acl_stub.cpp
 )
 
 file(GLOB TEST_CUBE_GROUP_CASE_FILES
