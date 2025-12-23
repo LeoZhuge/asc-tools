@@ -53,6 +53,7 @@ std::map<int, std::string>& GetSignalMessage () {
         { SIGSEGV, "SIGSEGV Signal (Invalid memory reference) catched" },
         { SIGPIPE, "SIGPIPE Signal (Broken pipe: write to pipe with no readers) catched" },
         { SIGABRT, "SIGABRT Signal (Abort Signal from abort) catched" },
+        
     };
     return g_signalMessage;
 }
