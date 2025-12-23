@@ -17,11 +17,6 @@ mc62cm12aa_AIC mc62cm12aa_BASIC mc62cm12aa_FRAMEWORK mc62cm12aa_MICRO mc62cm12aa
 
 set(TIKICPULIB_PRODUCT_TYPE_LIST ascend910 ascend610 ascend310p ascend910B1_AIC ascend910B1_AIV)
 
-if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
-  list(APPEND TIKICPULIB_PRODUCT_TYPE_LIST kirinx90)
-  list(APPEND TIKCPP_PRODUCT_TYPE_LIST kirinx90)
-endif()
-
 add_compile_definitions(ASCENDC_CPU_DEBUG=1 ASCENDC_DUMP=0)
 
 message(STATUS "tikcpp_ut_test compile start")

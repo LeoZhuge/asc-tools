@@ -374,13 +374,13 @@
         <file value="cannsim" />
     </file_info>
     <file_info value="KirinX90_simulator" chip="KirinX90" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/KirinX90/lib" install_path="$(TARGET_ENV)/simulator/KirinX90/lib" feature="op">
-        <file value="libpem_davinci.so" file_type="shared"/>
-        <file value="libmodel_itf.so" file_type="shared"/>
-        <file value="libruntime_camodel.so" file_type="shared"/>
+        <file value="libpem_davinci.so" file_type="shared" optional="true"/>
+        <file value="libmodel_itf.so" file_type="shared" optional="true"/>
+        <file value="libruntime_camodel.so" file_type="shared" optional="true"/>
     </file_info>
     <file_info value="Kirin9030_simulator" chip="Kirin9030" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Kirin9030/lib" install_path="$(TARGET_ENV)/simulator/Kirin9030/lib" feature="op">
-        <file value="libpem_davinci.so" file_type="shared"/>
-        <file value="libmodel_itf.so" file_type="shared"/>
-        <file value="libruntime_camodel.so" file_type="shared"/>
+        <file value="libpem_davinci.so" file_type="shared" optional="true"/>
+        <file value="libmodel_itf.so" file_type="shared" optional="true"/>
+        <file value="libruntime_camodel.so" file_type="shared" optional="true"/>
     </file_info>
 </block>

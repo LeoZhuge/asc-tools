@@ -38,60 +38,6 @@ else()
     )
     FetchContent_MakeAvailable(${PVMODEL_NAME})
 
-    file(GLOB KIRIN_EXIST
-        LIST_DIRECTORIES True
-        ${PVMODEL_PATH}/lib64/Kirin*
-    )
-
-    if(NOT EXISTS ${KIRIN_EXIST})
-        file(GLOB SIMULATOR_PKG_KIRIN
-            LIST_DIRECTORIES True
-            ${SIMULATOR_LIB_PATH}/kirin_simulator*.tar.gz
-        )
-        if(NOT EXISTS ${SIMULATOR_PKG_KIRIN})
-            set(SIMULATOR_KIRIN_FILE kirin_simulator_binary.tar.gz)
-            set(SIMULATOR_KIRIN_URL "https://kiri-obs.obs.cn-north-4.myhuaweicloud.com/kirin_simulator_binary.tar.gz")
-            message(STATUS "downloading pvmodel from ${SIMULATOR_KIRIN_URL}")
-        else()
-            set(SIMULATOR_KIRIN_URL ${SIMULATOR_PKG_KIRIN})
-        endif()
-        set(PVMODEL_PATH_KIRIN ${PVMODEL_PATH}_kirin)
-        set(SIMULATOR_KIRIN_DIR ${SIMULATOR_LIB_PATH}/${SIMULATOR_KIRIN_FILE})
-        execute_process(
-            COMMAND mkdir -p ${PVMODEL_PATH_KIRIN}
-        )
-        include(FetchContent)
-        set(PVMODEL_KIRIN_NAME "pvmodel-kirin")
-        FetchContent_Declare(
-            ${PVMODEL_KIRIN_NAME}
-            URL ${SIMULATOR_KIRIN_URL}
-            TLS_VERIFY FALSE
-            DOWNLOAD_DIR ${SIMULATOR_LIB_PATH}
-            SOURCE_DIR ${PVMODEL_PATH_KIRIN}
-        )
-        FetchContent_MakeAvailable(${PVMODEL_KIRIN_NAME})
-        execute_process(
-            COMMAND mkdir -p ${PVMODEL_PATH}/include/model_kirinx90/model_wrapper/k3
-            COMMAND mkdir -p ${PVMODEL_PATH}/lib64/KirinX90/lib
-            COMMAND cp ${PVMODEL_PATH_KIRIN}/include/model_kirinx90/model_wrapper/k3/k3_pvwrap.h ${PVMODEL_PATH}/include/model_kirinx90/model_wrapper/k3
-            COMMAND cp ${PVMODEL_PATH_KIRIN}/lib64/kirinx90/lib/libmodel_itf.so ${PVMODEL_PATH}/lib64/KirinX90/lib
-            COMMAND cp ${PVMODEL_PATH_KIRIN}/lib64/kirinx90/lib/libpem_davinci.so ${PVMODEL_PATH}/lib64/KirinX90/lib
-            COMMAND cp ${PVMODEL_PATH_KIRIN}/lib64/kirinx90/lib/libruntime_camodel.so ${PVMODEL_PATH}/lib64/KirinX90/lib
-
-            COMMAND mkdir -p ${PVMODEL_PATH}/include/model_kirin9030/model_wrapper/k3
-            COMMAND mkdir -p ${PVMODEL_PATH}/lib64/Kirin9030/lib
-            COMMAND cp ${PVMODEL_PATH_KIRIN}/include/model_kirin9030/model_wrapper/k3/k3_pvwrap.h ${PVMODEL_PATH}/include/model_kirin9030/model_wrapper/k3
-            COMMAND cp ${PVMODEL_PATH_KIRIN}/lib64/kirin9030/lib/libmodel_itf.so ${PVMODEL_PATH}/lib64/Kirin9030/lib
-            COMMAND cp ${PVMODEL_PATH_KIRIN}/lib64/kirin9030/lib/libpem_davinci.so ${PVMODEL_PATH}/lib64/Kirin9030/lib
-            COMMAND cp ${PVMODEL_PATH_KIRIN}/lib64/kirin9030/lib/libruntime_camodel.so ${PVMODEL_PATH}/lib64/Kirin9030/lib
-            RESULT_VARIABLE kirin_cmd_res
-        )
-        execute_process(
-            COMMAND rm -rf ${PVMODEL_PATH_KIRIN}
-        )
-        message("kirin simulator copy res ${kirin_cmd_res}")
-    endif()
-
     find_package(pvmodel MODULE)
 endif()
 
