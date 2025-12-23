@@ -462,8 +462,6 @@ TEST_F(TEST_OPBUILD, AclnnfloatAttrRunSuccess)
     unsetenv("OPS_PRODUCT_NAME");
 }
 
-TEST_F(TEST_OPBUILD, AclnnFallBackRunSuccess)
-{
 class FallBackTest : public OpDef {
 public:
     FallBackTest(const char* name) : OpDef(name)
@@ -492,6 +490,8 @@ public:
 };
 OP_ADD(FallBackTest);
 
+TEST_F(TEST_OPBUILD, AclnnFallBackRunSuccess)
+{
     char buf[1024];
     char* cur_path = getcwd(buf, 1023);
     char* so_path = getenv("OPS_DSO_FILE_PATH");
@@ -1207,9 +1207,9 @@ TEST_F(TEST_OPBUILD, GenMc2Failed02)
 
 TEST_F(TEST_OPBUILD, GenMc2Failed03)
 {
-
     std::string fileName = "mc2_failed_" + std::to_string(getpid()) + ".txt";
     std::ofstream outfile = std::ofstream(fileName);
+    int hcclEnum = 5;
     OpDef opDef("MC2TestHcclServerTypeFail");
     OpAICoreConfig aicConfig;
     opDef.Input("x").ParamType(REQUIRED).DataType({ ge::DT_FLOAT }).Format({ ge::FORMAT_ND });
@@ -1218,7 +1218,7 @@ TEST_F(TEST_OPBUILD, GenMc2Failed03)
     opDef.Attr("group2").AttrType(OPTIONAL).String();
     opDef.AICore().AddConfig("ascend910b", aicConfig);
     opDef.MC2().HcclGroup({"group2", "group1"});
-    opDef.MC2().HcclServerType((HcclServerType)5, "ascend910b");
+    opDef.MC2().HcclServerType((HcclServerType)hcclEnum, "ascend910b");
     std::vector<std::string> name = {"groupTestOptional"};
     std::vector<int32_t> attrTypes = {0};
 
@@ -1619,7 +1619,8 @@ TEST_F(TEST_OPBUILD, AclnnErrorAttrDtype)
 
     std::vector<std::string> opsvec({"ErrorAttr"});
     AclnnFallBackGenerator opGen(opsvec);
-    opGen.AclnnGenFallBackAttrFuncImpl(opDef.GetAttrs()[0], 7, outfile);
+    int32_t errorType = 7;
+    opGen.AclnnGenFallBackAttrFuncImpl(opDef.GetAttrs()[0], errorType, outfile);
     outfile.close();
 }
 
