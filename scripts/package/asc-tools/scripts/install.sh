@@ -212,7 +212,7 @@ initLog() {
 getVersionInstalled() {
     version2="none"
     if [ -f "$1/version.info" ]; then
-        . "$1/version.info"
+        . "$1/version.info" 2> /dev/null
         version2=${Version}
     fi
     echo $version2
@@ -222,7 +222,7 @@ getVersionInstalled() {
 getVersionInRunFile() {
     version1="none"
     if [ -f ./version.info ]; then
-        . ./version.info
+        . ./version.info 2> /dev/null
         version1=${Version}
     fi
     echo $version1
@@ -802,49 +802,21 @@ startOperation() {
     return 0
 }
 
-preCheck() {
-    if [ "-${pre_check}" = "-n" ]; then
-        return
-    fi
-
-    local check_shell_path="${SHELL_DIR}/../share/info/${PACKAGE_NAME}/bin/prereq_check.bash"
-    if [ ! -f ${check_shell_path} ]; then
-        log ${LEVEL_WARN} "${check_shell_path} not exist."
-        if [ $pre_check_only = y ]; then
-            exitLog 0
-        fi
-        return
-    fi
-    ${check_shell_path} "${feature_type}"
-    local ret=$?
-    if [ ${ret} -ne 0 ]; then
-        log ${LEVEL_WARN} "execute ${check_shell_path} failed."
-    fi
-
-    if [ $pre_check_only = y ]; then
-        exitLog ${ret}
-    fi
-}
-
 checkVersion() {
     if [ ${check_flag} = y ]; then
-        if [ -z "$pkg_version_dir" ]; then
-            preinstall_check --install-path="${install_dir}" --docker-root="${docker_root_path}" \
-                --script-dir="$SHELL_DIR" --package="$PACKAGE_NAME" --logfile="$logFile"
-            if [ $? -eq 0 ]; then
-                log_and_print ${LEVEL_INFO} "version compatibility check successfully!"
-            fi
+        preinstall_check --install-path="${install_dir}" --docker-root="${docker_root_path}" \
+            --script-dir="$SHELL_DIR" --package="$PACKAGE_NAME" --logfile="$logFile"
+        if [ $? -eq 0 ]; then
+            log_and_print ${LEVEL_INFO} "version compatibility check successfully!"
         fi
         exitLog 0
     elif [ ${install} = y ] || [ ${upgrade} = y ]; then
-        if [ -z "$pkg_version_dir" ]; then
-            preinstall_process --install-path="${install_dir}" --docker-root="${docker_root_path}" \
-                --script-dir="$SHELL_DIR" --package="$PACKAGE_NAME" --logfile="$logFile"
-            if [ $? -ne 0 ]; then
-                exitLog 1
-            else
-                log_and_print ${LEVEL_INFO} "version compatibility check successfully!"
-            fi
+        preinstall_process --install-path="${install_dir}" --docker-root="${docker_root_path}" \
+            --script-dir="$SHELL_DIR" --package="$PACKAGE_NAME" --logfile="$logFile"
+        if [ $? -ne 0 ]; then
+            exitLog 1
+        else
+            log_and_print ${LEVEL_INFO} "version compatibility check successfully!"
         fi
     fi
 }
@@ -1057,8 +1029,6 @@ fi
 if [ $(id -u) -eq 0 ]; then
     install_for_all=y
 fi
-
-preCheck
 
 getInstallPath
 checkInstallPath

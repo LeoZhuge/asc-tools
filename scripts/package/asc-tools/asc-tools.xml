@@ -36,7 +36,6 @@
     <version_info install="true" install_path="asc-tools" install_own="$username:$usergroup" install_mod="750"/>
     <file_info value="asc_tools_script" copy_type="source" src_path="" dst_path="share/info/asc-tools" install_path="share/info/asc-tools">
         <file value="script" entity="true"/>
-        <file value="bin" entity="true"/>
         <file value="version.info"/>
     </file_info>
     <file_info value="conf" copy_type="source" src_path="" dst_path="conf" install_path="$(TARGET_ENV)/conf" install_type="devel" install_mod="440">

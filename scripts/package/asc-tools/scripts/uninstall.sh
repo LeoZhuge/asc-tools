@@ -140,7 +140,7 @@ initLog() {
 getVersionInstalled() {
     version2="none"
     if [ -f "$1/version.info" ]; then
-        . "$1/version.info"
+        . "$1/version.info" 2> /dev/null
         version2=${Version}
     fi
     echo $version2
