@@ -328,13 +328,6 @@ check_param_test_pkg_tar() {
   fi
 }
 
-check_param_cov() {
-  if [[ "$COV" == "true" && "$TEST" != "all" ]]; then
-    log "[ERROR] --cov must be used with test(-t, --test)."
-    exit 1
-  fi
-}
-
 set_options() {
   while [[ $# -gt 0 ]]; do
     case $1 in
@@ -366,7 +359,6 @@ set_options() {
       ;;
     --cov)
       COV="true"
-      check_param_cov
       shift
       ;;
     --pkg)
