@@ -18,7 +18,7 @@
 #include <mockcpp/mockcpp.hpp>
 using namespace std;
 using namespace AscendC;
-#if defined (__NPU_ARCH__) && (__NPU_ARCH__ != 3101)
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ != 3101) && (__NPU_ARCH__ != 3003)
 namespace AscendC {
 int32_t TensorWriteFile(const std::string& fileName, const void* buffer, size_t size);
 std::string FormatEvent(int32_t w);
@@ -406,5 +406,42 @@ TEST_F(ModelRegisterTestC310, TestRegistersC310)
     EXPECT_EQ((stAtomic & 0x7), 0);
     EXPECT_EQ(((stAtomic >> 3) & 0x3), 0);
     EXPECT_EQ(AscendC::bisheng::cce::get_icache_prl_st(), 0);
+}
+#endif
+
+#if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3113))
+class ModelRegisterTestKirin : public testing::Test {
+protected:
+    void SetUp() {}
+    void TearDown() {}
+};
+
+TEST_F(ModelRegisterTestKirin, TestRegKirin)
+{
+    ModelFactory& modelFactory = ModelFactory::Instance();
+    vector<uint8_t>& pregtmp = modelFactory.GetPreg(0);
+    vector<uint8_t>& fstregtmp = modelFactory.GetFstreg();
+    EXPECT_EQ(modelFactory.GetNewPregIndex(), 1);
+    modelFactory.SetSprFMatrixB(0);
+    EXPECT_EQ(modelFactory.GetSprFMatrixB(), 0);
+    modelFactory.SetClipReluPre(0);
+    EXPECT_EQ(modelFactory.GetSprQuantPre(), 0);
+    modelFactory.SetSprQuantPre(0);
+    EXPECT_EQ(modelFactory.GetSprQuantPre(), 0);
+    modelFactory.SetClipReluPre(0);
+    EXPECT_EQ(modelFactory.GetClipReluPre(), 0);
+    modelFactory.SetFixPipeAddr(0);
+    EXPECT_EQ(modelFactory.GetFixPipeAddr(), 0);
+    modelFactory.SetEleSrcParaAddr(0);
+    EXPECT_EQ(modelFactory.GetEleSrcParaAddr(), 0);
+    modelFactory.SetSprFpc(0);
+    EXPECT_EQ(modelFactory.GetSprFpc(), 0);
+    modelFactory.SetSprNdPara(0);
+    EXPECT_EQ(modelFactory.GetSprNdPara(), 0);
+    modelFactory.SetSubCoreId(1);
+    modelFactory.SetGPRRegister(0, 0x0);
+    modelFactory.SetSPRRegister("BLOCKID", 100);
+    uint64_t sprVal = 0;
+    modelFactory.GetSPRRegister("BLOCKID", &sprVal);
 }
 #endif

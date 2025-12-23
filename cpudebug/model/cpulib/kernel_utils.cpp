@@ -271,7 +271,8 @@ template uint64_t GetScalarBitcode(uint32_t scalarValue);
 template uint64_t GetScalarBitcode(int64_t scalarValue);
 template uint64_t GetScalarBitcode(uint64_t scalarValue);
 #if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) ||                       \
-     (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
+     (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102) ||                       \
+     (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113)) 
 template uint64_t GetScalarBitcode(bfloat16_t scalarValue);
 #endif
 
@@ -1022,10 +1023,10 @@ int64_t get_condition_flag()
 
 #if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 2201) ||                       \
      (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3102) ||                       \
-     (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
+     (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 3003))
 int64_t get_ctrl()
 {
-#if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 5102)
+#if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 5102)|| (__NPU_ARCH__ == 3003))
     AscendC::ModelFactory::Instance().SetSubCoreId(0);
 #elif defined (__NPU_ARCH__) && (__NPU_ARCH__ == 2201 || (__NPU_ARCH__ == 3101))
     if ASCEND_IS_AIC {
@@ -1434,7 +1435,7 @@ void set_data_exp_3(uint64_t config)
     ASCENDC_LOG(ASCENDC_LOG_DEBUG, "set_data_exp_3(%lu);", config);
 }
 
-#if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113))
+#if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 3103))
 void set_kernel(uint64_t kernelPara)
 {
     AscendC::ModelFactory::Instance().SetKernelPara(kernelPara);

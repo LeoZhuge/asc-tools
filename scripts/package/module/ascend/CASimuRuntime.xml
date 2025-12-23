@@ -64,6 +64,10 @@
         <path value="$(TARGET_ENV)/simulator/MC62CM12AA" chip="MC62CM12AA"/>
         <path value="$(TARGET_ENV)/simulator/MC62CM12AA/lib" chip="MC62CM12AA"/>
         <path value="$(TARGET_ENV)/simulator/MC62CM12AA/conf" chip="MC62CM12AA"/>
+        <path value="$(TARGET_ENV)/simulator/KirinX90" chip="KirinX90"/>
+        <path value="$(TARGET_ENV)/simulator/KirinX90/lib" chip="KirinX90"/>
+        <path value="$(TARGET_ENV)/simulator/Kirin9030" chip="Kirin9030"/>
+        <path value="$(TARGET_ENV)/simulator/Kirin9030/lib" chip="Kirin9030"/>
     </dir_info>
     <file_info value="ascend310_simulator" chip="Ascend310" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend310/lib" install_path="$(TARGET_ENV)/simulator/Ascend310/lib">
         <file value="libcamodel.so" file_type="shared"/>
@@ -368,5 +372,15 @@
     </file_info>
     <file_info value="ascend910_9599_cannsim" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/bin" dst_path="tools/simulator/bin" install_path="$(TARGET_ENV)/simulator/bin" install_mod="755">
         <file value="cannsim" />
+    </file_info>
+    <file_info value="KirinX90_simulator" chip="KirinX90" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/KirinX90/lib" install_path="$(TARGET_ENV)/simulator/KirinX90/lib" feature="op">
+        <file value="libpem_davinci.so" file_type="shared"/>
+        <file value="libmodel_itf.so" file_type="shared"/>
+        <file value="libruntime_camodel.so" file_type="shared"/>
+    </file_info>
+    <file_info value="Kirin9030_simulator" chip="Kirin9030" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Kirin9030/lib" install_path="$(TARGET_ENV)/simulator/Kirin9030/lib" feature="op">
+        <file value="libpem_davinci.so" file_type="shared"/>
+        <file value="libmodel_itf.so" file_type="shared"/>
+        <file value="libruntime_camodel.so" file_type="shared"/>
     </file_info>
 </block>

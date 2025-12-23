@@ -41,7 +41,8 @@ const std::set<PVMemScope> ATOMIC_SUPPORT_SET {
 #endif
 
 #if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) ||                       \
-     (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
+     (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102) ||                       \
+     (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113)) 
 bool g_isSetPad = false;
 uint64_t g_padValue = 0;
 #endif // ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ ==
@@ -425,7 +426,8 @@ void DataCopyGM2L1ND2NZ(T *dst, T *src, uint8_t sid, uint64_t loop1SrcStride, ui
 #endif
 
 #if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) ||                       \
-     (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
+     (__NPU_ARCH__ == 3102) || (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102) ||                       \
+     (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113)) 
 template <typename T>
 void DataCopyND2NZCompute(T* dst, T* src, uint8_t sid, uint16_t ndNum, uint16_t nValue, uint16_t dValue,
     uint16_t srcNdMatrixStride, uint16_t srcDValue, uint16_t dstNzC0Stride, uint16_t dstNzNStride,
@@ -528,7 +530,8 @@ void DataCopyAlignCompute(uint8_t type, uint8_t typeLen, void* dst, void* src, u
 
     if (g_isSetPad) {
 #if defined (__NPU_ARCH__) &&       \
-    ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
+    ((__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102) || \
+     (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113)) 
         SPRRegPairList sprRegPairList {
             { "MOV_PAD_VAL", g_padValue },
         };
@@ -929,7 +932,8 @@ void copy_gm_to_cbuf(__cbuf__ void* dst, __gm__ void* src, uint8_t sid, uint16_t
         0, BlockMode::BLOCK_MODE_NORMAL, ConvRelu_t::CRMODE_NONE, padMode, 0);
 }
 
-#if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 1001) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3002))
+#if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 1001) || (__NPU_ARCH__ == 2002) || (__NPU_ARCH__ == 2201) || \
+     (__NPU_ARCH__ == 3002) || (__NPU_ARCH__ == 3003)) 
 void copy_gm_to_ubuf(__ubuf__ void* dst, __gm__ void* src, uint8_t sid, uint16_t nBurst, uint16_t lenBurst,
     uint16_t srcStride, uint16_t dstStride)
 {
@@ -1233,7 +1237,7 @@ REGISTER_COPY_UBUF_TO_GM_ALIGN(b16, 0b01);
 REGISTER_COPY_UBUF_TO_GM_ALIGN(b32, 0b10);
 #endif // __NPU_ARCH__ == 2201
 
-#if defined (__NPU_ARCH__) && __NPU_ARCH__ == 3002
+#if defined (__NPU_ARCH__) && ( __NPU_ARCH__ == 3002 || __NPU_ARCH__ == 3003)
 #define REGISTER_COPY_GM_TO_UBUF_ALIGN_300(DTYPE, pathValue)                                                       \
     void copy_gm_to_ubuf_align(__ubuf__ DTYPE* dst, __gm__ DTYPE* src, uint8_t sid, uint16_t nBurst,               \
         uint32_t lenBurst, uint8_t leftPadding, uint8_t rightPadding, uint32_t srcGap, uint32_t dstGap)            \
@@ -1270,6 +1274,42 @@ REGISTER_COPY_UBUF_TO_GM_ALIGN_300(uint32_t, 0b10);
 REGISTER_COPY_UBUF_TO_GM_ALIGN_300(half, 0b01);
 REGISTER_COPY_UBUF_TO_GM_ALIGN_300(float, 0b10);
 #endif // __NPU_ARCH__ == 3002
+
+#if defined (__NPU_ARCH__) && ( __NPU_ARCH__ == 3003)
+
+
+void set_atomic_none()
+{
+    // reserved for KirinX90 link, will be deleted later
+    ASCENDC_LOG(ASCENDC_LOG_ERROR, "KirinX90 not support this API");
+}
+
+#define REGISTER_COPY_L1_TO_GM_ALIGN_300(DTYPE, pathValue)                                                     \
+    void copy_cbuf_to_gm_align(__gm__ DTYPE* dst, __cbuf__ DTYPE* src, uint8_t sid, uint16_t nBurst,           \
+    uint32_t lenBurst, uint32_t srcGap, uint32_t dstGap)                                                       \
+{                                                                                                              \
+    uint8_t typeLen = sizeof(DTYPE);                                                                           \
+    uint8_t leftPadding = 0;                                                                                   \
+    uint8_t rightPadding = 0;                                                                                  \
+    DataCopyAlignCompute(pathValue, typeLen, dst, src, sid, nBurst, lenBurst, leftPadding, rightPadding,       \
+        srcGap, dstGap, PVMemScope::OUT, PVMemScope::L1, 0);                                                   \
+}
+
+REGISTER_COPY_L1_TO_GM_ALIGN_300(uint8_t, 0b00);
+
+#define REGISTER_COPY_GM_TO_CBUF_ALIGN_300(DTYPE, pathValue)                                                    \
+    void copy_gm_to_cbuf_align(__cbuf__ DTYPE* dst, __gm__ DTYPE* src, uint8_t sid, uint16_t nBurst,            \
+        uint32_t lenBurst, uint8_t leftPadding, uint8_t rightPadding, uint32_t srcGap, uint32_t dstGap)         \
+    {                                                                                                           \
+        uint8_t typeLen = sizeof(DTYPE);                                                                        \
+        DataCopyAlignCompute(pathValue, typeLen, dst, src, sid, nBurst, lenBurst, leftPadding, rightPadding,    \
+            srcGap, dstGap, PVMemScope::L1, PVMemScope::OUT, 0);                                                \
+    }
+REGISTER_COPY_GM_TO_CBUF_ALIGN_300(uint8_t, 0b00);
+REGISTER_COPY_GM_TO_CBUF_ALIGN_300(uint16_t, 0b01);
+REGISTER_COPY_GM_TO_CBUF_ALIGN_300(uint32_t, 0b10);
+
+#endif
 
 #if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 3102 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113)
 #define REGISTER_COPY_GM_TO_UBUF_ALIGN_310(DTYPE, pathValue)                                                    \

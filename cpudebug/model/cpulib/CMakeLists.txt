@@ -132,6 +132,10 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             kernel_simt_cpu.cpp;
             ${REG_BASE_LIB_SRC}
         >
+        $<$<STREQUAL:${product_type},kirinx90>:model/kirin_pv_factory.cpp;
+            ${REG_BASE_LIB_SRC}>
+        $<$<STREQUAL:${product_type},kirin9030>:model/kirin_pv_factory.cpp;
+            ${REG_BASE_LIB_SRC}>
     )
     target_compile_definitions(cpudebug_${product_type} PRIVATE
         __CCE_KT_TEST__=1
@@ -147,6 +151,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},mc61am21aa>:__CCE_AICORE__=310;__DAV_M310__;__NPU_ARCH__=3102>
         $<$<STREQUAL:${product_type},ascend910_9599>:__CCE_AICORE__=310;__DAV_C310__;__NPU_ARCH__=3101>
         $<$<STREQUAL:${product_type},mc62cm12aa>:__NPU_ARCH__=5102>
+        $<$<STREQUAL:${product_type},kirinx90>:__CCE_AICORE__=300;__DAV_L300__;__NPU_ARCH__=3003>
+        $<$<STREQUAL:${product_type},kirin9030>:__CCE_AICORE__=311;__DAV_L311__;__NPU_ARCH__=3113>
     )
 
     if(BUILD_OPEN_PROJECT)
@@ -168,6 +174,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             $<$<STREQUAL:${product_type},ascend610Lite>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
             $<$<STREQUAL:${product_type},bs9sx2aa>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
             $<$<STREQUAL:${product_type},mc61am21aa>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_ascend_610lite/model_wrapper/k3/>
+            $<$<STREQUAL:${product_type},kirinx90>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_kirinx90/model_wrapper/k3/>
+            $<$<STREQUAL:${product_type},kirin9030>:${CMAKE_CURRENT_SOURCE_DIR}/../../../libraries/simulator/include/model_kirin9030/model_wrapper/k3/>
             ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/pkg_inc/base
             ${ASCEND_CANN_PACKAGE_PATH}/include
             ${ASCEND_CANN_PACKAGE_PATH}/include/base
@@ -192,6 +200,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             $<$<STREQUAL:${product_type},ascend610Lite>:${TOP_DIR}/ace/csruntime/model/model_ascend_610lite/model_wrapper/k3/>
             $<$<STREQUAL:${product_type},bs9sx2aa>:${TOP_DIR}/ace/csruntime/model/model_ascend_610lite/model_wrapper/k3/>
             $<$<STREQUAL:${product_type},mc61am21aa>:${TOP_DIR}/ace/csruntime/model/model_ascend_610lite/model_wrapper/k3/>
+            $<$<STREQUAL:${product_type},kirinx90>:${TOP_DIR}/ace/csruntime/model/model_kirinx90/model_wrapper/k3/>
+            $<$<STREQUAL:${product_type},kirin9030>:${TOP_DIR}/ace/csruntime/model/model_kirin9030/model_wrapper/k3/>
             ${TOP_DIR}/abl/slog/inc/toolchain
             ${TOP_DIR}/abl/libc_sec/include
             ${TOP_DIR}/metadef/inc
@@ -223,6 +233,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend610Lite>:NO_COSIM>
         $<$<STREQUAL:${product_type},bs9sx2aa>:NO_COSIM>
         $<$<STREQUAL:${product_type},mc61am21aa>:NO_COSIM>
+        $<$<STREQUAL:${product_type},kirinx90>:NO_COSIM>
+        $<$<STREQUAL:${product_type},kirin9030>:NO_COSIM>
     )
 
     target_link_libraries(cpudebug_${product_type} PRIVATE
@@ -244,6 +256,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend610Lite>:pem_davinci_ascend610Lite>
         $<$<STREQUAL:${product_type},bs9sx2aa>:pem_davinci_ascend610Lite>
         $<$<STREQUAL:${product_type},mc61am21aa>:pem_davinci_ascend610Lite>
+        $<$<STREQUAL:${product_type},kirinx90>:pem_davinci_kirinx90>
+        $<$<STREQUAL:${product_type},kirin9030>:pem_davinci_kirin9030>
         -Wl,--as-needed
     )
 

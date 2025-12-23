@@ -34,6 +34,9 @@ set(PRODUCT_TYPE_LIST ascend610 ascend910 ascend310p ascend910B1 ascend310B1 asc
 if (NOT ENABLE_TAR)
   list(APPEND PRODUCT_TYPE_LIST ascend910_9599 mc62cm12aa)
 endif()
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
+  list(APPEND PRODUCT_TYPE_LIST kirinx90 kirin9030)
+endif()
 
 set(CPULIB_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(CPULIB_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
@@ -65,6 +68,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<$<STREQUAL:${product_type},mc61am21aa>:__CCE_AICORE__=310;__DAV_M310__;__NPU_ARCH__=3102>
     $<$<STREQUAL:${product_type},ascend910_9599>:__CCE_AICORE__=310;__DAV_C310__;__NPU_ARCH__=3101>
     $<$<STREQUAL:${product_type},mc62cm12aa>:__NPU_ARCH__=5102>
+    $<$<STREQUAL:${product_type},kirinx90>:__CCE_AICORE__=300;__DAV_L300__;__NPU_ARCH__=3003>
+    $<$<STREQUAL:${product_type},kirin9030>:__CCE_AICORE__=311;__DAV_L311__;__NPU_ARCH__=3113>
     _GLIBCXX_USE_CXX11_ABI=0
     __CCE_KT_TEST__=1
     ASCENDC_CPU_DEBUG=1
@@ -86,6 +91,10 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},mc61am21aa>:-lpem_davinci>>
     $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},mc62cm12aa>:-lpem_davinci>>
     $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},mc62cm12aa>:pthread>>
+    $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},kirinx90>:-lpem_davinci>>
+    $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},kirinx90>:pthread>>
+    $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},kirin9030>:-lpem_davinci>>
+    $<INSTALL_INTERFACE:$<$<STREQUAL:${product_type},kirin9030>:pthread>>
     $<INSTALL_INTERFACE:-lcpudebug>
     cpudebug_stubreg cpudebug_cceprint cpudebug_npuchk
     -Wl,--as-needed)

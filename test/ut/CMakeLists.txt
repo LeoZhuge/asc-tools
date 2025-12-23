@@ -17,6 +17,11 @@ mc62cm12aa_AIC mc62cm12aa_BASIC mc62cm12aa_FRAMEWORK mc62cm12aa_MICRO mc62cm12aa
 
 set(TIKICPULIB_PRODUCT_TYPE_LIST ascend910 ascend610 ascend310p ascend910B1_AIC ascend910B1_AIV)
 
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
+  list(APPEND TIKICPULIB_PRODUCT_TYPE_LIST kirinx90)
+  list(APPEND TIKCPP_PRODUCT_TYPE_LIST kirinx90)
+endif()
+
 add_compile_definitions(ASCENDC_CPU_DEBUG=1 ASCENDC_DUMP=0)
 
 message(STATUS "tikcpp_ut_test compile start")
@@ -92,6 +97,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend910B1_AIV>:${ASCENDC_API_CHECK_CASE_SRC_FILES};${ASCENDC_SRC_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
+        $<$<STREQUAL:${product_type},kirinx90>:${ASCENDC_TEST_COMMON_CASE_SRC_FILES};${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES};${LOCAL_DIR}/testcase/tikcpp_case_kirin/test_copy_kirin.cpp>
         ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/pv_factory_base.cpp
         ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/model_factory_mask.cpp
         ${LOCAL_DIR}/common/dlog_stub.cpp
@@ -124,6 +130,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},mc62cm12aa_MICRO>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_SIMT>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirinx90>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/kirin_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         ${ASCENDC_TEST_${product_type}_CASE_SRC_FILES}
     )
 
@@ -177,6 +184,15 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
             __CCE_AICORE__=300
             __NPU_ARCH__=3002
             __DAV_M300__
+            __UT_CHIP_VER__=300
+        )
+    elseif(${product_type} STREQUAL "kirinx90")
+        target_compile_definitions(asctools_datafunc_utest_${product_type} PRIVATE
+            UT_TEST
+            __CCE_KT_TEST__=1
+            __CCE_AICORE__=300
+            __NPU_ARCH__=3003
+            __DAV_L300__
             __UT_CHIP_VER__=300
         )
     elseif(${product_type} STREQUAL "ascend610Lite")
@@ -371,6 +387,7 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend910B1_AIC>:${ASCENDC_SRC_MEM_BASE_FILES};${TEST_CUBE_GROUP_CASE_FILES}>
         $<$<STREQUAL:${product_type},ascend910B1_AIV>:${ASCENDC_SRC_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
+        $<$<STREQUAL:${product_type},kirinx90>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_SRC_REG_BASE_FILES};${ASCENDC_SRC_REUSE_MEM_BASE_FILES}>
         ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/pv_factory_base.cpp
         ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/model_factory_mask.cpp
@@ -382,6 +399,7 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend910B1_AIV>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/k3_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend310B1>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend310B1_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend610Lite>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/ascend610Lite_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
+        $<$<STREQUAL:${product_type},kirinx90>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/kirin_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
     )
 
     add_dependencies(tikicpulib_utest_${product_type} prepare_target_ut mockcpp_static)
@@ -444,6 +462,14 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
             __DAV_M310__
             __NPU_ARCH__=3102
             __UT_CHIP_VER__=310
+        )
+    elseif(${product_type} STREQUAL "kirinx90")
+        target_compile_definitions(tikicpulib_utest_${product_type} PRIVATE
+            UT_TEST
+            __NPU_ARCH__=3003
+            __CCE_AICORE__=300
+            __DAV_L300__
+            __UT_CHIP_VER__=300
         )
     endif()
 

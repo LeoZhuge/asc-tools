@@ -28,5 +28,9 @@
 #include "encoding_DAV_C310.h"
 #elif defined (__NPU_ARCH__) && (__NPU_ARCH__ == 5102)
 #include "encoding_DAV_510R2.h"
+#elif defined (__NPU_ARCH__) && (__NPU_ARCH__ == 3003)
+#include "encoding_DAV_L300.h"
+#elif defined (__NPU_ARCH__) && (__NPU_ARCH__ == 3113)
+#include "encoding_DAV_L311.h"
 #endif
 #endif // ASCENDC_INSTR_ENCODING_H

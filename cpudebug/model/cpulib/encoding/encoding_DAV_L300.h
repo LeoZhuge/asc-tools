@@ -3202,6 +3202,47 @@ struct Chistv2Encoding {
         tagB = static_cast<uint8_t>(mode);
     }
 };
+
+struct ProposalEncoding {
+    union {
+        uint32_t instrValue;
+        struct {
+            uint32_t reserved1 : 1; // NA
+            uint32_t regType : 1;   // 0b0 Xd/Xn/Xm 0b1 VAd/Vad/Vad
+            uint32_t xt : 5;
+            uint32_t reserved2 : 5;
+            uint32_t xn : 5;
+            uint32_t xd : 5;
+            uint32_t dataType : 3;
+            uint32_t op1 : 4; // 0b0001
+            uint32_t op2 : 3; // 0b100
+        };
+    };
+ 
+    union {
+        uint64_t xtValue;
+        struct {
+            uint64_t reserved3 : 16;
+            uint64_t mode : 3; // Xt[18:16]:mode number
+            uint64_t reserved4 : 37;
+            uint64_t repeatTime : 8; // Xt[63:56]: repeat_times
+        };
+    };
+ 
+    ProposalEncoding(uint32_t xmInstr, uint64_t dataTypeIn, uint64_t repeat, uint64_t modeNumber)
+        : dataType(dataTypeIn),
+          reserved1(0),
+          regType(0),
+          reserved2(xmInstr),
+          op1(0b0001),
+          op2(0b100),
+          xt(0b00001),
+          xn(0b00000),
+          xd(0b00110),
+          mode(modeNumber),
+          repeatTime(repeat)
+    {}
+};
 } // namespace encoding
 } // namespace AscendC
 #endif // ASCENDC_ENCODING_DAV_L300_H

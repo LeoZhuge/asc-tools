@@ -18,6 +18,8 @@
         <path value="tools/tikicpulib/lib/MC61AM21AA" chip="MC61AM21AA"/>
         <path value="tools/tikicpulib/lib/MC62CM12AA" chip="MC62CM12AA"/>
         <path value="tools/tikicpulib/lib/Ascend910_9599" chip="Ascend910_95" install_softlink="tools/tikicpulib/lib/Ascend910_950z;tools/tikicpulib/lib/Ascend910_957b;tools/tikicpulib/lib/Ascend910_957c;tools/tikicpulib/lib/Ascend910_957d;tools/tikicpulib/lib/Ascend910_9589;tools/tikicpulib/lib/Ascend910_958a;tools/tikicpulib/lib/Ascend910_958b;tools/tikicpulib/lib/Ascend910_9591;tools/tikicpulib/lib/Ascend910_9592;tools/tikicpulib/lib/Ascend910_9595;tools/tikicpulib/lib/Ascend910_9596;tools/tikicpulib/lib/Ascend910_9581;tools/tikicpulib/lib/Ascend910_9582;tools/tikicpulib/lib/Ascend910_9583;tools/tikicpulib/lib/Ascend910_9584;tools/tikicpulib/lib/Ascend910_9585;tools/tikicpulib/lib/Ascend910_9586;tools/tikicpulib/lib/Ascend910_9587;tools/tikicpulib/lib/Ascend910_9588;tools/tikicpulib/lib/Ascend910_9571;tools/tikicpulib/lib/Ascend910_9572;tools/tikicpulib/lib/Ascend910_9573;tools/tikicpulib/lib/Ascend910_9574;tools/tikicpulib/lib/Ascend910_9575;tools/tikicpulib/lib/Ascend910_9576;tools/tikicpulib/lib/Ascend910_9577;tools/tikicpulib/lib/Ascend910_9578;tools/tikicpulib/lib/Ascend910_95A1;tools/tikicpulib/lib/Ascend910_95A2"/>
+        <path value="tools/tikicpulib/lib/KirinX90" chip="KirinX90"/>
+        <path value="tools/tikicpulib/lib/Kirin9030" chip="Kirin9030"/>
     </dir_info>
     <!-- tikcpp simulator -->
     <file_info value="tikcpp_simulator_ascend910" chip="Ascend910" copy_type="delivery" src_path="lib/host" dst_path="lib/Ascend910A" install_path="tools/tikicpulib/lib/Ascend910A">
@@ -49,6 +51,12 @@
     </file_info>
     <file_info value="tikcpp_simulator_mc62cm12aa" chip="MC62CM12AA" copy_type="delivery" src_path="lib/host" dst_path="lib/MC62CM12AA" install_path="tools/tikicpulib/lib/MC62CM12AA">
         <file value="mc62cm12aa/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/MC62CM12AA/libtikcpp_debug.so"/>
+    </file_info>
+    <file_info value="tikcpp_simulator_kirinx90" chip="KirinX90" copy_type="delivery" src_path="lib/host" dst_path="lib/KirinX90" install_path="tools/tikicpulib/lib/KirinX90">
+        <file value="kirinx90/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/KirinX90/libtikcpp_debug.so" optional="true"/>
+    </file_info>
+    <file_info value="tikcpp_simulator_kirin9030" chip="Kirin9030" copy_type="delivery" src_path="lib/host" dst_path="lib/Kirin9030" install_path="tools/tikicpulib/lib/Kirin9030">
+        <file value="kirin9030/libcpudebug.so" file_type="shared" install_mod="555" install_softlink="tools/tikicpulib/lib/Kirin9030/libtikcpp_debug.so" optional="true"/>
     </file_info>
     <!-- tikcpp simulator libs -->
     <file_info value="tikcpp_simulator_libs" copy_type="delivery" src_path="lib/host" dst_path="lib" install_path="tools/tikicpulib/lib/">
