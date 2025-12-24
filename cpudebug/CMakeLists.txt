@@ -35,6 +35,11 @@ if (NOT ENABLE_TAR)
   list(APPEND PRODUCT_TYPE_LIST ascend910_9599 mc62cm12aa)
 endif()
 
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64" AND KIRIN_BUILD_CPU_DEBUG)
+  message(STATUS "build kirin cpudebug with dependency packs")
+  list(APPEND PRODUCT_TYPE_LIST kirinx90 kirin9030)
+endif()
+
 set(CPULIB_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(CPULIB_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 file(MAKE_DIRECTORY ${CPULIB_GEN_DIR})
