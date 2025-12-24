@@ -51,16 +51,8 @@
         <path value="$(TARGET_ENV)/simulator/Ascend910_9599/lib" chip="Ascend910_9599"/>
         <path value="$(TARGET_ENV)/simulator/Ascend910_9599/conf" chip="Ascend910_9599"/>
         <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/etc" chip="Ascend910_9599"/>
         <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/log" chip="Ascend910_9599"/>
         <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/log/ub_log" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/parameter" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/parameter/LTE_4Core_paramater" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/parameter/LTE_16Core_paramater" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/parameter/TG_chi_wrap_cfg" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/parameter_IO" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/parameter_IO_2" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/parameter_IO_3" chip="Ascend910_9599"/>
         <path value="$(TARGET_ENV)/simulator/MC62CM12AA" chip="MC62CM12AA"/>
         <path value="$(TARGET_ENV)/simulator/MC62CM12AA/lib" chip="MC62CM12AA"/>
         <path value="$(TARGET_ENV)/simulator/MC62CM12AA/conf" chip="MC62CM12AA"/>
@@ -365,14 +357,68 @@
     </file_info>
 
     <!-- camodel v100 simulator -->
-    <file_info value="ascend910_9599_simulator_camodel" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/ascend910_9599" dst_path="tools/simulator/lib64/Ascend910_9599" install_path="$(TARGET_ENV)/simulator/Ascend910_9599" install_mod="440">
-        <file value="camodel" install_mod="440"/>
-        <file value="libruntime_camodel.so" install_mod="440" file_type="shared" dst_path="tools/simulator/lib64/Ascend910_9599/camodel" install_path="$(TARGET_ENV)/simulator/Ascend910_9599/camodel"/>
-        <file value="libruntime_cmodel.so" install_mod="440" file_type="shared" dst_path="tools/simulator/lib64/Ascend910_9599/camodel" install_path="$(TARGET_ENV)/simulator/Ascend910_9599/camodel"/>
+    <file_info value="ascend910_9599_simulator_camodel" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/ascend910_9599" dst_path="tools/simulator/lib64/Ascend910_9599/camodel" install_path="$(TARGET_ENV)/simulator/Ascend910_9599/camodel" install_mod="440">
+        <file value="libAA.so" install_mod="440" file_type="shared"/>
+        <file value="libAfifo.so" install_mod="440" file_type="shared"/>
+        <file value="libaicpu.so" install_mod="440" file_type="shared"/>
+        <file value="libaicpu_wrapper.so" install_mod="440" file_type="shared"/>
+        <file value="libAXI_STREAM_BUS.so" install_mod="440" file_type="shared"/>
+        <file value="libbailusim.so" install_mod="440" file_type="shared"/>
+        <file value="libChiRingFabric.so" install_mod="440" file_type="shared"/>
+        <file value="libcommon.so" install_mod="440" file_type="shared"/>
+        <file value="libCuberWrapper.so" install_mod="440" file_type="shared"/>
+        <file value="libDDR_Inf.so" install_mod="440" file_type="shared"/>
+        <file value="libdramsim.so" install_mod="440" file_type="shared"/>
+        <file value="libDVPP_CA.so" install_mod="440" file_type="shared"/>
+        <file value="libEslTop.so" install_mod="440" file_type="shared"/>
+        <file value="libEslTop_Unions.so" install_mod="440" file_type="shared"/>
+        <file value="libHBMSim.so" install_mod="440" file_type="shared"/>
+        <file value="libHISI_CHI_IF.so" install_mod="440" file_type="shared"/>
+        <file value="libL2Buf.so" install_mod="440" file_type="shared"/>
+        <file value="liblpddrsim.so" install_mod="440" file_type="shared"/>
+        <file value="libLPDRAMSim.so" install_mod="440" file_type="shared"/>
+        <file value="libMATA.so" install_mod="440" file_type="shared"/>
+        <file value="libmcu_loop.so" install_mod="440" file_type="shared"/>
+        <file value="libmcu_wrapper.so" install_mod="440" file_type="shared"/>
+        <file value="libmemsys.so" install_mod="440" file_type="shared"/>
+        <file value="libmodel_api.so" install_mod="440" file_type="shared"/>
+        <file value="libNcMpi.so" install_mod="440" file_type="shared"/>
+        <file value="libNCTOP.so" install_mod="440" file_type="shared"/>
+        <file value="libNETWORK_ICL.so" install_mod="440" file_type="shared"/>
+        <file value="libNET_FASTMODEL.so" install_mod="440" file_type="shared"/>
+        <file value="libNIC.so" install_mod="440" file_type="shared"/>
+        <file value="libnpu_drv.so" install_mod="440" file_type="shared"/>
+        <file value="libParallelScheduler.so" install_mod="440" file_type="shared"/>
+        <file value="libPCIE.so" install_mod="440" file_type="shared"/>
+        <file value="libpem_davinci.so" install_mod="440" file_type="shared"/>
+        <file value="libPMU.so" install_mod="440" file_type="shared"/>
+        <file value="libPowerModel.so" install_mod="440" file_type="shared"/>
+        <file value="libqtest_api.so" install_mod="440" file_type="shared"/>
+        <file value="libRDMA.so" install_mod="440" file_type="shared"/>
+        <file value="libruntime_cmodel.so" install_mod="440" file_type="shared"/>
+        <file value="libSCHE.so" install_mod="440" file_type="shared"/>
+        <file value="libSDMAA.so" install_mod="440" file_type="shared"/>
+        <file value="libSDMAM.so" install_mod="440" file_type="shared"/>
+        <file value="libSLLC.so" install_mod="440" file_type="shared"/>
+        <file value="libSMMU.so" install_mod="440" file_type="shared"/>
+        <file value="libSoC.so" install_mod="440" file_type="shared"/>
+        <file value="libstars.so" install_mod="440" file_type="shared"/>
+        <file value="libstars_wrapper.so" install_mod="440" file_type="shared"/>
+        <file value="libTaskSched.so" install_mod="440" file_type="shared"/>
+        <file value="libTDM.so" install_mod="440" file_type="shared"/>
+        <file value="libTgWrapper.so" install_mod="440" file_type="shared"/>
+        <file value="libUB.so" install_mod="440" file_type="shared"/>
+        <file value="libUtility.so" install_mod="440" file_type="shared"/>
+        <file value="run.csh" install_mod="440" file_type="shared"/>
+        <file value="sim" install_mod="440" file_type="shared"/>
+        <file value="libnpu_drv_camodel.so" install_mod="440" file_type="shared"  install_softlink="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/libascend_hal.so"/>
+        <file value="libruntime_camodel.so" install_mod="440" file_type="shared"  install_softlink="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/libruntime.so"/>
     </file_info>
+ 
     <file_info value="ascend910_9599_cannsim" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/bin" dst_path="tools/simulator/bin" install_path="$(TARGET_ENV)/simulator/bin" install_mod="755">
-        <file value="cannsim" />
+        <file value="cannsim" install_softlink="$(TARGET_ENV)/bin/cannsim"/>
     </file_info>
+
     <file_info value="KirinX90_simulator" chip="KirinX90" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/KirinX90/lib" install_path="$(TARGET_ENV)/simulator/KirinX90/lib" feature="op">
         <file value="libpem_davinci.so" file_type="shared" optional="true"/>
         <file value="libmodel_itf.so" file_type="shared" optional="true"/>
