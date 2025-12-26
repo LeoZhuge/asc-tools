@@ -92,6 +92,8 @@ def write_stub_h(cfgf, stub, ns):
             lines.append('')
             ns_arch_list = it.get('ns')
             if ns_arch_list is not None:
+                if ns is not None:
+                    lines.append('namespace {} {{'.format(ns))
                 for ns_arch in ns_arch_list:
                     one_enum_ns_arch = []
                     for ns_arch_sp in ns_arch_list[ns_arch]:
@@ -101,6 +103,8 @@ def write_stub_h(cfgf, stub, ns):
                     for ns_arch_sp in ns_arch_list[ns_arch]:
                         one_enum_ns_arch.append(f'}} // namespace {ns_arch_sp}')
                     lines.extend(one_enum_ns_arch)
+                    if ns is not None:
+                        lines.append('}} // namespace {}'.format(ns))
                     lines.append('')
         elif ctype == 'func':
             fns0 = it.get('fns0')
