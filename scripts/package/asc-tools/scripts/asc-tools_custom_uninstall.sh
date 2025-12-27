@@ -144,10 +144,6 @@ uninstallOpPython() {
     whlUninstallPackage op_gen ${install_path}/python/site-packages
     [ $? -ne 0 ] && return 1
 
-    module_arr_=(msopgen)
-    removePythonLocalBin ${install_path}/python/site-packages ${module_arr_[@]}
-    [ $? -ne 0 ] && return 1
-
     whlUninstallPackage msobjdump ${install_path}/python/site-packages
     [ $? -ne 0 ] && return 1
 
@@ -166,10 +162,6 @@ uninstallAllPython() {
 
     # remove op generator
     whlUninstallPackage op_gen ${install_path}/python/site-packages
-    [ $? -ne 0 ] && return 1
-
-    module_arr_=(msopgen)
-    removePythonLocalBin ${install_path}/python/site-packages ${module_arr_[@]}
     [ $? -ne 0 ] && return 1
 
     # remove hccl parser
