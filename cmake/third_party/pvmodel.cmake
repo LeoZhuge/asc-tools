@@ -8,6 +8,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 
+set(KIRIN_DOWNLOAD_SIM_PKG OFF)
 if(pvmodel_FOUND AND NOT FORCE_REBUILD_CANN_3RD)
     message(STATUS "pvmodel found in ${PVMODEL_PATH}")
 else()
@@ -23,11 +24,11 @@ else()
 
         set(SIMULATOR_URL "https://mirrors.huaweicloud.com/artifactory/cann-run/${SIMULATOR_VERSION}/inner/${CMAKE_SYSTEM_PROCESSOR}/${SIMULATOR_FILE}")
         message(STATUS "Pvmodel pkg not found in ${SIMULATOR_PKG}, downloading pvmodel from ${SIMULATOR_URL}")
-        set(KIRIN_BUILD_CPU_DEBUG ON)
+        set(KIRIN_DOWNLOAD_SIM_PKG ON)
     else()
         set(SIMULATOR_URL ${SIMULATOR_PKG})
         message(STATUS "for kirin simulator, no condition for download,skip")
-        set(KIRIN_BUILD_CPU_DEBUG OFF)
+        set(KIRIN_DOWNLOAD_SIM_PKG OFF)
     endif()
 
     set(SIMULATOR_DIR ${SIMULATOR_LIB_PATH}/${SIMULATOR_FILE})
@@ -41,20 +42,20 @@ else()
     )
     FetchContent_MakeAvailable(${PVMODEL_NAME})
 
-    if(KIRIN_BUILD_CPU_DEBUG)
-        file(GLOB SIMULATOR_PKG_KIRIN
-            LIST_DIRECTORIES True
-            ${SIMULATOR_LIB_PATH}/kirin_simulator*.tar.gz
-        )
+    file(GLOB SIMULATOR_PKG_KIRIN
+        LIST_DIRECTORIES True
+        ${SIMULATOR_LIB_PATH}/kirin_simulator_binary.tar.gz
+    )
+
+    if(KIRIN_DOWNLOAD_SIM_PKG OR EXISTS ${SIMULATOR_PKG_KIRIN})
+        set(KIRIN_BUILD_CPU_DEBUG ON)
         if(NOT EXISTS ${SIMULATOR_PKG_KIRIN})
-            set(SIMULATOR_KIRIN_FILE kirin_simulator_binary.tar.gz)
             set(SIMULATOR_KIRIN_URL "https://kiri-obs.obs.cn-north-4.myhuaweicloud.com/kirin_simulator_binary.tar.gz")
             message(STATUS "downloading kirin pvmodel from ${SIMULATOR_KIRIN_URL}")
         else()
             set(SIMULATOR_KIRIN_URL ${SIMULATOR_PKG_KIRIN})
         endif()
         set(PVMODEL_PATH_KIRIN ${PVMODEL_PATH}_kirin)
-        set(SIMULATOR_KIRIN_DIR ${SIMULATOR_LIB_PATH}/${SIMULATOR_KIRIN_FILE})
         execute_process(
             COMMAND mkdir -p ${PVMODEL_PATH_KIRIN}
         )
