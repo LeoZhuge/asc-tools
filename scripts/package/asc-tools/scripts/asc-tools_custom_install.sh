@@ -339,4 +339,6 @@ init
 installPython
 [ $? -ne 0 ] && exit 1
 
+createSoftLink "${install_path}/python/site-packages/bin" "${install_path}/${PLT_ARCH}-linux/bin/" "msopgen"
+
 exit 0

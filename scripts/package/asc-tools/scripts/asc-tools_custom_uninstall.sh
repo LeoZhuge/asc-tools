@@ -271,4 +271,6 @@ init
 uninstallPython
 [ $? -ne 0 ] && exit 1
 
+removeSoftLink "${install_path}/${PLT_ARCH}-linux/bin/" "msopgen"
+
 exit 0
