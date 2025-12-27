@@ -144,7 +144,6 @@ createCanndevSoft() {
     [ ! -d "$_src_dir" ] && return
     [ ! -d "$_dst_dir" ] && mkdir -p "$_dst_dir"
 
-    createSoftLink "$_src_dir" "$_dst_dir" "msopgen"
     createSoftLink "$_src_dir" "$_dst_dir" "msopst"
 }
 

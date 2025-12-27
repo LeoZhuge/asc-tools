@@ -96,7 +96,6 @@ removeCanndevSoftLink() {
 
     [ ! -d "$_dst_dir" ] && return
 
-    removeSoftLink "$_dst_dir" "msopgen"
     removeSoftLink "$_dst_dir" "msopst"
 }
 
