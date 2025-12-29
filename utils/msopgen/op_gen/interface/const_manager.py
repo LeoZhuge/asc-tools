@@ -3,8 +3,21 @@
 """
 Function:
 This file mainly involves the common function.
-Copyright Information:
-Huawei Technologies Co., Ltd. All Rights Reserved © 2020
+# -------------------------------------------------------------------------
+# This file is part of the MindStudio project.
+# Copyright (c) 2025 Huawei Technologies Co.,Ltd.
+#
+# MindStudio is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#
+#          http://license.coscl.org.cn/MulanPSL2
+#
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+# -------------------------------------------------------------------------
 """
 
 
@@ -62,19 +75,19 @@ class ConstManager:
     MS_PROTO_PATH = "op_proto"
     
     OP_ASCENDC_CMAKE_PATH_LINUX = "./cmake/util/makeself"
-    OP_TEMPLATE_PATH_LINUX = "./tools/op_project_templates/op_project_tmpl"
-    OP_TEMPLATE_TBE_PATH_LINUX = "./tools/op_project_templates/tbe"
-    OP_TEMPLATE_AICPU_PATH_LINUX = "./tools/op_project_templates/cpukernel"
-    OP_TEMPLATE_ASCENDC_PATH_LINUX = "./tools/op_project_templates/ascendc/customize"
-    OP_TEMPLATE_ASCENDC_ACLNN_PATH_LINUX = "./tools/op_project_templates/ascendc/aclnn"
+    OP_TEMPLATE_PATH_LINUX = "tools/op_project_templates/op_project_tmpl"
+    OP_TEMPLATE_TBE_PATH_LINUX = "tools/op_project_templates/tbe"
+    OP_TEMPLATE_AICPU_PATH_LINUX = "tools/op_project_templates/cpukernel"
+    OP_TEMPLATE_ASCENDC_PATH_LINUX = "tools/op_project_templates/ascendc/customize"
+    OP_TEMPLATE_ASCENDC_ACLNN_PATH_LINUX = "tools/op_project_templates/ascendc/aclnn"
     OP_ASCENDC_CMAKE_MAKESELF_PATH_LINUX = "../customize/cmake/util/makeself"
 
     OP_ASCENDC_CMAKE_PATH_WINDOWS = r".\cmake\util\makeself"
-    OP_TEMPLATE_PATH_WINDOWS = r".\tools\op_project_templates\op_project_tmpl"
-    OP_TEMPLATE_TBE_PATH_WINDOWS = r".\tools\op_project_templates\tbe"
-    OP_TEMPLATE_AICPU_PATH_WINDOWS = r".\tools\op_project_templates\cpukernel"
-    OP_TEMPLATE_ASCENDC_PATH_WINDOWS = r".\tools\op_project_templates\ascendc\customize"
-    OP_TEMPLATE_ASCENDC_ACLNN_PATH_WINDOWS = r".\tools\op_project_templates\ascendc\aclnn"
+    OP_TEMPLATE_PATH_WINDOWS = r".\op_project_templates\op_project_tmpl"
+    OP_TEMPLATE_TBE_PATH_WINDOWS = r".\op_project_templates\tbe"
+    OP_TEMPLATE_AICPU_PATH_WINDOWS = r".\op_project_templates\cpukernel"
+    OP_TEMPLATE_ASCENDC_PATH_WINDOWS = r".\op_project_templates\ascendc\customize"
+    OP_TEMPLATE_ASCENDC_ACLNN_PATH_WINDOWS = r".\op_project_templates\ascendc\aclnn"
     OP_ASCENDC_CMAKE_MAKESELF_PATH_WINDOWS = r".\..\customize\cmake\util\makeself"
 
     OP_ASCENDC_CMAKE_PATH = (OP_ASCENDC_CMAKE_PATH_WINDOWS if platform.system() == 'Windows' 
