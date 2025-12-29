@@ -1,10 +1,24 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-# Copyright Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+# -------------------------------------------------------------------------
+# This file is part of the MindStudio project.
+# Copyright (c) 2025 Huawei Technologies Co.,Ltd.
+#
+# MindStudio is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#
+#          http://license.coscl.org.cn/MulanPSL2
+#
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+# -------------------------------------------------------------------------
 
 from .instr_execution_record import InstrExecutionRecord
-from op_gen.simulator.sim_const import DumpType
-from op_gen.simulator import utils
+from msopgen.simulator.sim_const import DumpType
+from msopgen.simulator import utils
 
 
 class ParseDump:
@@ -67,7 +81,7 @@ class ParseDump:
 
     def parse_dump_file(self, dump_file_path: str, dump_type: DumpType, core_id: str) -> list:
         import importlib
-        module_path = f"op_gen.simulator.{dump_type.value}_dump_parser"
+        module_path = f"msopgen.simulator.{dump_type.value}_dump_parser"
         parser_module = importlib.import_module(module_path, package="op_gen")
         class_name = f"{dump_type.name}Parser"
         dump_parser_class = getattr(parser_module, class_name)
