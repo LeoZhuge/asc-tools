@@ -9,7 +9,7 @@
 # ----------------------------------------------------------------------------------------------------------
 
 set(KIRIN_DOWNLOAD_SIM_PKG OFF)
-if(pvmodel_FOUND AND NOT FORCE_REBUILD_CANN_3RD)
+if(pvmodel_ascend910_FOUND)
     message(STATUS "pvmodel found in ${PVMODEL_PATH}")
 else()
     set(PVMODEL_NAME "pvmodel")
@@ -91,7 +91,10 @@ else()
         message("kirin simulator copy res ${kirin_cmd_res}")
     endif()
 
-    find_package(pvmodel MODULE)
+    find_package(pvmodel MODULE REQUIRED)
+    if (NOT pvmodel_ascend910_FOUND)
+        message(FATAL_ERROR "pvmodel not found, please check if the simulator is complete.")
+    endif()
 endif()
 
 if (NOT ENABLE_TAR)
