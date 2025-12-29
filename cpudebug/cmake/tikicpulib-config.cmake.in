@@ -9,7 +9,7 @@ set(PRODUCT_TYPE_LIST_M310PG_ mc61am21aa;mc61am21aa;mc61am21ab)
 set(PRODUCT_TYPE_LIST_C310_ ascend910_9599;Ascend910_9599;Ascend910_9589;Ascend910_9579;Ascend910_957b;Ascend910_957c;Ascend910_950z;Ascend910_958b;Ascend910_958a;Ascend910_957d;
                             ascend910_95a1;ascend910_95a2;ascend910_9591;ascend910_9592;ascend910_9595;ascend910_9596;ascend910_9581;ascend910_9582;ascend910_9583;ascend910_9584;
                             ascend910_9585;ascend910_9586;ascend910_9587;ascend910_9588;ascend910_9571;ascend910_9572;ascend910_9573;ascend910_9574;ascend910_9575;ascend910_9576;
-                            ascend910_9577;ascend910_9578)
+                            ascend910_9577;ascend910_9578;Ascend910_950x;Ascend910_950y)
 set(PRODUCT_TYPE_LIST_MC62_ mc62cm12aa;mc62cm12aa)
 set(PRODUCT_TYPE_LIST_KIRINX90_ kirinx90;KirinX90)
 set(PRODUCT_TYPE_LIST_KIRIN9030_ kirin9030;Kirin9030)
