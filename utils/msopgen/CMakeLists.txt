@@ -11,23 +11,20 @@ cmake_minimum_required(VERSION 3.16.0)
 project(msopgen)
 
 if(BUILD_OPEN_PROJECT)
-    set(MSOPGEN_BUILD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/util)
-    set(MSOPGEN_WHEEL_OUT ${MSOPGEN_BUILD_PATH}/build)
-    set(MSOPGEN_WHEEL_IMAGE op_gen-0.1-py3-none-any.whl)
-    set(MAKESELF_PATH ${CMAKE_CURRENT_SOURCE_DIR}/op_project_templates/ascendc/customize/cmake/util/makeself)
+    set(MSOPGEN_WHEEL_BUILD ${CMAKE_CURRENT_SOURCE_DIR}/build)
+    set(MSOPGEN_WHEEL_OUT ${CMAKE_CURRENT_SOURCE_DIR}/output)
+    set(MSOPGEN_WHEEL_IMAGE msopgen-1.0.0-py3-none-any.whl)
 
+    if (NOT DEFINED ASCEND_PYTHON_EXECUTABLE)
+        set(ASCEND_PYTHON_EXECUTABLE python3 CACHE STRING "")
+    endif()
     add_custom_target(${MSOPGEN_WHEEL_IMAGE} ALL
-        COMMAND mkdir -p ${MAKESELF_PATH}
         COMMAND rm -rf ${MSOPGEN_WHEEL_OUT}
-        COMMAND cd ${MSOPGEN_BUILD_PATH} && ./build_whl.sh ${HI_PYTHON}
-        COMMAND ${CMAKE_COMMAND} -E copy ${MSOPGEN_WHEEL_OUT}/${MSOPGEN_WHEEL_IMAGE} ${CMAKE_CURRENT_BINARY_DIR}
-        COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/COPYING ${MAKESELF_PATH}
-        COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/Makefile ${MAKESELF_PATH}
-        COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/makeself.1 ${MAKESELF_PATH}
-        COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/*.sh ${MAKESELF_PATH}
-        COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/README.md ${MAKESELF_PATH}
-        COMMAND ${CMAKE_COMMAND} -E copy ${CANN_3RD_LIB_PATH}/makeself/VERSION ${MAKESELF_PATH}
+        COMMAND rm -rf ${MSOPGEN_WHEEL_BUILD}
+        COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR} && ${ASCEND_PYTHON_EXECUTABLE} build.py
+        COMMAND ${CMAKE_COMMAND} -E copy ${MSOPGEN_WHEEL_OUT}/${MSOPGEN_WHEEL_IMAGE} ${CMAKE_CURRENT_BINARY_DIR}/
         COMMAND rm -rf ${MSOPGEN_WHEEL_OUT}
+        COMMAND rm -rf ${MSOPGEN_WHEEL_BUILD}
         COMMAND echo "${MSOPGEN_WHEEL_IMAGE} is ok!"
     )
 
@@ -42,11 +39,6 @@ if(BUILD_OPEN_PROJECT)
         PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE
     )
 
-    set(GEN_IR_XLSX_PATH ${CMAKE_CURRENT_SOURCE_DIR}/msopgen/template)
-    add_custom_target(operator_gen_ir_xlsx ALL
-        COMMAND mkdir -p ${GEN_IR_XLSX_PATH}
-        COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/op_gen/xlsx_template/Ascend_IR_Template.xlsx ${GEN_IR_XLSX_PATH}
-    )
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/msopgen
         OPTIONAL DESTINATION tools/
         FILE_PERMISSIONS OWNER_READ OWNER_WRITE GROUP_READ WORLD_READ
