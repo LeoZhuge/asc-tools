@@ -244,7 +244,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         -Wl,--no-as-needed
         mmpa
         c_sec
-        alog
+        unified_dlog
         pthread
         $<$<STREQUAL:${product_type},ascend910>:pvmodel_${product_type}>
         $<$<STREQUAL:${product_type},ascend310p>:pvmodel_${product_type}>

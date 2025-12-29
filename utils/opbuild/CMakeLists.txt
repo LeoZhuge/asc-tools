@@ -45,7 +45,7 @@ target_link_libraries(op_build PRIVATE
   graph_base
   register
   dl
-  alog
+  unified_dlog
   mmpa
   error_manager
 )

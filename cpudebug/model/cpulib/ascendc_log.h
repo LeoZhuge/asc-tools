@@ -14,7 +14,7 @@
  */
 #ifndef ASCENDC_MODULE_ASCENDC_LOG_H
 #define ASCENDC_MODULE_ASCENDC_LOG_H
-#include "alog_pub.h"
+#include "dlog_pub.h"
 #include "mmpa/mmpa_api.h"
 
 #define ASCENDC_MODULE_NAME static_cast<int32_t>(ASCENDCKERNEL)
@@ -32,49 +32,32 @@ enum class AscendCLogLevel {
 
 #define ASCENDC_LOG(level, format, ...) ASCENDC_LOG_##level(format, ##__VA_ARGS__)
 
-#define ASCENDC_LOG_ASCENDC_LOG_DEBUG(format, ...)                                                                     \
-    do {                                                                                                               \
-        if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_DEBUG) == 1) {                                               \
-            AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_DEBUG,                                               \
-                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
-                       mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
-        }                                                                                                              \
+#define ASCENDC_LOG_ASCENDC_LOG_DEBUG(format, ...)                                                                  \
+    do {                                                                                                            \
+        dlog_debug(ASCENDC_MODULE_NAME,                                                                             \
+                    " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
+                    mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
     } while (0)
 
-#define ASCENDC_LOG_ASCENDC_LOG_INFO(format, ...)                                                                      \
-    do {                                                                                                               \
-        if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_INFO) == 1) {                                                \
-            AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_INFO,                                                \
-                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
-                       mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
-        }                                                                                                              \
+#define ASCENDC_LOG_ASCENDC_LOG_INFO(format, ...)                                                                   \
+    do {                                                                                                            \
+        dlog_info(ASCENDC_MODULE_NAME,                                                                              \
+                    " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
+                    mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
     } while (0)
 
-#define ASCENDC_LOG_ASCENDC_LOG_WARN(format, ...)                                                                      \
-    do {                                                                                                               \
-        if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_WARN) == 1) {                                                \
-            AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_WARN,                                                \
-                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
-                       mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
-        }                                                                                                              \
+#define ASCENDC_LOG_ASCENDC_LOG_WARN(format, ...)                                                                   \
+    do {                                                                                                            \
+        dlog_warn(ASCENDC_MODULE_NAME,                                                                              \
+                    " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
+                    mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
     } while (0)
 
-#define ASCENDC_LOG_ASCENDC_LOG_ERROR(format, ...)                                                                     \
-    do {                                                                                                               \
-        if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_ERROR) == 1) {                                               \
-            AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_ERROR,                                               \
-                       " block_idx: %ld, core_type: %s %d %s:" format "\n", block_idx, GetStrCoreType().c_str(),       \
-                       mmGetTid(), __FUNCTION__, ##__VA_ARGS__);   \
-        }                                                                                                              \
-    } while (0)
-
-#define ASCENDC_LOG_ASCENDC_LOG_EVENT(format, ...)                                                                     \
-    do {                                                                                                               \
-        if (AlogCheckDebugLevel(ASCENDC_MODULE_NAME, DLOG_EVENT) == 1) {                                               \
-            AlogRecord(ASCENDC_MODULE_NAME, DLOG_TYPE_DEBUG, DLOG_EVENT,                                               \
-                       " block_idx: %ld, core_type: %s %d %s: " format "\n", block_idx, GetStrCoreType().c_str(),      \
-                       mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
-        }                                                                                                              \
+#define ASCENDC_LOG_ASCENDC_LOG_ERROR(format, ...)                                                                  \
+    do {                                                                                                            \
+        dlog_error(ASCENDC_MODULE_NAME,                                                                             \
+                    " block_idx: %ld, core_type: %s %d %s:" format "\n", block_idx, GetStrCoreType().c_str(),       \
+                    mmGetTid(), __FUNCTION__, ##__VA_ARGS__);                                                       \
     } while (0)
 
 } // namespace AscendC
