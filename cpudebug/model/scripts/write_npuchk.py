@@ -82,20 +82,6 @@ const char *get_pipe_name(pipe_t p) {
 }
 '''
 
-GET_SCALAR_BIT_API = '''
-template <typename T, typename U> constexpr __aicore__ inline U GetScalarBitcodeValue(T scalarValue)
-{
-    union ScalarBitcode {
-        __aicore__ ScalarBitcode() { }
-        T input;
-        U output;
-    } data;
-
-    data.input = scalarValue;
-    return static_cast<U>(data.output);
-}
-'''
-
 
 def load_cfg(jf):
     with open(jf, 'r') as fd:
@@ -116,8 +102,6 @@ def write_front():
               ' (0x40000 | (((uint64_t)(x)) - 4)) : (uint64_t)(x))')
     ln.append('namespace npuchk {')
     ln.append(GET_PNAME_API)
-    ln.append('\n')
-    ln.append(GET_SCALAR_BIT_API)
     ln.append('\n')
     return '\n'.join(ln)
 
@@ -289,10 +273,10 @@ def build_arg_value_map(conf, argpos, ats, attr):
         oldval = argval.get(vkey)
         sh = argcfg['conf'][1]
         if ats[ind] == 'float':
-            addval = '((uint64_t)ENCODE_{}((GetScalarBitcodeValue<float, uint32_t>({}))))'.format(
+            addval = '((uint64_t)ENCODE_{}(*(uint32_t *)(&{})))'.format(
                 argcfg['encode'], arg)
         elif ats[ind] == 'half':
-            addval = '((uint64_t)ENCODE_{}((GetScalarBitcodeValue<half, uint16_t>({}))))'.format(
+            addval = '((uint64_t)ENCODE_{}(*(uint16_t *)(&{})))'.format(
                 argcfg['encode'], arg)
         else:
             addval = '((uint64_t)ENCODE_{}({}))'.format(argcfg['encode'], arg)

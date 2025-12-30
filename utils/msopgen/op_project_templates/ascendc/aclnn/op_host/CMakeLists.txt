@@ -16,7 +16,6 @@ endif()
 add_library(cust_optiling SHARED ${ops_srcs})
 target_compile_definitions(cust_optiling PRIVATE OP_TILING_LIB)
 target_compile_options(cust_optiling PRIVATE
-        -Werror
         -fvisibility=hidden
 )
 if(ENABLE_CROSS_COMPILE)

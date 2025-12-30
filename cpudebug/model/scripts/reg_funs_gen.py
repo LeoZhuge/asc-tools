@@ -143,7 +143,7 @@ def gen_stub(fw, fid):
         fstr.append(f"namespace {ns} {{")
     fstr += [f"{ret} {fn}({build_args(args)}) {{",
             f"    typedef {ret} (*pf_{fn})({build_args(args)});",
-            f"    {ret} ret {{}};" if ret != 'void' else "",
+            f"    {ret} ret;" if ret != 'void' else "",
             f"    for (int i = INTRI_TYPE_MAX - 1; i >= 0; i--) {{",
             f"        pf_{fn} pfun = (pf_{fn})g_intri_funs[{fid}][i];",
             f"        if (nullptr != pfun) {{",

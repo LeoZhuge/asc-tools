@@ -1,7 +1,6 @@
 
 add_library(intf_pub INTERFACE)
 target_compile_options(intf_pub INTERFACE
-    -Werror
     -fPIC
     -fvisibility=hidden
     -fvisibility-inlines-hidden

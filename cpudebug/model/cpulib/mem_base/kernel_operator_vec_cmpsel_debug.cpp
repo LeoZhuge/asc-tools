@@ -107,7 +107,6 @@ void VcmpComputeCCE(std::string dataTypeStr, std::string cmpModeStr, void* src0,
     uint8_t dstBlockStride, uint8_t src0BlockStride, uint8_t src1BlockStride, uint8_t dstRepeatStride,
     uint8_t src0RepeatStride, uint8_t src1RepeatStride, uint32_t srcTypeSize)
 {
-    (void)srcTypeSize;
     ASSERT((srcTypeSize > 0) && "Invalid src datatype size!");
     ModelFactory& modelFactory = ModelFactory::Instance();
     modelFactory.SetSubCoreId(1);

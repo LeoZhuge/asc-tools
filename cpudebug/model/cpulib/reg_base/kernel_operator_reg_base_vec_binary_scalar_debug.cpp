@@ -60,7 +60,6 @@ void ScalarBinaryCompute(const std::string& intrName, const std::string& dataTyp
         val = static_cast<uint64_t>(scalar_u16);
     } else {
         error_t err = memcpy_s(&val, sizeof(val), &scalar, sizeof(scalar));
-        (void)err;
         ASSERT(err == EOK);
     }
     ArchiRegPairList sRegLists = {

@@ -2175,6 +2175,7 @@ void VgatherbCompute(T &dst, T1 *base, T2 offset)
     uint8_t snIndex = RANDOM_SREG_ID0;
     uint8_t vnIndex = 0;
     uint8_t vdIndex = 1;
+    uint8_t pgIndex = 0;
 
     encoding::VecVgatherbEncoding encoding(vnIndex, snIndex, vdIndex);
     uint64_t totalLen = TOTAL_UB_SIZE - srcAddr;

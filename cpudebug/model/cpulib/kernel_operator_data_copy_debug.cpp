@@ -894,7 +894,7 @@ void DataCopyAlignV2Compute(uint8_t type, uint8_t typeLen, void *dst, void *src,
     // in multi thread cases, gm write should be precise
     if (dstScope == PVMemScope::OUT) {
         uint8_t* dstPtr = reinterpret_cast<uint8_t*>(dst);
-        for (unsigned int i = 0; i < nBurst; ++i) {
+        for (int i = 0; i < nBurst; ++i) {
             modelFactory.GetOutput(readMemAddr + i * burstDstStride, dstScope,
                 static_cast<void*>(dstPtr + i *  burstDstStride), lenBurst);
         }
@@ -1196,7 +1196,6 @@ REGISTER_COPY_UBUF_TO_GM_ALIGN_V2_311(float, 0b10);
         uint32_t lenBurst, uint8_t leftPaddingCount, uint8_t rightPaddingCount, bool dataSelectBit,            \
         uint64_t burstSrcStride, uint32_t burstDstStride)            \
     {                                                                                                              \
-        (void)dataSelectBit;                                                                        \
         uint8_t typeLen = sizeof(DTYPE);                                                                           \
         DataCopyAlignV2Compute(pathValue, typeLen, dst, src, sid, burst_num, lenBurst, leftPaddingCount, rightPaddingCount,       \
             burstSrcStride, burstDstStride, PVMemScope::UB, PVMemScope::OUT, false, 0);                                                      \

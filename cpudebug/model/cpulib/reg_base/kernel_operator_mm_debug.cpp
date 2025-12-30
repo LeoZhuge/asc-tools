@@ -64,7 +64,6 @@ template <typename DstT, typename Src0T, typename Src1T> void CheckMmadDtype()
         std::is_same<Src1T, half>::value;
 #endif
 #endif
-    (void)res;
     ASSERT(res && "data type unsupported");
 }
 
@@ -1221,7 +1220,6 @@ const uint32_t MAX_U32_START_POS = 4294967295;
 
 void CheckLoad2DV2ParamL1ToDst(const LoadData2DParamsV2& intriParams)
 {
-    (void)intriParams;
     // u16
     ASSERT(MAX_U16_START_POS >= intriParams.mStartPosition);
     ASSERT(MAX_U16_START_POS >= intriParams.kStartPosition);
@@ -1238,7 +1236,6 @@ void CheckLoad2DV2ParamL1ToDst(const LoadData2DParamsV2& intriParams)
 
 void CheckLoad2DV2ParamOutToDst(const LoadData2DParamsV2& intriParams)
 {
-    (void)intriParams;
     // u32
     ASSERT(MAX_U32_START_POS >= intriParams.mStartPosition);
     ASSERT(MAX_U32_START_POS >= intriParams.kStartPosition);

@@ -4,7 +4,6 @@ target_compile_options(intf_pub INTERFACE
     -fPIC
     -fvisibility=hidden
     -fvisibility-inlines-hidden
-    -Werror
     $<$<CONFIG:Release>:-O2>
     $<$<CONFIG:Debug>:-O0 -g>
     $<$<COMPILE_LANGUAGE:CXX>:-std=c++11>

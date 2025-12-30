@@ -79,10 +79,6 @@ const std::map<std::string, uint32_t> CONV_REDUCE_XM_MAP {
 __aicore__ inline void CheckReduceIntriParam(const int32_t repeat, const int32_t srcBlkStride,
     const int32_t dstRepStride, const int32_t srcRepStride)
 {
-    (void)repeat;
-    (void)srcBlkStride;
-    (void)dstRepStride;
-    (void)srcRepStride;
     ASSERT(MAX_REPEAT_TIMES >= repeat);
     ASSERT(repeat >= MIN_REPEAT_TIMES);
     ASSERT(MAX_16BITS_STRIDE >= srcBlkStride);

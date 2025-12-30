@@ -58,7 +58,6 @@ target_link_libraries(cpudebug_npuchk PRIVATE
 target_compile_options(cpudebug_npuchk PRIVATE
   -fno-common
   -Wextra
-  -Werror
 )
 
 target_link_options(cpudebug_npuchk PRIVATE

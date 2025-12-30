@@ -80,6 +80,7 @@ void VusqzCompute(const std::string& intrName, const std::string& dataType,
 {
     ModelFactory& modelFactory = ModelFactory::Instance();
     std::string dtype = dataType.substr(7);
+    uint32_t srcIndex = 1;
     uint32_t pgIndex = 0;
     uint32_t dstIndex = 0;
     std::vector<uint8_t>& pregBuffer = modelFactory.GetPreg(pregIndex);
