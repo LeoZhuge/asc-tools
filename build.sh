@@ -13,7 +13,7 @@ set -e
 
 SUPPORTED_SHORT_OPTS=("h" "j" "t" "p")
 SUPPORTED_LONG_OPTS=(
-  "help" "cov" "cache" "pkg" "asan" "make_clean" "cann_3rd_lib_path" "test" "cann_path" "tar"  "build-type"
+  "help" "cov" "cache" "pkg" "asan" "make_clean" "cann_3rd_lib_path" "test" "cann_path" "tar"  "build-type" "cpp_utest" "python_utest"
 )
 
 CURRENT_DIR=$(dirname $(readlink -f ${BASH_SOURCE[0]}))
@@ -68,6 +68,8 @@ usage() {
         echo "    -t, --test           Build and run all unit tests"
         echo "    -p, --cann_path      Set the cann package installation directory, eg: /usr/local/Ascend/latest"
         echo "    -j                   Compile thread nums, default is 16, eg: -j 8"
+        echo "    --cpp_utest             Build and run the cpp part of unit tests"
+        echo "    --python_utest          Build and run the python part of unit tests"
         echo "    --cann_3rd_lib_path  Set the path for third-party library dependencies, eg: ./build"
         echo "    --cov                Enable code coverage for unit tests"
         echo "    --asan               Enable ASAN (address Sanitizer)"
@@ -98,6 +100,8 @@ usage() {
   echo "    -j                   Compile thread nums, default is 16, eg: -j 8"
   echo "    -t, --test           Build and run all unit tests"
   echo "    -p, --cann_path      Set the cann package installation directory, eg: /usr/local/Ascend/latest"
+  echo "    --cpp_utest           Build and run the cpp part of unit tests"
+  echo "    --python_utest        Build and run the python part of unit tests"
   echo "    --pkg                Compile run package"
   echo "    --tar                Compile tar package"
   echo "    --cann_3rd_lib_path  Set the path for third-party library dependencies, eg: ./build"
@@ -167,6 +171,8 @@ check_help_combinations() {
   for arg in "${arg[@]}"; do
     case "$arg" in
       -t|--test) has_test=true ;;
+      --cpp_utest) test_part="cpp_utest" ;;
+      --python_utest) test_part="python_utest" ;;
       --cov) has_cov=true ;;
       --pkg) has_pkg=true ;;
       --tar) has_tar=true ;;
@@ -189,10 +195,6 @@ check_help_combinations() {
     return 1
   fi
 
-  if [[ "$has_cov" == "true" && ("$has_test" != "true") ]]; then
-    log "[ERROR] --cov must be used with test(-t, --test)."
-    return 1
-  fi
   return 0
 }
 
@@ -229,6 +231,8 @@ check_param_with_help() {
         case "$prev_arg" in
           --pkg) SHOW_HELP="package" ;;
           -t|--test) SHOW_HELP="test" ;;
+          --cpp_utest) SHOW_HELP="utest" ;;
+          --python_utest) SHOW_HELP="utest" ;;
           --make_clean) SHOW_HELP="clean" ;;
         esac
       done
@@ -328,6 +332,13 @@ check_param_test_pkg_tar() {
   fi
 }
 
+check_param_test_part() {
+  if [[ "$TEST" == "all" && -n "$TEST_PART" ]]; then
+    log "[ERROR] --$TEST_PART cannot be used with test(-t, --test)."
+    exit 1
+  fi
+}
+
 set_options() {
   while [[ $# -gt 0 ]]; do
     case $1 in
@@ -351,6 +362,16 @@ set_options() {
     -t|--test)
       TEST="all"
       check_param_test_pkg_tar
+      shift
+      ;;
+    --cpp_utest)
+      TEST_PART="cpp_utest"
+      check_param_test_part
+      shift
+      ;;
+    --python_utest)
+      TEST_PART="python_utest"
+      check_param_test_part
       shift
       ;;
     --asan)
@@ -419,6 +440,16 @@ set_options() {
   done
 }
 
+function build_test_part() {
+  if [[ "$TEST_PART" == "cpp_utest" ]]; then
+    CUSTOM_OPTION="${CUSTOM_OPTION} -DTEST_MOD=cpp"
+  elif [[ "$TEST_PART" == "python_utest" ]]; then
+    CUSTOM_OPTION="${CUSTOM_OPTION} -DTEST_MOD=python"
+  fi
+  build_test
+  return 0
+}
+
 main() {
   check_param_with_help "$@"
   set_options "$@"
@@ -427,6 +458,11 @@ main() {
   clean
 
   if [ -n "${TEST}" ];then
+    CUSTOM_OPTION="${CUSTOM_OPTION} -DENABLE_TEST=ON -DTEST_MOD=all"
+    BUILD_TYPE="Debug"
+  fi
+
+  if [ -n "${TEST_PART}" ]; then
     CUSTOM_OPTION="${CUSTOM_OPTION} -DENABLE_TEST=ON"
     BUILD_TYPE="Debug"
   fi
@@ -458,8 +494,10 @@ main() {
 
   cd ${BUILD_DIR}
 
-  if [ -n "${TEST}" ];then
+  if [ -n "${TEST}" ]; then
     build_test
+  elif [ -n "$TEST_PART" ]; then
+    build_test_part
   else
     build_package
   fi
