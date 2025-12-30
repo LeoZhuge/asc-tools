@@ -41,6 +41,11 @@
 #ifndef __host_aicore__
 #define __host_aicore__ [host, aicore]
 #endif // __host_aicore__
+
+#ifndef __disable_kernel_type_autoinfer__
+#define __disable_kernel_type_autoinfer__
+#endif // __disable_kernel_type_autoinfer__
+
 #endif
 
 #if (__CCE__)

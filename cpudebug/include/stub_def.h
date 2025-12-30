@@ -60,6 +60,7 @@
 #define __simd_callee__
 #define __simd_vf__
 #define __no_simd_vf_fusion__
+#define __disable_kernel_type_autoinfer__
 #define LAUNCH_BOUND(x)
 #define ASCENDC_HOST_AICORE
 
