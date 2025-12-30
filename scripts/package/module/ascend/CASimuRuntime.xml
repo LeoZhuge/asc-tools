@@ -9,53 +9,41 @@
         <path value="$(TARGET_ENV)/simulator/Ascend310" chip="Ascend310"/>
         <path value="$(TARGET_ENV)/simulator/Ascend310/lib" chip="Ascend310"/>
         <path value="$(TARGET_ENV)/simulator/Ascend310/conf" chip="Ascend310"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910A" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910A/lib" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910A/conf" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910B" chip="Ascend910B"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910B/lib" chip="Ascend910B"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910B/conf" chip="Ascend910B"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910PremiumA" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910PremiumA/lib" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910PremiumA/conf" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910ProA" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910ProA/lib" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910ProA/conf" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910ProB" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910ProB/lib" chip="Ascend910"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910ProB/conf" chip="Ascend910"/>
+        <path value="$(TARGET_ENV)/simulator/dav_1001" chip="Ascend910" install_softlink="$(TARGET_ENV)/simulator/Ascend910A;$(TARGET_ENV)/simulator/Ascend910B;$(TARGET_ENV)/simulator/Ascend910PremiumA;$(TARGET_ENV)/simulator/Ascend910ProA;$(TARGET_ENV)/simulator/Ascend910ProB"/>
+        <path value="$(TARGET_ENV)/simulator/dav_1001/lib" chip="Ascend910"/>
+        <path value="$(TARGET_ENV)/simulator/dav_1001/conf" chip="Ascend910"/>
         <path value="$(TARGET_ENV)/simulator/Ascend610" chip="Ascend610"/>
         <path value="$(TARGET_ENV)/simulator/Ascend610/lib" chip="Ascend610"/>
         <path value="$(TARGET_ENV)/simulator/Ascend610/conf" chip="Ascend610"/>
-        <path value="$(TARGET_ENV)/simulator/BS9SX1AA" chip="BS9SX1AA"/>
-        <path value="$(TARGET_ENV)/simulator/BS9SX1AA/lib" chip="BS9SX1AA"/>
-        <path value="$(TARGET_ENV)/simulator/BS9SX1AA/conf" chip="BS9SX1AA"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend610Lite" chip="Ascend610Lite" install_softlink="$(TARGET_ENV)/simulator/BS9SX2AA;$(TARGET_ENV)/simulator/BS9SX2AB;$(TARGET_ENV)/simulator/MC61AM21AA;$(TARGET_ENV)/simulator/MC61AM21AB"/><path value="$(TARGET_ENV)/simulator/Ascend610Lite" chip="Ascend610Lite"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend610Lite/lib" chip="Ascend610Lite"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend310P1" chip="Ascend310P" install_softlink="$(TARGET_ENV)/simulator/Ascend310P2;$(TARGET_ENV)/simulator/Ascend310P3;$(TARGET_ENV)/simulator/Ascend310P4;$(TARGET_ENV)/simulator/Ascend310P5;$(TARGET_ENV)/simulator/Ascend310P7"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend310P1/lib" chip="Ascend310P"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend310P1/conf" chip="Ascend310P"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2102" chip="BS9SX1AA" install_softlink="$(TARGET_ENV)/simulator/BS9SX1AA"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2102/lib" chip="BS9SX1AA"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2102/conf" chip="BS9SX1AA"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3102" chip="Ascend610Lite" install_softlink="$(TARGET_ENV)/simulator/BS9SX2AA;$(TARGET_ENV)/simulator/BS9SX2AB;$(TARGET_ENV)/simulator/MC61AM21AA;$(TARGET_ENV)/simulator/MC61AM21AB;$(TARGET_ENV)/simulator/Ascend610Lite"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3102/lib" chip="Ascend610Lite"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2002" chip="Ascend310P" install_softlink="$(TARGET_ENV)/simulator/Ascend310P2;$(TARGET_ENV)/simulator/Ascend310P3;$(TARGET_ENV)/simulator/Ascend310P4;$(TARGET_ENV)/simulator/Ascend310P5;$(TARGET_ENV)/simulator/Ascend310P7;$(TARGET_ENV)/simulator/Ascend310P1"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2002/lib" chip="Ascend310P"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2002/conf" chip="Ascend310P"/>
         <path value="$(TARGET_ENV)/simulator/Ascend920A" chip="Ascend920A"/>
         <path value="$(TARGET_ENV)/simulator/Ascend920A/lib" chip="Ascend920A"/>
         <path value="$(TARGET_ENV)/simulator/Ascend920A/conf" chip="Ascend920A"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend310B1" chip="Ascend310B;AS31XM1" install_softlink="$(TARGET_ENV)/simulator/AS31XM1;$(TARGET_ENV)/simulator/Ascend310B2;$(TARGET_ENV)/simulator/Ascend310B3;$(TARGET_ENV)/simulator/Ascend310B4"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend310B1/lib" chip="Ascend310B;AS31XM1"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend310B1/conf" chip="Ascend310B;AS31XM1"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910B1" chip="Ascend910B;Ascend910_93" install_softlink="$(TARGET_ENV)/simulator/Ascend910B2;$(TARGET_ENV)/simulator/Ascend910B2C;$(TARGET_ENV)/simulator/Ascend910B3;$(TARGET_ENV)/simulator/Ascend910B4;$(TARGET_ENV)/simulator/Ascend910_9391;$(TARGET_ENV)/simulator/Ascend910_9392;$(TARGET_ENV)/simulator/Ascend910_9381;$(TARGET_ENV)/simulator/Ascend910_9382;$(TARGET_ENV)/simulator/Ascend910_9372;$(TARGET_ENV)/simulator/Ascend910_9362"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910B1/lib" chip="Ascend910B;Ascend910_93"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910B1/conf" chip="Ascend910B;Ascend910_93"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3002" chip="Ascend310B;AS31XM1" install_softlink="$(TARGET_ENV)/simulator/AS31XM1;$(TARGET_ENV)/simulator/Ascend310B2;$(TARGET_ENV)/simulator/Ascend310B3;$(TARGET_ENV)/simulator/Ascend310B4;$(TARGET_ENV)/simulator/Ascend310B1"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3002/lib" chip="Ascend310B;AS31XM1"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3002/conf" chip="Ascend310B;AS31XM1"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2201" chip="Ascend910B;Ascend910_93" install_softlink="$(TARGET_ENV)/simulator/Ascend910B1;$(TARGET_ENV)/simulator/Ascend910B2;$(TARGET_ENV)/simulator/Ascend910B2C;$(TARGET_ENV)/simulator/Ascend910B3;$(TARGET_ENV)/simulator/Ascend910B4;$(TARGET_ENV)/simulator/Ascend910_9391;$(TARGET_ENV)/simulator/Ascend910_9392;$(TARGET_ENV)/simulator/Ascend910_9381;$(TARGET_ENV)/simulator/Ascend910_9382;$(TARGET_ENV)/simulator/Ascend910_9372;$(TARGET_ENV)/simulator/Ascend910_9362"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2201/lib" chip="Ascend910B;Ascend910_93"/>
+        <path value="$(TARGET_ENV)/simulator/dav_2201/conf" chip="Ascend910B;Ascend910_93"/>
         <path value="$(TARGET_ENV)/simulator/ascend035" chip="Ascend035"/>
         <path value="$(TARGET_ENV)/simulator/ascend035/lib" chip="Ascend035"/>
         <path value="$(TARGET_ENV)/simulator/ascend035/conf" chip="Ascend035"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599" chip="Ascend910_9599" install_softlink="$(TARGET_ENV)/simulator/Ascend910_950x;$(TARGET_ENV)/simulator/Ascend910_950y;$(TARGET_ENV)/simulator/Ascend910_950z;$(TARGET_ENV)/simulator/Ascend910_957b;$(TARGET_ENV)/simulator/Ascend910_957c;$(TARGET_ENV)/simulator/Ascend910_957d;$(TARGET_ENV)/simulator/Ascend910_9589;$(TARGET_ENV)/simulator/Ascend910_958a;$(TARGET_ENV)/simulator/Ascend910_958b;$(TARGET_ENV)/simulator/Ascend910_9591;$(TARGET_ENV)/simulator/Ascend910_9592;$(TARGET_ENV)/simulator/Ascend910_9595;$(TARGET_ENV)/simulator/Ascend910_9596;$(TARGET_ENV)/simulator/Ascend910_9581;$(TARGET_ENV)/simulator/Ascend910_9582;$(TARGET_ENV)/simulator/Ascend910_9583;$(TARGET_ENV)/simulator/Ascend910_9584;$(TARGET_ENV)/simulator/Ascend910_9585;$(TARGET_ENV)/simulator/Ascend910_9586;$(TARGET_ENV)/simulator/Ascend910_9587;$(TARGET_ENV)/simulator/Ascend910_9588;$(TARGET_ENV)/simulator/Ascend910_9571;$(TARGET_ENV)/simulator/Ascend910_9572;$(TARGET_ENV)/simulator/Ascend910_9573;$(TARGET_ENV)/simulator/Ascend910_9574;$(TARGET_ENV)/simulator/Ascend910_9575;$(TARGET_ENV)/simulator/Ascend910_9576;$(TARGET_ENV)/simulator/Ascend910_9577;$(TARGET_ENV)/simulator/Ascend910_9578;$(TARGET_ENV)/simulator/Ascend910_95A1;$(TARGET_ENV)/simulator/Ascend910_95A2"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/lib" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/conf" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/log" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/log/ub_log" chip="Ascend910_9599"/>
-        <path value="$(TARGET_ENV)/simulator/MC62CM12AA" chip="MC62CM12AA"/>
-        <path value="$(TARGET_ENV)/simulator/MC62CM12AA/lib" chip="MC62CM12AA"/>
-        <path value="$(TARGET_ENV)/simulator/MC62CM12AA/conf" chip="MC62CM12AA"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3510" chip="Ascend910_9599" install_softlink="$(TARGET_ENV)/simulator/Ascend910_9599;$(TARGET_ENV)/simulator/Ascend910_950x;$(TARGET_ENV)/simulator/Ascend910_950y;$(TARGET_ENV)/simulator/Ascend910_950z;$(TARGET_ENV)/simulator/Ascend910_957b;$(TARGET_ENV)/simulator/Ascend910_957c;$(TARGET_ENV)/simulator/Ascend910_957d;$(TARGET_ENV)/simulator/Ascend910_9589;$(TARGET_ENV)/simulator/Ascend910_958a;$(TARGET_ENV)/simulator/Ascend910_958b;$(TARGET_ENV)/simulator/Ascend910_9591;$(TARGET_ENV)/simulator/Ascend910_9592;$(TARGET_ENV)/simulator/Ascend910_9595;$(TARGET_ENV)/simulator/Ascend910_9596;$(TARGET_ENV)/simulator/Ascend910_9581;$(TARGET_ENV)/simulator/Ascend910_9582;$(TARGET_ENV)/simulator/Ascend910_9583;$(TARGET_ENV)/simulator/Ascend910_9584;$(TARGET_ENV)/simulator/Ascend910_9585;$(TARGET_ENV)/simulator/Ascend910_9586;$(TARGET_ENV)/simulator/Ascend910_9587;$(TARGET_ENV)/simulator/Ascend910_9588;$(TARGET_ENV)/simulator/Ascend910_9571;$(TARGET_ENV)/simulator/Ascend910_9572;$(TARGET_ENV)/simulator/Ascend910_9573;$(TARGET_ENV)/simulator/Ascend910_9574;$(TARGET_ENV)/simulator/Ascend910_9575;$(TARGET_ENV)/simulator/Ascend910_9576;$(TARGET_ENV)/simulator/Ascend910_9577;$(TARGET_ENV)/simulator/Ascend910_9578;$(TARGET_ENV)/simulator/Ascend910_95A1;$(TARGET_ENV)/simulator/Ascend910_95A2"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3510/lib" chip="Ascend910_9599"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3510/conf" chip="Ascend910_9599"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3510/camodel" chip="Ascend910_9599"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3510/camodel/log" chip="Ascend910_9599"/>
+        <path value="$(TARGET_ENV)/simulator/dav_3510/camodel/log/ub_log" chip="Ascend910_9599"/>
+        <path value="$(TARGET_ENV)/simulator/dav_5102" chip="MC62CM12AA" install_softlink="$(TARGET_ENV)/simulator/MC62CM12AA"/>
+        <path value="$(TARGET_ENV)/simulator/dav_5102/lib" chip="MC62CM12AA"/>
+        <path value="$(TARGET_ENV)/simulator/dav_5102/conf" chip="MC62CM12AA"/>
         <path value="$(TARGET_ENV)/simulator/KirinX90" chip="KirinX90"/>
         <path value="$(TARGET_ENV)/simulator/KirinX90/lib" chip="KirinX90"/>
         <path value="$(TARGET_ENV)/simulator/Kirin9030" chip="Kirin9030"/>
@@ -104,7 +92,7 @@
         <file value="config.toml"/>
         <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend610/conf" install_path="$(TARGET_ENV)/simulator/Ascend610/conf"/>
     </file_info>
-    <file_info value="ascend610Lite_simulator" chip="Ascend610Lite" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend610Lite/lib" install_path="$(TARGET_ENV)/simulator/Ascend610Lite/lib">
+    <file_info value="ascend610Lite_simulator" chip="Ascend610Lite" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend610Lite/lib" install_path="$(TARGET_ENV)/simulator/dav_3102/lib">
         <file value="libpem_davinci.so" file_type="shared"/>
         <file value="Ascend610Lite_config.toml"/>
         <file value="Ascend610lite_hwts.toml"/>
@@ -118,7 +106,7 @@
         <file value="libnpu_drv_camodel.so" file_type="shared"/>
         <file value="libtik_profiling.so" file_type="shared"/>
     </file_info>
-    <file_info value="BS9SX1A_simulator" chip="BS9SX1AA" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/BS9SX1AA/lib" install_path="$(TARGET_ENV)/simulator/BS9SX1AA/lib">
+    <file_info value="BS9SX1A_simulator" chip="BS9SX1AA" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/BS9SX1AA/lib" install_path="$(TARGET_ENV)/simulator/dav_2102/lib">
         <file value="libcamodel.so" file_type="shared"/>
         <file value="lib_pvmodel.so" file_type="shared"/>
         <file value="libtsch.so" file_type="shared"/>
@@ -136,9 +124,9 @@
         <file value="config_pv_aicore_model_vec.toml"/>
         <file value="config_aicore_trace.toml"/>
         <file value="config.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/BS9SX1AA/conf" install_path="$(TARGET_ENV)/simulator/BS9SX1AA/conf"/>
+        <file value="release_config.json" dst_path="tools/simulator/lib64/BS9SX1AA/conf" install_path="$(TARGET_ENV)/simulator/dav_2102/conf"/>
     </file_info>
-    <file_info value="ascend310p_simulator" chip="Ascend310P" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend310P1/lib" install_path="$(TARGET_ENV)/simulator/Ascend310P1/lib">
+    <file_info value="ascend310p_simulator" chip="Ascend310P" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend310P1/lib" install_path="$(TARGET_ENV)/simulator/dav_2002/lib">
         <file value="libcamodel.so" file_type="shared"/>
         <file value="lib_pvmodel.so" file_type="shared"/>
         <file value="libtsch.so" file_type="shared"/>
@@ -157,29 +145,9 @@
         <file value="config_pv_aicore_model_vec.toml"/>
         <file value="config_aicore_trace.toml"/>
         <file value="config.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend310P1/conf" install_path="$(TARGET_ENV)/simulator/Ascend310P1/conf"/>
+        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend310P1/conf" install_path="$(TARGET_ENV)/simulator/dav_2002/conf"/>
     </file_info>
-    <file_info value="ascend910_simulator_a" chip="Ascend910" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910A/lib" install_path="$(TARGET_ENV)/simulator/Ascend910A/lib">
-        <file value="libcamodel.so" file_type="shared"/>
-        <file value="lib_pvmodel.so" file_type="shared"/>
-        <file value="libtsch.so" file_type="shared"/>
-        <file value="libtsch_camodel.so" file_type="shared"/>
-        <file value="libnpu_drv_pvmodel.so" file_type="shared"/>
-        <file value="libnpu_drv_camodel.so" file_type="shared"/>
-        <file value="libruntime_cmodel.so" file_type="shared"/>
-        <file value="libruntime_camodel.so" file_type="shared"/>
-        <file value="libtik_profiling.so" file_type="shared"/>
-        <file value="libtik_run_ops.so" file_type="shared"/>
-        <file value="libtik_run_pvmodel.so" file_type="shared"/>
-        <file value="ascend910_a/libpem_davinci.so" file_type="shared"/>
-        <file value="davinci_cloud.spec"/>
-        <file value="common.spec"/>
-        <file value="pem_config_cloud.toml"/>
-        <file value="config_pv_aicore_model.toml"/>
-        <file value="config.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend910A/conf" install_path="$(TARGET_ENV)/simulator/Ascend910A/conf"/>
-    </file_info>
-    <file_info value="ascend910_simulator_b" chip="Ascend910B" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910B/lib" install_path="$(TARGET_ENV)/simulator/Ascend910B/lib">
+    <file_info value="ascend910_simulator" chip="Ascend910" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910B/lib" install_path="$(TARGET_ENV)/simulator/dav_1001/lib">
         <file value="libcamodel.so" file_type="shared"/>
         <file value="lib_pvmodel.so" file_type="shared"/>
         <file value="libtsch.so" file_type="shared"/>
@@ -194,75 +162,15 @@
         <file value="ascend910_b/libpem_davinci.so" file_type="shared"/>
         <file value="davinci_cloud.spec"/>
         <file value="common.spec"/>
+        <file value="config_pv_aicore_model.toml"/>
+        <file value="config.toml"/>
         <file value="pem_config_cloud_B.toml"/>
-        <file value="config_pv_aicore_model.toml"/>
-        <file value="config.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend910B/conf" install_path="$(TARGET_ENV)/simulator/Ascend910B/conf"/>
-    </file_info>
-    <file_info value="ascend910_simulator_pre_a" chip="Ascend910" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910PremiumA/lib" install_path="$(TARGET_ENV)/simulator/Ascend910PremiumA/lib">
-        <file value="libcamodel.so" file_type="shared"/>
-        <file value="lib_pvmodel.so" file_type="shared"/>
-        <file value="libtsch.so" file_type="shared"/>
-        <file value="libtsch_camodel.so" file_type="shared"/>
-        <file value="libnpu_drv_pvmodel.so" file_type="shared"/>
-        <file value="libnpu_drv_camodel.so" file_type="shared"/>
-        <file value="libruntime_cmodel.so" file_type="shared"/>
-        <file value="libruntime_camodel.so" file_type="shared"/>
-        <file value="libtik_profiling.so" file_type="shared"/>
-        <file value="libtik_run_ops.so" file_type="shared"/>
-        <file value="libtik_run_pvmodel.so" file_type="shared"/>
-        <file value="ascend910_pre_a/libpem_davinci.so" file_type="shared"/>
-        <file value="davinci_cloud.spec"/>
-        <file value="common.spec"/>
-        <file value="pem_config_cloud_pre_A.toml"/>
-        <file value="config_pv_aicore_model.toml"/>
-        <file value="config.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend910PremiumA/conf" install_path="$(TARGET_ENV)/simulator/Ascend910PremiumA/conf"/>
-    </file_info>
-    <file_info value="ascend910_simulator_pro_a" chip="Ascend910" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910ProA/lib" install_path="$(TARGET_ENV)/simulator/Ascend910ProA/lib">
-        <file value="libcamodel.so" file_type="shared"/>
-        <file value="lib_pvmodel.so" file_type="shared"/>
-        <file value="libtsch.so" file_type="shared"/>
-        <file value="libtsch_camodel.so" file_type="shared"/>
-        <file value="libnpu_drv_pvmodel.so" file_type="shared"/>
-        <file value="libnpu_drv_camodel.so" file_type="shared"/>
-        <file value="libruntime_cmodel.so" file_type="shared"/>
-        <file value="libruntime_camodel.so" file_type="shared"/>
-        <file value="libtik_profiling.so" file_type="shared"/>
-        <file value="libtik_run_ops.so" file_type="shared"/>
-        <file value="libtik_run_pvmodel.so" file_type="shared"/>
-        <file value="ascend910_pro_a/libpem_davinci.so" file_type="shared"/>
-        <file value="davinci_cloud.spec"/>
-        <file value="common.spec"/>
-        <file value="pem_config_cloud_pro_A.toml"/>
-        <file value="config_pv_aicore_model.toml"/>
-        <file value="config.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend910ProA/conf" install_path="$(TARGET_ENV)/simulator/Ascend910ProA/conf"/>
-    </file_info>
-    <file_info value="ascend910_simulator_pro_b" chip="Ascend910" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910ProB/lib" install_path="$(TARGET_ENV)/simulator/Ascend910ProB/lib">
-        <file value="libcamodel.so" file_type="shared"/>
-        <file value="lib_pvmodel.so" file_type="shared"/>
-        <file value="libtsch.so" file_type="shared"/>
-        <file value="libtsch_camodel.so" file_type="shared"/>
-        <file value="libnpu_drv_pvmodel.so" file_type="shared"/>
-        <file value="libnpu_drv_camodel.so" file_type="shared"/>
-        <file value="libruntime_cmodel.so" file_type="shared"/>
-        <file value="libruntime_camodel.so" file_type="shared"/>
-        <file value="libtik_profiling.so" file_type="shared"/>
-        <file value="libtik_run_ops.so" file_type="shared"/>
-        <file value="libtik_run_pvmodel.so" file_type="shared"/>
-        <file value="ascend910_pro_b/libpem_davinci.so" file_type="shared"/>
-        <file value="davinci_cloud.spec"/>
-        <file value="common.spec"/>
-        <file value="pem_config_cloud_pro_B.toml"/>
-        <file value="config_pv_aicore_model.toml"/>
-        <file value="config.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend910ProB/conf" install_path="$(TARGET_ENV)/simulator/Ascend910ProB/conf"/>
+        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend910B/conf" install_path="$(TARGET_ENV)/simulator/dav_1001/conf"/>
     </file_info>
     <file_info value="ascend920_simulator_a" chip="Ascend920A" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend920A/lib" install_path="$(TARGET_ENV)/simulator/Ascend920A/lib">
         <file value="libruntime_camodel.so" file_type="shared"/>
     </file_info>
-    <file_info value="ascend310B_simulator" chip="Ascend310B;AS31XM1" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend310B1/lib" install_path="$(TARGET_ENV)/simulator/Ascend310B1/lib">
+    <file_info value="ascend310B_simulator" chip="Ascend310B;AS31XM1" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend310B1/lib" install_path="$(TARGET_ENV)/simulator/dav_3002/lib">
         <file value="libruntime_camodel.so" file_type="shared"/>
         <file value="libtik_profiling.so" file_type="shared" release_type="debug" optional="true"/>
         <file value="libtik_run_pvmodel.so" file_type="shared" release_type="debug" optional="true"/>
@@ -287,9 +195,9 @@
         <file value="stars/Ascend310B1_sim.toml"/>
         <file value="stars/Ascend310B1_model.toml"/>
         <file value="stars/Ascend310B1_ffts.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend310B1/conf" install_path="$(TARGET_ENV)/simulator/Ascend310B1/conf"/>
+        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend310B1/conf" install_path="$(TARGET_ENV)/simulator/dav_3002/conf"/>
     </file_info>
-    <file_info value="ascend910b1_simulator" chip="Ascend910B;Ascend910_93" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910B1/lib" install_path="$(TARGET_ENV)/simulator/Ascend910B1/lib">
+    <file_info value="ascend910b1_simulator" chip="Ascend910B;Ascend910_93" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910B1/lib" install_path="$(TARGET_ENV)/simulator/dav_2201/lib">
         <file value="libruntime_camodel.so" file_type="shared"/>
         <file value="libtik_profiling.so" file_type="shared" release_type="debug" optional="true"/>
         <file value="libtik_run_pvmodel.so" file_type="shared" release_type="debug" optional="true"/>
@@ -316,12 +224,12 @@
         <file value="mcu_latency.toml"/>
         <file value="Ascend910_93_pv.toml"/>
         <file value="pem_config_cloud.toml"/>
-        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend910B1/conf" install_path="$(TARGET_ENV)/simulator/Ascend910B1/conf"/>
+        <file value="release_config.json" dst_path="tools/simulator/lib64/Ascend910B1/conf" install_path="$(TARGET_ENV)/simulator/dav_2201/conf"/>
     </file_info>
     <file_info value="ascend035_simulator" chip="Ascend035" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/ascend035/lib" install_path="$(TARGET_ENV)/simulator/ascend035/lib">
         <file value="libpem_davinci.so" file_type="shared"/>
     </file_info>
-    <file_info value="ascend910_9599_simulator" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910_9599/lib" install_path="$(TARGET_ENV)/simulator/Ascend910_9599/lib" feature="op">
+    <file_info value="ascend910_9599_simulator" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/Ascend910_9599/lib" install_path="$(TARGET_ENV)/simulator/dav_3510/lib" feature="op">
         <file value="libruntime_camodel.so" file_type="shared"/>
         <file value="libruntime_cmodel.so" file_type="shared"/>
         <file value="libpem_davinci.so" file_type="shared"/>
@@ -349,7 +257,7 @@
         <file value="Ascend910_9599_stars_ffts_plus.toml"/>
         <file value="mcu_latency.toml"/>
     </file_info>
-    <file_info value="MC62CM12AA_simulator" chip="MC62CM12AA" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/MC62CM12AA/lib" install_path="$(TARGET_ENV)/simulator/MC62CM12AA/lib" feature="op">
+    <file_info value="MC62CM12AA_simulator" chip="MC62CM12AA" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/MC62CM12AA/lib" install_path="$(TARGET_ENV)/simulator/dav_5102/lib" feature="op">
         <file value="libpem_davinci.so" file_type="shared"/>
         <file value="1952_mini_config.toml"/>
         <file value="1952_lite_config.toml"/>
@@ -357,7 +265,7 @@
     </file_info>
 
     <!-- camodel v100 simulator -->
-    <file_info value="ascend910_9599_simulator_camodel" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/ascend910_9599" dst_path="tools/simulator/lib64/Ascend910_9599/camodel" install_path="$(TARGET_ENV)/simulator/Ascend910_9599/camodel" install_mod="440">
+    <file_info value="ascend910_9599_simulator_camodel" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/ascend910_9599" dst_path="tools/simulator/lib64/Ascend910_9599/camodel" install_path="$(TARGET_ENV)/simulator/dav_3510/camodel" install_mod="440">
         <file value="libAA.so" install_mod="440" file_type="shared"/>
         <file value="libAfifo.so" install_mod="440" file_type="shared"/>
         <file value="libaicpu.so" install_mod="440" file_type="shared"/>
@@ -411,8 +319,8 @@
         <file value="libUtility.so" install_mod="440" file_type="shared"/>
         <file value="run.csh" install_mod="440" file_type="shared"/>
         <file value="sim" install_mod="440" file_type="shared"/>
-        <file value="libnpu_drv_camodel.so" install_mod="440" file_type="shared"  install_softlink="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/libascend_hal.so"/>
-        <file value="libruntime_camodel.so" install_mod="440" file_type="shared"  install_softlink="$(TARGET_ENV)/simulator/Ascend910_9599/camodel/libruntime.so"/>
+        <file value="libnpu_drv_camodel.so" install_mod="440" file_type="shared"  install_softlink="$(TARGET_ENV)/simulator/dav_3510/camodel/libascend_hal.so"/>
+        <file value="libruntime_camodel.so" install_mod="440" file_type="shared"  install_softlink="$(TARGET_ENV)/simulator/dav_3510/camodel/libruntime.so"/>
     </file_info>
  
     <file_info value="ascend910_9599_cannsim" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/bin" dst_path="tools/simulator/bin" install_path="$(TARGET_ENV)/simulator/bin" install_mod="755">
