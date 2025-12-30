@@ -89,8 +89,45 @@
 该样例脚本基于Pytorch2.1、python3.9 运行。
 
 ### 1.编译算子工程
+1. **安装社区尝鲜版CANN toolkit包**
 
-运行此样例前，请参考[编译算子工程](../README.md#operatorcompile)完成前期准备。
+运行此样例前，请参考[编译算子工程](../README.md#operatorcompile)完成社区尝鲜版CANN toolkit包安装。
+
+2. **安装社区版CANN ops包（运行态依赖）**
+
+    NPU方式运行样例前必须安装本包。
+
+    根据产品型号和环境架构，下载对应`Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run`包，下载链接如下：
+
+    - Ascend 910B：[ops x86_64包](https://ascend.devcloud.huaweicloud.com/artifactory/cann-run/software/8.5.0-beta.1/x86_64/Ascend-cann-910b-ops_8.5.0-beta.1_linux-x86_64.run)、[ops aarch64包](https://ascend.devcloud.huaweicloud.com/artifactory/cann-run/software/8.5.0-beta.1/aarch64/Ascend-cann-910b-ops_8.5.0-beta.1_linux-aarch64.run)。
+    - Ascend 910C：[ops x86_64包](https://ascend.devcloud.huaweicloud.com/artifactory/cann-run/software/8.5.0-beta.1/x86_64/Ascend-cann-910_93-ops_8.5.0-beta.1_linux-x86_64.run)、[ops aarch64包](https://ascend.devcloud.huaweicloud.com/artifactory/cann-run/software/8.5.0-beta.1/aarch64/Ascend-cann-910_93-ops_8.5.0-beta.1_linux-aarch64.run)。
+
+    ```bash
+    # 确保安装包具有可执行权限
+    chmod +x Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run
+    # 安装命令
+    ./Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run --full --install-path=${install_path}
+    ```
+    - \$\{soc\_name\}：表示NPU型号名称，即\$\{soc\_version\}删除“ascend”后剩余的内容。
+    - \$\{install\_path\}：表示指定安装路径，需要与toolkit包安装在相同路径，默认安装在`/usr/local/Ascend`目录。
+
+3. **配置环境变量**
+
+- 默认路径，root用户安装
+
+    ```bash
+    source /usr/local/Ascend/cann/set_env.sh
+    ```
+
+- 默认路径，非root用户安装
+    ```bash
+    source $HOME/Ascend/cann/set_env.sh
+    ```
+
+- 指定路径安装
+    ```bash
+    source ${install_path}/cann/set_env.sh
+    ```
 
 ### 2.pytorch调用的方式调用样例运行
 
