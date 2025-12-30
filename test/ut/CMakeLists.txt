@@ -379,7 +379,6 @@ target_link_directories(ops_utest PRIVATE
 )
 
 target_link_libraries(ops_utest PRIVATE
-    # $<BUILD_INTERFACE:metadef_headers>
     -Wl,--no-as-needed
     c_sec graph graph_base register
     -Wl,--as-needed
@@ -434,7 +433,6 @@ target_link_directories(tikcpp_utest_opbuild PRIVATE
 
 target_link_libraries(tikcpp_utest_opbuild PRIVATE
     $<BUILD_INTERFACE:intf_llt_pub>
-    # $<BUILD_INTERFACE:metadef_headers>
     -Wl,--no-as-needed
     c_sec graph graph_base register dl
     -Wl,--as-needed

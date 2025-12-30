@@ -74,7 +74,7 @@ usage() {
     esac
   fi
 
-  echo "build script for asc-devkit repository"
+  echo "build script for asc-tools repository"
   echo "Usage: bash build.sh [OPTION]..."
   echo ""
   echo "    The following are all supported arguments:"
