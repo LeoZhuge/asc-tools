@@ -28,6 +28,7 @@ target_compile_options(${TARGET} PRIVATE
     -std=c++11
     -fvisibility-inlines-hidden
     -fvisibility=hidden
+    -Werror
 )
 target_link_libraries(${TARGET} PRIVATE
     -Wl,--whole-archive

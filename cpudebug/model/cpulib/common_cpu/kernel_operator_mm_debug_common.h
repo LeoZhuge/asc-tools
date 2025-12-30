@@ -54,6 +54,7 @@ const std::map<uint32_t, uint32_t> LOAD2DV2_PER_BLOCK_NUM_MAP = {
 
 inline void CheckLoadImageToLocalParams(const LoadImageToLocalParams& intriParams)
 {
+    (void)intriParams;
     ASSERT(MAX_LOADIMANG_L1_HORSIZE >= intriParams.horizSize);
     ASSERT(intriParams.horizSize >= MIN_LOADIMANG_L1_HORSIZE);
     ASSERT(MAX_LOADIMANG_L1_VERSIZE >= intriParams.vertSize);
@@ -76,6 +77,7 @@ inline void CheckLoadImageToLocalParams(const LoadImageToLocalParams& intriParam
 
 inline void CheckLoad2dParam(const LoadData2DParams& intriParams)
 {
+    (void)intriParams;
     ASSERT(MAX_LOAD2D_START_INDEX >= intriParams.startIndex);
     ASSERT(intriParams.startIndex >= MIN_LOAD2D_START_INDEX);
     ASSERT(MAX_REPEAT_TIMES >= intriParams.repeatTimes);
@@ -88,6 +90,8 @@ inline void CheckLoad2dParam(const LoadData2DParams& intriParams)
 
 inline void CheckBroadCastParam(const uint8_t blockCount, const uint8_t blockLen)
 {
+    (void)blockCount;
+    (void)blockLen;
     ASSERT(blockCount >= MIN_BLOCK_COUNT);
     ASSERT(blockLen >= MIN_BLOCK_LEN);
 }
@@ -95,6 +99,7 @@ inline void CheckBroadCastParam(const uint8_t blockCount, const uint8_t blockLen
 template <typename T>
 void CheckLoad3dV2Param(const LoadData3DParamsV2<T>& intriParams)
 {
+    (void)intriParams;
     for (int32_t i = 0; i < PAD_SIZE; ++i) {
         ASSERT(MAX_LOAD3D_PAD >= intriParams.padList[i]);
         ASSERT(intriParams.padList[i] >= MIN_LOAD3D_PAD);

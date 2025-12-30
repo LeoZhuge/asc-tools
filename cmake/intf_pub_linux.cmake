@@ -17,6 +17,7 @@ add_library(intf_pub INTERFACE)
 target_compile_options(intf_pub INTERFACE
   -Wall
   -fPIC
+  -Werror
   $<IF:$<VERSION_GREATER:${CMAKE_C_COMPILER_VERSION},4.8.5>,-fstack-protector-strong,-fstack-protector-all>
   $<$<COMPILE_LANGUAGE:CXX>:-std=c++14>
   $<$<BOOL:${ENABLE_GCOV}>:-fprofile-arcs -ftest-coverage>
@@ -47,6 +48,7 @@ add_library(intf_pub_cxx14 INTERFACE)
 target_compile_options(intf_pub_cxx14 INTERFACE
   -Wall
   -fPIC
+  -Werror
   $<IF:$<VERSION_GREATER:${CMAKE_C_COMPILER_VERSION},4.8.5>,-fstack-protector-strong,-fstack-protector-all>
   $<$<COMPILE_LANGUAGE:CXX>:-std=c++14>
 )
@@ -73,6 +75,7 @@ add_library(intf_pub_cxx17 INTERFACE)
 target_compile_options(intf_pub_cxx17 INTERFACE
     -Wall
     -fPIC
+    -Werror
     $<IF:$<VERSION_GREATER:${CMAKE_C_COMPILER_VERSION},4.8.5>,-fstack-protector-strong,-fstack-protector-all>
     $<$<COMPILE_LANGUAGE:CXX>:-std=c++17>
 )
@@ -96,6 +99,7 @@ add_library(intf_pub_aicpu INTERFACE)
 target_compile_options(intf_pub_aicpu INTERFACE
   -Wall
   -fPIC
+  -Werror
   $<IF:$<VERSION_GREATER:${CMAKE_C_COMPILER_VERSION},4.8.5>,-fstack-protector-strong,-fstack-protector-all>
   $<$<COMPILE_LANGUAGE:CXX>:-std=c++11>
 )

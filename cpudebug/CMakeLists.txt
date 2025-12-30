@@ -120,6 +120,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<INSTALL_INTERFACE:../../compiler/ascendc/include/highlevel_api/lib/matmul>
     $<INSTALL_INTERFACE:../../include/base>)
   target_compile_options(tikicpulib_${product_type} INTERFACE
+    -Werror
     $<INSTALL_INTERFACE:-std=c++17>
   )
   add_library(tikicpulib::${product_type} ALIAS tikicpulib_${product_type})

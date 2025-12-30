@@ -223,6 +223,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         -Wno-reorder
         -fstack-protector-strong
         -D_FORTIFY_SOURCE=2
+        -Wno-format-extra-args
     )
 
     target_compile_definitions(cpudebug_${product_type} PRIVATE

@@ -15,6 +15,7 @@ add_library(cust_op_proto SHARED
 target_compile_definitions(cust_op_proto PRIVATE OP_PROTO_LIB)
 target_compile_options(cust_op_proto PRIVATE
         -fvisibility=hidden
+        -Werror
 )
 if(ENABLE_CROSS_COMPILE)
     target_link_directories(cust_op_proto PRIVATE
@@ -43,6 +44,7 @@ endif()
 target_compile_definitions(cust_optiling PRIVATE OP_TILING_LIB)
 target_compile_options(cust_optiling PRIVATE
         -fvisibility=hidden
+        -Werror
 )
 if(ENABLE_CROSS_COMPILE)
     target_link_directories(cust_optiling PRIVATE
@@ -75,7 +77,7 @@ else()
         GENERATED TRUE
     )
     add_library(cust_opapi_obj OBJECT ${aclnn_src} ${GENERATED_SOURCE})
-    target_compile_options(cust_opapi_obj PRIVATE -DLOG_CPP)
+    target_compile_options(cust_opapi_obj PRIVATE -DLOG_CPP -Werror)
     target_compile_definitions(cust_opapi_obj PRIVATE ACLNN_WITH_BINARY)
     if(ENABLE_CROSS_COMPILE)
         target_link_directories(cust_opapi_obj PRIVATE
@@ -96,6 +98,7 @@ else()
     )
     target_compile_options(cust_opapi_obj PRIVATE
                         -fvisibility=hidden
+                        -Werror
     )
     add_dependencies(cust_opapi_obj ascend_opregistry)
     add_library(cust_op_proto_obj OBJECT
@@ -106,6 +109,7 @@ else()
     target_compile_definitions(cust_op_proto_obj PRIVATE OP_PROTO_LIB)
     target_compile_options(cust_op_proto_obj PRIVATE
                            -fvisibility=hidden
+                           -Werror
     )
     if(ENABLE_CROSS_COMPILE)
         target_link_directories(cust_op_proto_obj PRIVATE
@@ -126,6 +130,7 @@ else()
     target_compile_definitions(cust_optiling_obj PRIVATE OP_TILING_LIB)
     target_compile_options(cust_optiling_obj PRIVATE
                            -fvisibility=hidden
+                           -Werror
     )
     if(ENABLE_CROSS_COMPILE)
         target_link_directories(cust_optiling_obj PRIVATE

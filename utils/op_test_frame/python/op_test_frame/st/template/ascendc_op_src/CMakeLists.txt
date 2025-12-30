@@ -88,6 +88,7 @@ target_link_libraries(${smoke_testcase}_cpu PRIVATE
 
 target_compile_options(${smoke_testcase}_cpu PRIVATE
     -g
+    -Werror
 )
 
 set_target_properties(${smoke_testcase}_cpu PROPERTIES
