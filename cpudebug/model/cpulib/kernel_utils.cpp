@@ -1109,6 +1109,17 @@ void set_st_atomic_cfg(uint64_t config)
     ASCENDC_LOG(ASCENDC_LOG_DEBUG, "set_st_atomic_cfg();");
 }
 
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 3101)
+void set_st_atomic_cfg(bisheng::cce::atomic_type_t type, bisheng::cce::atomic_op_t op)
+{
+    constexpr uint64_t atomicOpBits = 4;
+    uint64_t stAtomic = ((static_cast<uint64_t>(op) << atomicOpBits) | (static_cast<uint64_t>(type)));
+    SPRRegPairList sprRegPairList {{ "ST_ATOMIC_CFG", stAtomic }};
+    AscendC::ModelFactory::Instance().SetSPRRegisters(sprRegPairList);
+    ASCENDC_LOG(ASCENDC_LOG_DEBUG, "bisheng::cce::set_st_atomic_cfg();");
+}
+#endif
+
 void set_st_atomic_cfg(atomic_type_t type, atomic_op_t op)
 {
     constexpr uint64_t atomicOpBits = 4;

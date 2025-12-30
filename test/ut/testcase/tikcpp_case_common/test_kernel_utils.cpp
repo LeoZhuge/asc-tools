@@ -380,7 +380,8 @@ TEST_F(ModelRegisterTestC310, TestRegistersC310)
     AscendC::bisheng::cce::set_padding(sprPaddingS16);
     AscendC::bisheng::cce::set_padding(sprPaddingHalf);
     AscendC::bisheng::cce::set_padding(sprPadding);
-    AscendC::bisheng::cce::set_st_atomic_cfg(atomic_type_t::ATOMIC_F16, atomic_op_t::ATOMIC_SUM);
+    AscendC::bisheng::cce::set_st_atomic_cfg(AscendC::bisheng::cce::atomic_type_t::ATOMIC_F16,
+        AscendC::bisheng::cce::atomic_op_t::ATOMIC_SUM);
     AscendC::bisheng::cce::dc_preload(address, offset);
     AscendC::bisheng::cce::dc_preload(address, offset1);
     AscendC::bisheng::cce::preload(address, prefetchLen);
@@ -397,7 +398,7 @@ TEST_F(ModelRegisterTestC310, TestRegistersC310)
     AscendC::bisheng::cce::set_ctrl(xnVal);
     AscendC::bisheng::cce::set_quant_pre(xnVal);
     AscendC::bisheng::cce::pipe_barrier(pipe_t::PIPE_S);
-    AscendC::bisheng::cce::set_flag(pipe_t::PIPE_S, pipe_t::PIPE_V, event_t::EVENT_ID0);
+    AscendC::bisheng::cce::set_flag(pipe_t::PIPE_S, pipe_t::PIPE_V, AscendC::bisheng::cce::event_t::EVENT_ID0);
     AscendC::bisheng::cce::wait_flag(pipe_t::PIPE_S, pipe_t::PIPE_V, xnVal);
     ModelFactory& modelFactory = ModelFactory::Instance();
     int64_t stAtomic = AscendC::bisheng::cce::get_st_atomic_cfg();

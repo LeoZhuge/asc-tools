@@ -672,8 +672,6 @@ REGISTER_COPY_MATRIX_CC_TO_GM_EXT(int8_t, int32_t);
 REGISTER_COPY_MATRIX_CC_TO_GM_EXT(uint8_t, int32_t);
 #endif
 
-
-
 #define REGISTER_COPY_MATRIX_CC_TO_UB(DST_TYPE, SRC_TYPE)                                                              \
     void copy_matrix_cc_to_ub(__ubuf__ DST_TYPE* dst, __cc__ SRC_TYPE* src, uint8_t sid, uint16_t nSize,               \
         uint16_t mSize, uint32_t dstStrideDstD, uint16_t srcStride, uint8_t clipReluPre, uint8_t unitFlagMode,         \

@@ -53,7 +53,7 @@ def write_func(fconf, enum_arch_ns_map, ns_list=None):
         ats_copy = copy.deepcopy(ats)
         for idx, at in enumerate(ats_copy):
             if at in enum_arch_ns_map:
-                ats_copy[idx] = f'{enum_arch_ns_map[at]}::{at}'
+                ats_copy[idx] = f'{at}'
         result = '{} {}({});'.format(ret, fn, build_args(ats_copy, ans))
     else:
         result = '{} {}({});'.format(ret, fn, build_args(ats, ans))
