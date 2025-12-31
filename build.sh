@@ -26,7 +26,7 @@ CUSTOM_OPTION="-DCMAKE_INSTALL_PREFIX=${OUTPUT_DIR} -DBUILD_OPEN_PROJECT=ON -DCM
 CANN_3RD_LIB_PATH=${CURRENT_DIR}/third_party
 DEPS_FILE_PATH=${CURRENT_DIR}/third_party
 
-dotted_line="----------------------------------------------------------------"
+dotted_line="--------------------------"
 
 usage() {
   local specific_help="$1"
