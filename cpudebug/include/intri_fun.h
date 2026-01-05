@@ -18,7 +18,7 @@
 #include "stub_def.h"
 #include "stub_fun.h"
 
-#define INTRI_FUN_NUM 6658
+#define INTRI_FUN_NUM 6661
 
 typedef enum {
     INTRI_TYPE_CPU = 0,
