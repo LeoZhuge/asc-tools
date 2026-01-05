@@ -424,11 +424,13 @@ set_options() {
     --build-type=*)
       IS_BUILD="true"
       BUILD_TYPE="${1#*=}"
+      check_param_test_pkg_tar
       shift
       ;;
     --build-type)
       IS_BUILD="true"
       BUILD_TYPE="$2"
+      check_param_test_pkg_tar
       shift 2
       ;;
     *)

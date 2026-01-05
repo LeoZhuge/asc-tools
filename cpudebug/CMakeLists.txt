@@ -128,8 +128,13 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
 endforeach()
 
 if (ENABLE_TAR)
+  gen_ut_stubs(tar_ut_stub ${CMAKE_CURRENT_SOURCE_DIR}/model/scripts/cce_intri.json
+    ${CPULIB_GEN_DIR}/stub_fun_ut.h)
+  add_dependencies(tar_stub tar_ut_stub)
+
   install(FILES
     ${CPULIB_GEN_DIR}/stub_fun.h
+    ${CPULIB_GEN_DIR}/stub_fun_ut.h
     DESTINATION lib/include OPTIONAL
   )
   install(FILES

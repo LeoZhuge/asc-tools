@@ -19,6 +19,11 @@ function(gen_stubs target config stub_h)
   gen_cmd_common(${target} "${CPULIB_SRC_DIR}/model/scripts/write_stub.py" ${config} ${stub_h})
 endfunction()
 
+# generate stub header file required for ut.
+function(gen_ut_stubs target config stub_h)
+  gen_cmd_common(${target} "${CPULIB_SRC_DIR}/model/scripts/write_stub.py" ${config} "${stub_h};AscendC")
+endfunction()
+
 function(gen_intris target config func fmtc)
   gen_cmd_common(${target} "${CPULIB_SRC_DIR}/model/scripts/reg_funs_gen.py" ${config} "${func};${fmtc}")
 endfunction()
