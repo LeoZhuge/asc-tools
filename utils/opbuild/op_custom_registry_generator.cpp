@@ -407,7 +407,7 @@ void OpCustomGenerator::OpCustomGenHead(std::ofstream& outfile) const
     outfile << "#include \"graph/operator_reg.h\"\n";
     outfile << "#include \"register/op_lib_register.h\"\n";
     outfile << "#include \"register/op_impl_registry.h\"\n";
-    outfile << "#include \"base/dlog_pub.h\"\n\n";
+    outfile << "#include \"../pkg_inc/base/dlog_pub.h\"\n\n";
 }
 
 opbuild::Status OpCustomGenerator::GenerateCode(void)
