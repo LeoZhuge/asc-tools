@@ -18,7 +18,7 @@
 #include "stub_def.h"
 #include "stub_fun.h"
 
-#define INTRI_FMT_NUM 6661
+#define INTRI_FMT_NUM 6665
 
 struct IntriFmt {
     int32_t fid;
