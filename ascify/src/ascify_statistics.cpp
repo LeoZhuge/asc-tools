@@ -164,7 +164,7 @@ int StatCounter::getConvSum() {
 void StatCounter::print(std::ostream *csv, llvm::raw_ostream *printOut, const std::string &prefix) {
   for (int i = 0; i < NUM_CONV_TYPES; ++i) {
     if (convTypeCounters[i] > 0) {
-      conditionalPrint(csv, printOut, "\n" + prefix + "CUDA ref type:Count\n", prefix + " refs by type:\n");
+      conditionalPrint(csv, printOut, "\n" + prefix + " CUDA ref type:Count\n", prefix + " refs by type:\n");
       break;
     }
   }
@@ -175,7 +175,7 @@ void StatCounter::print(std::ostream *csv, llvm::raw_ostream *printOut, const st
   }
   for (int i = 0; i < NUM_API_TYPES; ++i) {
     if (apiCounters[i] > 0) {
-      conditionalPrint(csv, printOut, "\n" + prefix + "CUDA API:Count\n", prefix + " refs by API:\n");
+      conditionalPrint(csv, printOut, "\n" + prefix + " CUDA API:Count\n", prefix + " refs by API:\n");
       break;
     }
   }
@@ -185,7 +185,7 @@ void StatCounter::print(std::ostream *csv, llvm::raw_ostream *printOut, const st
     }
   }
   if (counters.size() > 0) {
-    conditionalPrint(csv, printOut, "\n" + prefix + "CUDA ref name:Count:line\n", prefix + " refs by names:\n");
+    conditionalPrint(csv, printOut, "\n" + prefix + " CUDA ref name:Count:line\n", prefix + " refs by names:\n");
     for (const auto &it : counters) {
       std::set<unsigned int> lineSet = lineMap[it.first];
       printStatLine(csv, printOut, it.first, it.second, lineSet);

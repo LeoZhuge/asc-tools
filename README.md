@@ -20,6 +20,9 @@ Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architect
 
     show_kernel_debug_data工具用于离线解析通过AscendC::DumpTensor/AscendC::print接口保存的Kernel侧算子调试信息。
 
+- **ascify**  
+  ascify工具致力于解决跨平台开发中的核心挑战：让基于GPU平台（CUDA）开发的代码，能够以尽可能小的修改成本，高效迁移到 NPU 平台上运行，真正实现“一次编写，多处运行”的开发愿景。
+
 ## 🔍目录结构说明
 
 本代码仓目录结构如下: 
