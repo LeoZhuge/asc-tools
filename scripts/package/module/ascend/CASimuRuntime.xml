@@ -323,8 +323,11 @@
         <file value="libruntime_camodel.so" install_mod="440" file_type="shared"  install_softlink="$(TARGET_ENV)/simulator/dav_3510/camodel/libruntime.so"/>
     </file_info>
  
-    <file_info value="ascend910_9599_cannsim" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/bin" dst_path="tools/simulator/bin" install_path="$(TARGET_ENV)/simulator/bin" install_mod="755">
+    <!-- <file_info value="ascend910_9599_cannsim" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/bin" dst_path="tools/simulator/bin" install_path="$(TARGET_ENV)/simulator/bin" install_mod="755">
         <file value="cannsim" install_softlink="$(TARGET_ENV)/bin/cannsim"/>
+    </file_info> -->
+    <file_info value="ascend910_9599_cannsim" chip="Ascend910_9599" copy_type="delivery" src_path="lib/host/bin" dst_path="tools/simulator/bin" install_path="$(TARGET_ENV)/simulator/bin" install_mod="755">
+        <file value="cannsim-0.1.0-py3-none-any.whl"/>
     </file_info>
 
     <file_info value="KirinX90_simulator" chip="KirinX90" copy_type="delivery" src_path="lib/host" install_mod="440" dst_path="tools/simulator/lib64/KirinX90/lib" install_path="$(TARGET_ENV)/simulator/KirinX90/lib" feature="op">

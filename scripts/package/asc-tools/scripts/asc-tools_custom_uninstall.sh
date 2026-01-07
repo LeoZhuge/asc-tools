@@ -182,6 +182,9 @@ uninstallAllPython() {
     whlUninstallPackage msobjdump ${install_path}/python/site-packages
     [ $? -ne 0 ] && return 1
 
+    whlUninstallPackage cannsim ${install_path}/python/site-packages
+    [ $? -ne 0 ] && return 1
+
     whlUninstallPackage show_kernel_debug_data ${install_path}/python/site-packages
     [ $? -ne 0 ] && return 1
     return 0
