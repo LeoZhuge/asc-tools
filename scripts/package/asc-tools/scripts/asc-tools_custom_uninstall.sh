@@ -136,7 +136,7 @@ whlUninstallPackage() {
 }
 
 uninstallOpPython() {
-    local module_arr_=(op_ut_run op_ut_helper msopst msopst.ini)
+    local module_arr_=(op_ut_run op_ut_helper msopst cannsim msopst.ini)
     removePythonLocalBin ${install_path}/python/site-packages ${module_arr_[@]}
     [ $? -ne 0 ] && return 1
 
@@ -279,5 +279,6 @@ uninstallPython
 
 removeSoftLink "${install_path}/${PLT_ARCH}-linux/bin/" "msopgen"
 removeSoftLink "${install_path}/${PLT_ARCH}-linux/bin/" "msopst"
+removeSoftLink "${install_path}/${PLT_ARCH}-linux/bin/" "cannsim"
 
 exit 0
