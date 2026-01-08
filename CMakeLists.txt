@@ -20,6 +20,8 @@ else()
 endif()
 
 set(KIRIN_BUILD_CPU_DEBUG OFF)
+set(CMAKE_C_FLAGS_RELEASE "")
+set(CMAKE_CXX_FLAGS_RELEASE "")
 
 find_program(CCACHE_PROGRAM ccache)
 if(CCACHE_PROGRAM)
