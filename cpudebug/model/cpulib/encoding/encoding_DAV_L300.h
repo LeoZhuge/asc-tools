@@ -644,7 +644,7 @@ struct FixL0cToDstEncodingV300Gen {
           c0PadEn(c0PadEN),
           postWinoEn(winoPostEN),
           xtReserved1(0b000)
-    {}
+    { (void)dstPos; }
 };
 
 struct FixL1ToFbEncoding {

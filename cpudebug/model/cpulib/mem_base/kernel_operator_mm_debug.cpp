@@ -24,6 +24,7 @@ bool g_biasConvFlag = false;
 template <typename T>
 void CheckLoad3dV1Param(const LoadData3DParamsV1<T>& intriParams)
 {
+    (void)intriParams;
     for (int32_t i = 0; i < PAD_SIZE; ++i) {
         ASSERT(MAX_LOAD3D_PAD >= intriParams.padList[i]);
         ASSERT(intriParams.padList[i] >= MIN_LOAD3D_PAD);

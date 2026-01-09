@@ -36,6 +36,7 @@ int32_t CountBit1(uint32_t num)
 
 __aicore__ inline void CheckMrgSort4Param(const MrgSort4Info& intriParams)
 {
+    (void)intriParams;
     for (int32_t i = 0; i < MRG_SORT_ELEMENT_LEN; ++i) {
         ASSERT(MAX_SORT_ELE_LEN >= intriParams.elementLengths[i]);
         ASSERT(intriParams.elementLengths[i] >= AscendC::MIN_SORT_ELE_LEN);
@@ -47,6 +48,7 @@ __aicore__ inline void CheckMrgSort4Param(const MrgSort4Info& intriParams)
 
 __aicore__ inline void CheckRpSort16Param(const int32_t repeat)
 {
+    (void)repeat;
     ASSERT(MAX_REPEAT_TIMES >= repeat);
     ASSERT(repeat >= MIN_REPEAT_TIMES);
 }

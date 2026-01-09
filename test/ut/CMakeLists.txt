@@ -300,6 +300,8 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
     target_compile_options(asctools_datafunc_utest_${product_type} PRIVATE
         -g
         -fno-access-control
+        -Werror
+        -Wno-unused-function
     )
 
     target_link_libraries(asctools_datafunc_utest_${product_type} PRIVATE
@@ -490,6 +492,8 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
     target_compile_options(tikicpulib_utest_${product_type} PRIVATE
         -g
         -fno-access-control
+        -Werror
+        -Wno-unused-function
     )
 
     target_link_libraries(tikicpulib_utest_${product_type} PRIVATE
@@ -561,6 +565,7 @@ target_compile_definitions(asctools_utest_opbuild PRIVATE
 target_compile_options(asctools_utest_opbuild PRIVATE
     -g
     -Werror
+    -Wno-unused-function
 )
 
 target_include_directories(asctools_utest_opbuild PRIVATE

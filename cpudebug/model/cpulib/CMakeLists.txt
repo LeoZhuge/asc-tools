@@ -215,6 +215,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
 
     target_compile_options(cpudebug_${product_type} PRIVATE
         -Wextra
+        -Werror
         -Wfloat-equal
         -fPIC
         -fstack-protector-all
@@ -223,6 +224,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
         -Wno-reorder
         -fstack-protector-strong
         -D_FORTIFY_SOURCE=2
+        -Wno-format-extra-args
+        -Wno-unused-function
     )
 
     target_compile_definitions(cpudebug_${product_type} PRIVATE
