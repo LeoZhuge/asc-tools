@@ -44,15 +44,9 @@ unset(_cmake_targets_defined)
 unset(_cmake_targets_not_defined)
 unset(_cmake_expected_targets)
 
-if(ENABLE_TEST)
-    set(_mmpa_path_suffixes experiment)
-else()
-    set(_mmpa_path_suffixes "")
-endif()
-
 find_path(_INCLUDE_DIR
     NAMES mmpa/mmpa_api.h
-    PATH_SUFFIXES ${_mmpa_path_suffixes}
+    PATH_SUFFIXES pkg_inc
     NO_CMAKE_SYSTEM_PATH
     NO_CMAKE_FIND_ROOT_PATH)
 
