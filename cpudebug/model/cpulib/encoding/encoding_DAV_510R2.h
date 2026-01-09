@@ -291,10 +291,10 @@ public:
     };
 
     const std::map<std::string, uint8_t> vcvtFF2DataTypeMap{
-        {"bf162f4e2m1", 0b100},
-        {"bf162f4e1m2", 0b101},
-        {"f4e2m12bf16", 0b000},
-        {"f4e1m22bf16", 0b001},
+        {"bf162f4e2m1x2", 0b100},
+        {"bf162f4e1m2x2", 0b101},
+        {"f4e2m1x22bf16", 0b000},
+        {"f4e1m2x22bf16", 0b001},
     };
 
     const std::map<std::string, uint8_t> vcvtIFDataTypeMap{
