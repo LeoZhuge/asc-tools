@@ -2,20 +2,20 @@
 ## 概述
 ascify工具致力于解决跨平台开发中的核心挑战：让基于GPU平台（CUDA）开发的代码，能够以尽可能小的修改成本，高效迁移到NPU平台上运行，真正实现“一次编写，多处运行”的开发愿景。
 
-本工具使用主要流程如下：
+本工具使用流程如下：
 1. 按照[Kernel侧代码转换](#kernel侧代码转换)，使用ascify工具将CUDA的.cu文件转换为对应的.asc文件。
-2. 按照[功能验证指导](#功能验证指导)验证对应的.asc文件中转换后的核函数功能是否正确。
+2. 按照[Host侧代码转换](#host侧代码转换)修改对应的.asc文件。
+3. 按照[直调方式验证指导](#直调方式验证指导)验证对应的.asc文件中转换后的核函数功能是否正确。
+4. 按照[PyTorch验证指导](#pytorch验证指导可选)（可选），注册自定义Ascend C的算子，接入PyTorch框架。
 
-## 环境准备
+## 安装依赖
+以下所列仅为本开源仓源码编译用到的依赖。
 ### 支持的产品型号
 + Ascend 950PR/Ascend 950DT
-
-### 需要安装的依赖说明
-
-+ [LLVM版本](https://github.com/llvm/llvm-project/releases)：18.1.8
-+ [CUDA版本](https://developer.nvidia.com/cuda-toolkit-archive)：12.1.0
+### 外部依赖
++ LLVM版本：18.1.8
++ CUDA版本：12.1.0
 + cmake版本：>=3.24.2
-+ 本工具依赖CANN Toolkit开发套件包
 #### LLVM安装说明
 下载[LLVM](https://github.com/llvm/llvm-project/releases)源码，编译和安装。参考步骤如下:
 
@@ -30,16 +30,16 @@ make -j8 install
 
 #### CUDA安装说明
 请按[CUDA](https://developer.nvidia.com/cuda-toolkit-archive)官网步骤安装。
-
-
-#### CANN Toolkit 安装说明
-请根据操作系统架构，下载对应的CANN Toolkit安装包，参考[quick_start](./00_quick_start.md)环境准备章节进行安装。
+## 环境准备
+本工具依赖CANN Toolkit开发套件包
+### CANN Toolkit包安装说明
+请根据操作系统架构，参考[环境准备](./00_quick_start##环境准备)，完成下载安装对应CANN Toolkit包，配置环境变量，下载源码。
 ## Kernel侧代码转换
-### 约束说明
+### 工具使用
+#### 约束说明
 当前ascify工具不支持`#if`宏定义语法，比如`#if defined(xxx) #else #endif`等，用户在使用工具前需要将相关代码进行改造，否则工具会出现转换报错。
 
-例如：
-原始的.cu文件中的代码为：
+例如，原始的.cu文件中的代码为：
 ```cpp
 #if defined(USE_ROCM)
 template <typename scalar_t>
@@ -55,6 +55,7 @@ __global__ void roll_cuda_kernel(...)
 ...
 #endif
 ```
+
 修改后的代码为：
 ```cpp
 /*
@@ -72,17 +73,17 @@ __global__ void roll_cuda_kernel(...)
 ...
 // #endif
 ```
-### 工具使用
 #### 依赖软件的Linux环境变量配置
 ```bash
 export PATH=${cmake install}/bin:$PATH
 export PATH=${llvm install}/bin:$PATH
 export PATH=${cuda install}/bin:$PATH
 ```
-+ ${cmake install}： cmake安装路径，例：/usr/opt/cmake-3.24.2
-+ ${llvm install}：llvm安装路径, 例：/usr/lib/llvm-18
-+ ${cuda install}：cuda安装路径, 例：/usr/local/cuda-12.1
++ ${cmake install}：cmake安装路径，例：/usr/opt/cmake-3.24.2
++ ${llvm install}：llvm安装路径，例：/usr/lib/llvm-18
++ ${cuda install}：cuda安装路径，例：/usr/local/cuda-12.1
 ####  ascify工具编译和安装
+在本项目根目录下执行如下命令，进行工具的编译和安装，${output}目录下成功生成二进制文件ascify代表安装成功。
 ```bash
 cd ascify
 mkdir build
@@ -93,18 +94,21 @@ cmake -DCMAKE_INSTALL_PREFIX=${output} -DCMAKE_BUILD_TYPE=Release ../
 # 安装ascify工具
 make -j install
 ```
-+ 创建${output}目录：希望执行ascify转换工具的目录
-+ ${output}目录下成功生成二进制文件ascify代表安装成功
++ ${output}目录：ascify转换工具的安装目录
+
+
 ####  ascify使用
-指定`${src}.cu`算子文件转换为指定`${dst}.asc`算子文件执行以下命令。其中，`-o`选项是必选的；如果需要生成报告，需要增加`--o-stats`选项，报告的默认存放路径是工具安装目录，即上述的`${output}`目录。此外，用户也可以通过修改`${sta}`指定报告文件生成路径，输入输出文件路径同理：
+切换到${output}目录，执行以下命令，将`${src}.cu`算子文件转换为`${dst}.asc`算子文件。其中，`-o`选项是必选的；如果需要生成报告，需要增加`--o-stats`选项，报告的默认存放路径是工具安装目录，即上述的`${output}`目录。此外，用户也可以通过修改`${sta}`指定报告文件生成路径，输入输出文件路径同理。
+
 ```bash
 # 指定生成${sta}.csv报告
 ./ascify -o ${dst}.asc --o-stats=${sta}.csv ${src}.cu
 ```
-+ ${dst}：表示输出的asc算子文件名 无序列表
++ ${dst}：表示输出的asc算子文件名
 + ${sta}：表示输出的csv报告文件名
 + ${src}：表示输入的cu算子文件名
-ascify选项说明（不包含Clang自带的选项说明）
+  
+ascify选项说明：
 
 | 选项 | 取值 | 说明 | 可选/必选 |
 |:-----|:-----|:-----|:------|
@@ -114,7 +118,7 @@ ascify选项说明（不包含Clang自带的选项说明）
 此外，用户可以使用`--help`，打印当前工具支持的option选项信息。
 
 #### ascify报告说明
-使用ascify生成的报告说明存放在`${sta}.csv`，用户可以自行查看相关转换报告，重点关注CONVERTED CUDA ref name:count:line下显示的已转换API信息，和UNCONVERTED CUDA ref name:count:line下显示的未转换API信息。
+使用ascify生成的报告说明文件为`${sta}.csv`，用户可以自行查看相关转换报告，重点关注CONVERTED CUDA ref name:count:line下显示的已转换API信息，和UNCONVERTED CUDA ref name:count:line下显示的未转换API信息。
 
 完整的报告字段说明如下：
 ```bash
@@ -151,19 +155,46 @@ UNCONVERTED CUDA API
 # 未转换的API名字：次数：位置
 UNCONVERTED CUDA ref name:count:line
 ```
+## Host侧代码转换
 
-## 功能验证指导
+在执行完Kernel侧代码转换后，会得到NPU平台下的`${dst}.asc`文件，用户需要按照如下步骤修改对应`${dst}.asc`文件的代码，确保代码可以在NPU侧正常运行。
 
+以PyTorch中roll算子代码修改为例。PyTorch中roll算子代码可以参考[TensorTransformations.h](https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/TensorTransformations.h)，以及[TensorTransformations.cu](https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/cuda/TensorTransformations.cu)。
+
+
+开发者需要手动注释`${dst}.asc`文件中的如下Host代码，否则会引入编译问题。
++ 注释原本和调用核函数无关的CUDA头文件。
+  ```cpp
+  // #include <ATen/cuda/detail/IndexUtils.cuh>
+  // #include <ATen/cuda/CUDAApplyUtils.cuh>
+  // #include <ATen/cuda/CUDAContext.h>
+  ```
++ 注释包含使用`cuda::xxx`的函数，以及与要修改算子无关的其它核函数，比如roll算子中调用的核函数为`roll_cuda_kernel`，其所在的文件为`TensorTransformations.asc`。那么该文件中其它的无关核函数需要注释掉，如`flip_cuda_kernel`和`kernel_pointwise_flip_apply2`等。
+  ```cpp
+  // C10_LAUNCH_BOUNDS_1(cuda::getApplyBlockSize())
+  // C10_LAUNCH_BOUNDS_2(cuda::getApplyBlockSize(), cuda::getApplyBlocksPerSM())
+  // TORCH_CHECK(cuda::getApplyGrid(N, dim_grid, in_tensor.get_device()), "unable to get dim grid");
+  
+  /*
+  ...
+  global void kernel_pointwise_flip_apply2
+  ...
+  */
+  ```
++ 注释掉CUDA相关的宏，比如`C10_CUDA_KERNEL_LAUNCH_CHECK()`。
+
+
+## 直调方式验证指导
 在[使用ascify工具](#ascify使用)完成文件转换后，会得到NPU平台下的`${dst}.asc`文件，用户需要按照如下步骤，使用`<<<>>>>`直调核函数的方式验证转换后的核函数代码在NPU侧是否正常运行。
 ### 步骤1：创建文件，引入头文件
-创建进行调用核函数的`${launch}`.asc文件，和`${dst}.asc`同一目录下，`${launch}`是用户自定义的文件名。在自定义的`${launch}`.asc文件引入如下头文件：
+创建进行调用核函数的`${launch}.asc`文件，和`${dst}.asc`同一目录下，`${launch}`是用户自定义的文件名。在自定义的`${launch}.asc`文件引入如下头文件：
 ```cpp
 #include "acl/acl.h"
 #include "${dst}.asc"
 ```
 
-### 步骤2：调整头文件以及代码部分
-需要注释掉`${dst}.asc`和核函数无关的头文件以及宏，以及需要把里面的除了要调用的核函数之外的代码都注释掉。
+### 步骤2：调整头文件以及代码
+注释掉`${dst}.asc`和核函数无关的头文件以及宏，注释掉`${dst}.asc`调用的核函数之外的代码。
 
 以roll算子为例：
 1. 注释掉和核函数无关的头文件以及宏
@@ -193,21 +224,24 @@ UNCONVERTED CUDA ref name:count:line
     }
     ```
 ### 步骤3：编写Host侧代码调用核函数
-Host侧代码主要流程有：Host侧数据准备，调用核函数，精度验证。其中调用核函数的时候，`gridDim`，`blockDim`，`sharedMem`，`stream`必须配置。（可参考[附录](#附录)中roll算子代码示例）
+Host侧代码主要流程有：Host侧数据准备，调用核函数，精度验证。
 
-核函数参数说明：
-+ `gridDim`，`blockDim`用来配置启动的线程数。
-+ `sharedMem`为预留参数，只占位。
-+ `stream`为NPU流。
+调用核函数的必选参数包括：
++ `gridDim`用来配置当前启动的网络在各个维度上有多少个线程块构成
++ `blockDim`用来配置线程块中在各个维度上有多少个线程
++ `sharedMem`为预留参数，只占位
++ `stream`为NPU流
 
 参数约束说明：
-+ `gridDim.xyz`的范围为[1,65535]，默认为1。
-+ `blockDim.xyz`的范围为[1,2048]，并且需要满足`blockDim.x * blockDim.y * blockDim.z <= LAUNCH_BOUND`，默认为1。`LAUNCH_BOUND`需要使用`__launch_bounds__(N)`设置，`LAUNCH_BOUND`的范围为(0,2048]，默认为1024。
++ `gridDim.x,gridDim.y,gridDim.z`的范围为[1,65535]，默认为1。
++ `blockDim.x,blockDim.y,blockDim.z`的范围为[1,2048]，并且需要满足`blockDim.x * blockDim.y * blockDim.z <= LAUNCH_BOUND`。如果需要设置`LAUNCH_BOUND`，可以使用`__launch_bounds__(N)`设置最大线程数，`N`的范围为[1,2048]，最大线程数默认为1024。
+
+更多核函数调用相关信息，可参考[附录](#附录)中roll算子代码示例。
 ```cpp
 at::native::roll_cuda_kernel<<<gridDim, blockDim, 255, stream>>>(...)
 ```
 ### 步骤4：编译运行
-编译命令会生成可以运行的文件，命令如下： 
+命令会生成可以运行的文件，命令如下：
 
 
 ```bash
@@ -239,7 +273,7 @@ CANN_PATH="${cann install path}/cann/"
   -o ${execute}.out
 ```
 其中，用户需要自定义修改的参数如下：
-+ ${cann install path}：用户安装CANN软件包的路径
++ ${cann install path}：用户安装CANN Tookit软件包的路径
 + ${dst}.asc：用户使用工具转换后的.asc文件
 + ${execute}.out：用户自定义可执行文件的文件名
 
@@ -248,8 +282,239 @@ CANN_PATH="${cann install path}/cann/"
 ./${execute}.out
 ```
 用户可以通过精度验证结果，判断算子功能是否正常。
-### 附录
-以roll算子为例，代码组织结构如下：
+
+
+
+
+## PyTorch验证指导（可选）
+针对PyTorch的自定义算子编译运行包含如下步骤：
++ 完成PyTorch入口和自定义算子文件的实现
++ 编译算子的二进制文件
++ 调用执行自定义算子
+
+本章节以roll算子为例，介绍详细的验证操作步骤：
+
+### 步骤1. 搭建工程文件
+用户需要额外创建自定义PyTorch算子工程，以roll算子为例，工程组织结构如下，其中`TensorTransformation.asc`是使用工具得到的`${dst}.asc`。
+```
+├── TensorTransformation.asc            # 用户使用工具转换roll算子的.cu文件后得到的文件，即${dst}.asc
+├── pytorch_simt_extension.asc          # 自定义PyTorch算子实现，并注册到PyTorch库中
+├── CMakeLists.txt                      # CMake构建脚本
+├── run_op.py                           # 程序入口，启动PyTorch，调用自定义roll算子
+```
+### 步骤2：重写Host侧调用接口
+开发者需要按照如下的步骤修改`${dst}.asc`文件：
+1.  删除或者注释Host侧原本算子相关函数，用户自行编码调用算子核函数。  
+    比如仿照[TensorTransformations.cu](https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/cuda/TensorTransformations.cu)
+    中`roll_cuda`函数，实现自己的算子调用函数，将函数中和算子逻辑不相关的CUDA的代码可以删除或者改写。
+    ```cpp
+    Tensor roll_asc(const Tensor& self, IntArrayRef shifts, IntArrayRef dims) {
+        //    if (dims.size() != 1 || shifts.size() != 1) {
+        //    return roll_common(self, shifts, dims); 
+        //    } 
+        ...
+        if( start < 0 ) start = start + size;
+        //    dim3 dim_block = cuda::getApplyBlock();
+        //    #if defined(USE_ROCM)
+        //    const int num_mp = at::cuda::getCurrentDeviceProperties()->multiProcessorCount;
+        //    // Given a thread block size of 512, we launch with 4 blocks per SM/CU
+        //    dim3 dim_grid(num_mp * 4);
+        //    #else
+        //    dim3 dim_grid;
+        //    TORCH_CHECK(cuda::getApplyGrid(N, dim_grid, in_tensor.get_device()), "unable to get dim grid");
+        //    #endif
+        
+        auto total_dims = in_tensor.dim();
+        
+        AT_DISPATCH_ALL_TYPES_AND_COMPLEX_AND4(...)
+        return out_tensor;
+    }
+    ```
+
+2.  修改函数中`dim3`的定义  
+    Host侧调用`<<<>>>`编写代码时遵循Ascend C中`dim3`的定义
+    ```cpp
+    dim3 gridDim(1, 1, 1);
+    dim3 blockDim(32 * 4, 1, 1);
+    ```
+    参数约束说明：
+    +  `gridDim.x,gridDim.y,gridDim.z`的范围为[1,65535]，默认为1。
+    + `blockDim.x,blockDim.y,blockDim.z`的范围为[1,2048]，并且需要满足`blockDim.x * blockDim.y * blockDim.z <= LAUNCH_BOUND`。如果需要设置`LAUNCH_BOUND`，可以使用`__launch_bounds__(N)`设置最大线程数，`N`的范围为[1,2048]，最大线程数默认为1024。
+
+3.  修改函数中`stream`的定义  
+    Host侧调用`<<<>>>`编写代码时遵循Ascend C中`stream`的定义
+    ```cpp
+    auto acl_stream = c10_npu::getCurrentNPUStream().stream(false);
+    ```
+4. 修改`AT_DISPATCH_ALL_TYPES_AND`相关内容：
+    + 修改`AT_DISPATCH_ALL_TYPES_AND_XXX`为`AT_DISPATCH_ALL_TYPES_AND`
+    + 注释或者删除不支持的数据类型，比如roll算子中需要做如下修改：
+      ```cpp
+      // at::ScalarType::Half, at::ScalarType::Bool, at::ScalarType::BFloat16, at::ScalarType::ComplexHalf
+      at::ScalarType::Bool # (暂时不支持Bool以外的类型)
+      ```
+    + 修改`AT_DISPATCH_ALL_TYPES_AND`中调用的核函数中的流为使用NPU的流
+      ```cpp
+        AT_DISPATCH_ALL_TYPES_AND(
+        // at::ScalarType::Half, at::ScalarType::Bool, at::ScalarType::BFloat16,
+        // at::ScalarType::ComplexHalf,
+        at::ScalarType::Bool,
+        in_tensor.scalar_type(), "roll_cuda",
+        [&] {
+        roll_asc_kernel_func<<<dim_grid, dim_block ,0 ,acl_stream>>>(
+        // roll_cuda_kernel<<<dim_grid, dim_block, 0, at::cuda::getCurrentCUDAStream()>>>(
+        ...
+        });
+      ```
+
+### 步骤3. 引入头文件
+用户需要在样例工程中的`pytorch_simt_extension.asc`文件，引入如下头文件，其中`TensorTransformations.asc`需要替换为用户使用工具转换后得到`${dst}.asc`。
+```cpp
+#include <torch/extension.h>
+#include "torch_npu/csrc/core/npu/NPUStream.h"
+#include "TensorTransformations.asc" 
+```
+### 步骤4. 编写PyTorch自定义算子的实现
+在样例中的`pytorch_simt_extension.asc`文件中，通过调用`${dst}.asc`文件中对应的核函数实现PyTorch自定义算子。
+```cpp
+namespace ascendc_simt_ops {
+at::Tensor roll(const at::Tensor &input, const at::IntArrayRef shifts, at::IntArrayRef dims) {
+    ...
+    // 调用${dst}.asc文件中的入口函数
+    at::native::roll_asc(input, shifts, dims);
+    ...
+}
+}
+```
+
+### 步骤5. 将自定义算子注册到PyTorch库
+在样例中的`pytorch_simt_extension.asc`，使用`TORCH_LIBRARY`宏注册自定义roll算子，算子位于命名空间`ascendc_ops`中。
+``` cpp 
+namespace ascendc_simt_ops {
+at::Tensor roll(const at::Tensor &input, const at::IntArrayRef shifts, at::IntArrayRef dims) {
+    ...
+}
+TORCH_LIBRARY(ascendc_ops, m) {  // 命名空间ascendc_ops，m是torch::Library对象
+  m.def("roll", &ascendc_simt_ops::roll); // 将roll算子和方法&ascendc_simt_ops::roll进行绑定
+}
+}// namespace   
+``` 
+
+### 步骤6.编译链接生成.so文件
+编译命令可参考如下：
+```bash
+#!/bin/bash
+# 设置变量
+CANN_PATH="${cann install path}/cann"
+TORCH_PATH="/home/anaconda3/lib/python3.8/site-packages/torch"
+TORCH_NPU_PATH="/home/anaconda3/lib/python3.8/site-packages/torch_npu"
+PYTHON_PATH="/home/anaconda3/include/python3.8"
+CCCL_PATH="./usr/local/cuda-12.1/targets/x86_64-linux"
+
+BISHENG="${CANN_PATH}-8.5.0/bin/bisheng"
+SOURCE="./pytorch_simt_extension.asc"
+OUTPUT="./pytorch_simt_extension.asc.o"
+
+# 执行编译命令
+$BISHENG \
+    -Dascendc_pytorch_EXPORTS \
+    -fPIC \
+    -x dpp \
+    -std=c++17 \
+    --cce-aicore-arch=dav-c310-vec \
+    -D_GLIBCXX_USE_CXX11_ABI=0 \
+    -I${TORCH_PATH}/include/ \
+    -I${TORCH_PATH}/include/torch/csrc/api/include/ \
+    -I${PYTHON_PATH}/ \
+    -I${TORCH_NPU_PATH}/include/ \
+    -I${CCCL_PATH}/lib/cmake/libcudacxx/include \
+    -I${CCCL_PATH}/include \
+    -I${CANN_PATH}/include \
+    -I${CANN_PATH}/include/ascendc/host_api \
+    -I${CANN_PATH}/compiler/ascendc/include/highlevel_api \
+    -I${CANN_PATH}/compiler/tikcpp/tikcfw \
+    -I${CANN_PATH}/compiler/tikcpp/tikcfw/lib \
+    -I${CANN_PATH}/compiler/tikcpp/tikcfw/lib/matmul \
+    -I${CANN_PATH}/compiler/tikcpp/tikcfw/impl \
+    -I${CANN_PATH}/compiler/tikcpp/tikcfw/interface \
+    -MD \
+    -MT "$OUTPUT" \
+    -MF "${OUTPUT}.d" \
+    -o "$OUTPUT" \
+    -c "$SOURCE"
+```
+用户需要自行修改命令中的路径为实际环境中的路径。
++ `CANN_PATH`：CANN Tookit包安装路径
++ `TORCH_PATH`：Torch安装路径
++ `PYTHON_PATH`：Python安装路径
++ `SOURCE`：自定义算子的实现文件，即样例中的`pytorch_simt_extension.asc`文件
++ `CCCL_PATH`：CCCL库的路径，定义为CUDA安装路径中 targets 子目录下的对应目录。完整路径范式为：`${cuda_install_root}/targets/${target_triple}`，其中`${target_triple}`标识了目标操作系统与架构，比如x86_64-linux。
++ `OUTPUT`：编译输出的文件名
+
+将.o链接生成.so文件，链接命令参考如下：
+```bash
+#!/bin/bash
+# 设置变量
+CANN_PATH="${cann install path}/cann"
+TORCH_PATH="/home/anaconda3/lib/python3.8/site-packages/torch"
+TORCH_NPU_PATH="/home/anaconda3/lib/python3.8/site-packages/torch_npu"
+BISHENG="${CANN_PATH}-8.5.0/bin/bisheng"
+OUTPUT="libascendc_pytorch.so"
+OBJECT="./pytorch_simt_extension.asc.o"
+
+#链接命令
+$BISHENG -shared \
+    -o "$OUTPUT" \
+    "$OBJECT" \
+    -Wl,-rpath, \
+    -L"${TORCH_PATH}/lib" \
+    -ltorch -ltorch_cpu -lc10 \
+    -L"${TORCH_NPU_PATH}/lib" \
+    -ltorch_npu
+```
+参数说明：
++ `OBJECT`：与编译命令中的.o文件路径一致
++ `OUTPUT`：输出的.so的文件名
+
+编译链接成功，会在目录下产生对应自定义算子的.so文件。
+
+### 步骤7. 编写Python调用程序
+可以参考以下示例编写Python调用函数（对应示例工程中的`run_op.py`文件），其中`torch.ops.load_library`中需要填写步骤5中编译出的.so文件。
+
+主要步骤是：
++ 生成输入数据
++ 数据迁移到NPU中，即`x_npu = x.npu()`
++ 调用自定义的算子，即`output = torch.ops.ascendc_ops.roll(x_npu, [1], [1])`
++ 精度验证，可以调用Torch原生接口进行结果比对
+```py
+  # 引入头文件
+  import torch
+  import torch_npu
+  import numpy as np
+  from torch_npu.testing.testcase import TestCase, run_tests
+  # 加载二进制文件
+  torch.npu.config.allow_internal_format = False
+  torch.ops.load_library('./libascendc_pytorch.so')
+  class TestAscendCOps(TestCase):
+    def test_roll_custom_ops_float(self):
+        x = torch.arange(128, dtype=torch.int32).reshape(4, 32)
+        x_npu = x.npu()
+        output = torch.ops.ascendc_ops.roll(x_npu, [1], [1])
+        print(output)
+        cpuout = torch.roll(x, shifts=1, dims=1)
+        print(cpuout)
+        self.assertRtolEqual(output, cpuout)  
+  if __name__ == '__main__':
+    run_tests()
+```
+### 步骤8.运行Python调用函数，进行验证
+```shell
+python run_op.py
+```
+
+
+## 附录
+以roll算子为例，直调方式代码组织结构如下：
 ```
 ├── roll.asc                            # 用户使用工具转换roll算子.cu文件后的文件，即${dst}.asc
 ├── roll_include.asc                    # 用户自定义的算子调用文件，即${launch}.asc文件
@@ -405,7 +670,7 @@ int main() {
 
 ```
 
-golden.py 
+golden.py
 ```python
 import numpy as np
 import torch
@@ -458,3 +723,4 @@ if __name__ == "__main__":
     print("使用PyTorch生成参考结果...")
     golden_torch = generate_golden_with_torch()
 ```
+
