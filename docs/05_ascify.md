@@ -33,7 +33,7 @@ make -j8 install
 ## 环境准备
 本工具依赖CANN Toolkit开发套件包
 ### CANN Toolkit包安装说明
-请根据操作系统架构，参考[环境准备](./00_quick_start##环境准备)，完成下载安装对应CANN Toolkit包，配置环境变量，下载源码。
+请根据操作系统架构，参考[环境准备](./00_quick_start.md##环境准备)，完成下载安装对应CANN Toolkit包，配置环境变量，下载源码。
 ## Kernel侧代码转换
 ### 工具使用
 #### 约束说明
@@ -98,7 +98,7 @@ make -j install
 
 
 ####  ascify使用
-切换到${output}目录，执行以下命令，将`${src}.cu`算子文件转换为`${dst}.asc`算子文件。其中，`-o`选项是必选的；如果需要生成报告，需要增加`--o-stats`选项，报告的默认存放路径是工具安装目录，即上述的`${output}`目录。此外，用户也可以通过修改`${sta}`指定报告文件生成路径，输入输出文件路径同理。
+切换到`${output}`目录，执行以下命令，将`${src}.cu`算子文件转换为`${dst}.asc`算子文件。其中，`-o`选项是必选的；如果需要生成报告，需要增加`--o-stats`选项，报告的默认存放路径是工具安装目录，即上述的`${output}`目录。此外，用户也可以通过修改`${sta}`指定报告文件生成路径，输入输出文件路径同理。
 
 ```bash
 # 指定生成${sta}.csv报告
@@ -107,7 +107,7 @@ make -j install
 + ${dst}：表示输出的asc算子文件名
 + ${sta}：表示输出的csv报告文件名
 + ${src}：表示输入的cu算子文件名
-  
+
 ascify选项说明：
 
 | 选项 | 取值 | 说明 | 可选/必选 |
@@ -488,14 +488,14 @@ $BISHENG -shared \
 + 精度验证，可以调用Torch原生接口进行结果比对
 ```py
   # 引入头文件
-  import torch
-  import torch_npu
-  import numpy as np
-  from torch_npu.testing.testcase import TestCase, run_tests
-  # 加载二进制文件
-  torch.npu.config.allow_internal_format = False
-  torch.ops.load_library('./libascendc_pytorch.so')
-  class TestAscendCOps(TestCase):
+import torch
+import torch_npu
+import numpy as np
+from torch_npu.testing.testcase import TestCase, run_tests
+# 加载二进制文件
+torch.npu.config.allow_internal_format = False
+torch.ops.load_library('./libascendc_pytorch.so')
+class TestAscendCOps(TestCase):
     def test_roll_custom_ops_float(self):
         x = torch.arange(128, dtype=torch.int32).reshape(4, 32)
         x_npu = x.npu()
@@ -503,8 +503,8 @@ $BISHENG -shared \
         print(output)
         cpuout = torch.roll(x, shifts=1, dims=1)
         print(cpuout)
-        self.assertRtolEqual(output, cpuout)  
-  if __name__ == '__main__':
+        self.assertRtolEqual(output, cpuout)
+if __name__ == '__main__':
     run_tests()
 ```
 ### 步骤8.运行Python调用函数，进行验证
@@ -680,42 +680,42 @@ def generate_golden_with_torch():
     threadNum = 32
     blockNum = 4
     count = threadNum * blockNum  # 128个元素
-    
+
     # 生成输入数据 [0, 1, 2, ..., 127]
     in_tensor = np.arange(count, dtype=np.int32)
     torch_tensor = torch.from_numpy(in_tensor).reshape(blockNum, threadNum)  # 4x32
-    
+
     # 使用PyTorch的roll函数进行计算
     golden_tensor = torch.roll(torch_tensor, shifts=1, dims=1)
     golden_result = golden_tensor.flatten().numpy()
-    
-     # 保存结果到文件
+
+    # 保存结果到文件
     with open("golden_result.txt", "w") as f:
         f.write(f"输入数据 (0-{count-1}):\n")
         f.write(f"形状: {blockNum} x {threadNum} = {count} 个元素\n")
         f.write(f"数据类型: int32\n\n")
-        
+
         f.write("输入数据矩阵形式:\n")
         for i in range(blockNum):
             start_idx = i * threadNum
             end_idx = (i + 1) * threadNum
             row = in_tensor[start_idx:end_idx]
             f.write(f"行 {i}: " + " ".join(f"{x:3d}" for x in row) + "\n")
-        
+
         f.write(f"\n参考结果 (PyTorch roll, shifts=1, dims=1):\n")
         f.write("结果矩阵形式:\n")
         result_matrix = np.reshape(golden_result, (blockNum, threadNum))
         for i in range(blockNum):
             row = result_matrix[i]
             f.write(f"行 {i}: " + " ".join(f"{x:3d}" for x in row) + "\n")
-        
+
         f.write(f"\n扁平化形式 (每32个元素一行):\n")
         for i in range(0, len(golden_result), 32):
             chunk = golden_result[i:i+32]
             f.write(f"{i:3d}-{i+len(chunk)-1:3d}: " + " ".join(f"{x:3d}" for x in chunk) + "\n")
-    
+
     print("✓ 参考结果已保存到 golden_result.txt")
-    
+
     return golden_result
 
 
