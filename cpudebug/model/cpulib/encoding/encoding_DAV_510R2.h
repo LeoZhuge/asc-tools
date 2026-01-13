@@ -3098,8 +3098,8 @@ struct MmadMmadEncoding {
         };
     };
 
-    MmadMmadEncoding(uint32_t dstType, uint16_t inputM, uint16_t inputK, uint16_t inputN, uint8_t unitFlag,
-        bool gemvCtrl, bool cmatrixSource, bool cmatrixInitVal, uint8_t fix_shift_val = 0)
+    MmadMmadEncoding(uint32_t dstType, uint16_t inputM, uint16_t inputK, uint16_t inputN, uint8_t unitFlagIn,
+        bool gemvCtrlIn, bool cmatrixSourceIn, bool cmatrixInitVal, uint8_t fix_shift_val = 0)
         : xt(0b00100),
           xm(0b00001),
           xn(0b00010),
@@ -3112,13 +3112,13 @@ struct MmadMmadEncoding {
           n(inputN),
           fix_val(fix_shift_val),
           smaskOffset(0),
-          unitFlag(unitFlag),
+          unitFlag(unitFlagIn),
           xtReserved1(0),
           xtReserved2(0),
           xtReserved3(0),
           xtReserved4(0),
-          gemvCtrl(gemvCtrl),
-          cmatrixSource(cmatrixSource),
+          gemvCtrl(gemvCtrlIn),
+          cmatrixSource(cmatrixSourceIn),
           initValControlC(cmatrixInitVal)
     {
         dataType0 = (dstType >> 3) & 0b11; // data_type[4:3]
