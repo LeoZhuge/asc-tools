@@ -16,6 +16,7 @@ asc-tools:
       - npuchk
       - utils
     unrelease:
+      - cpudebug/model/cpulib/reg_base/kernel_operator_fixpipe_debug.cpp
   llt:
     ut_check: true
     st_check: false

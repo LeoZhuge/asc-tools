@@ -227,7 +227,11 @@ void FixpipeUbPv(DstT* dst, SrcT* src, uint8_t sid, uint16_t nSize, uint16_t mSi
     modelFactory.SetSPRRegisters(sprRegPairList);
     modelFactory.SetInput(writeMemAddr, PVMemScope::L0C, src, srcLen);
     // subBlockId param is bool(false is vec0, true is vec1), in model subBlock(0: cube, 1: vec0, 2:vec1)
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 5102)
+    uint32_t subBlockIdInt = static_cast<uint32_t>(subBlockId);
+#else
     uint32_t subBlockIdInt = static_cast<uint32_t>(subBlockId) + 1;
+#endif
     if (dualDstCtl == 0b00) {
         modelFactory.SetInput(readMemAddr, dstScope, dst, dstLen, subBlockIdInt);
     } else if (dualDstCtl == 0b01 || dualDstCtl == 0b10) {
