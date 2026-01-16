@@ -4,4 +4,4 @@ build_out/
 __pycache__/
 output/
 libraries
-thirdparty
+third_party

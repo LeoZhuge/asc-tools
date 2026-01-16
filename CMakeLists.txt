@@ -57,7 +57,7 @@ add_custom_target(generate_asc_tools_version_file ALL
 )
 
 if (ENABLE_TEST)
-    add_subdirectory(test)
+    add_subdirectory(tests)
 else()
     add_subdirectory(cpudebug)
     if (NOT ENABLE_TAR)
