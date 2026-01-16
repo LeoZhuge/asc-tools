@@ -30,9 +30,9 @@ if(BUILD_OPEN_PROJECT)
 
 endif()
 
-set(PRODUCT_TYPE_LIST ascend610 ascend910 ascend310p ascend910B1 ascend310B1 ascend610Lite bs9sx2aa mc61am21aa)
+set(PRODUCT_TYPE_LIST ascend910 ascend310p ascend910B1 ascend310B1)
 if (NOT ENABLE_TAR)
-  list(APPEND PRODUCT_TYPE_LIST ascend910_9599 mc62cm12aa)
+  list(APPEND PRODUCT_TYPE_LIST ascend610 ascend610Lite ascend910_9599 bs9sx2aa mc61am21aa mc62cm12aa)
 endif()
 
 if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64" AND KIRIN_BUILD_CPU_DEBUG)
