@@ -65,6 +65,7 @@ file(GLOB ASCENDC_SRC_FILES
     ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/*.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/encoding/*.cpp
     ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/src/api_check/*.cpp
+    ${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/simt_api/*.cpp
 )
 
 file(GLOB ASCENDC_SRC_REG_BASE_FILES
@@ -83,6 +84,10 @@ file(GLOB ASCENDC_SRC_MEM_BASE_FILES
 
 file(GLOB ASCENDC_API_CHECK_CASE_SRC_FILES
     ${LOCAL_DIR}/testcase/tikcpp_api_check/*.cpp
+)
+
+file(GLOB TEST_SIMT_CASE_FILES
+    ${LOCAL_DIR}/testcase/simt/test_simt_atomic.cpp
 )
 
 foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
@@ -133,6 +138,8 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},mc62cm12aa_AIC>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/mc62cm12aa_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},kirinx90>:${ASCENDC_TOOLS_ROOT_DIR}/cpudebug/model/cpulib/model/kirin_pv_factory.cpp;${LOCAL_DIR}/common/k3_pvwrap.cpp>
         ${ASCENDC_TEST_${product_type}_CASE_SRC_FILES}
+        $<$<STREQUAL:${product_type},ascend910_9599_AIV_SIMT>:${TEST_SIMT_CASE_FILES}>
+        $<$<STREQUAL:${product_type},mc62cm12aa_SIMT>:${TEST_SIMT_CASE_FILES}>
     )
 
     add_dependencies(asctools_datafunc_utest_${product_type} prepare_target_ut mockcpp_static)

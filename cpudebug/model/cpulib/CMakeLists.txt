@@ -72,6 +72,10 @@ file(GLOB REG_BASE_LIB_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/reg_base/kernel_operator_reg_base_vec_ternary_scalar_debug.cpp
 )
 
+file(GLOB SIMT_API_LIB_SRC
+    ${CMAKE_CURRENT_SOURCE_DIR}/simt_api/device_atomic_functions_debug.cpp
+)
+
 file(GLOB ASCENDC_CHECK_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/kernel_base_check.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/../../src/api_check/kernel_vec_binary_check.cpp
@@ -136,6 +140,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             ${REG_BASE_LIB_SRC}>
         $<$<STREQUAL:${product_type},kirin9030>:model/kirin_pv_factory.cpp;
             ${REG_BASE_LIB_SRC}>
+        ${SIMT_API_LIB_SRC}
     )
     target_compile_definitions(cpudebug_${product_type} PRIVATE
         __CCE_KT_TEST__=1
