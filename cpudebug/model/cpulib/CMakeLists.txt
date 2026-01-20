@@ -18,6 +18,7 @@ file(GLOB COMMOM_LIB_SRC
     kernel_bf16.cpp
     kernel_fp8_e5m2.cpp
     kernel_fp8_e4m3.cpp
+    kernel_fp8_e8m0.cpp
     kernel_fp4_e2m1.cpp
     kernel_fp4_e1m2.cpp
     kernel_hif8.cpp
