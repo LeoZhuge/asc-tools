@@ -31,6 +31,10 @@ if(BUILD_OPEN_PROJECT)
 endif()
 
 set(PRODUCT_TYPE_LIST ascend610 ascend910 ascend310p ascend910B1 ascend310B1 ascend610Lite bs9sx2aa mc61am21aa)
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
+  list(APPEND PRODUCT_TYPE_LIST kirinx90 kirin9030)
+endif()
+
 set(CPULIB_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
 include(cmake/fun.cmake)
@@ -76,6 +80,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<$<STREQUAL:${product_type},ascend610Lite>:__CCE_AICORE__=310;__DAV_M310__;__NPU_ARCH__=3102>
     $<$<STREQUAL:${product_type},bs9sx2aa>:__CCE_AICORE__=310;__DAV_M310__;__NPU_ARCH__=3102>
     $<$<STREQUAL:${product_type},mc61am21aa>:__CCE_AICORE__=310;__DAV_M310__;__NPU_ARCH__=3102>
+    $<$<STREQUAL:${product_type},kirinx90>:__CCE_AICORE__=300;__DAV_L300__;__NPU_ARCH__=3003>
+    $<$<STREQUAL:${product_type},kirin9030>:__CCE_AICORE__=311;__DAV_L311__;__NPU_ARCH__=3113>
   )
   target_compile_options(cpudebug_${product_type} PRIVATE
     -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
@@ -98,6 +104,8 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<$<STREQUAL:${product_type},ascend610Lite>:NO_COSIM>
     $<$<STREQUAL:${product_type},bs9sx2aa>:NO_COSIM>
     $<$<STREQUAL:${product_type},mc61am21aa>:NO_COSIM>
+    $<$<STREQUAL:${product_type},kirinx90>:NO_COSIM>
+    $<$<STREQUAL:${product_type},kirin9030>:NO_COSIM>
   )
   target_link_libraries(cpudebug_${product_type} PRIVATE
     $<BUILD_INTERFACE:intf_pub>
