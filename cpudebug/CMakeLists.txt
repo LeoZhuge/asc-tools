@@ -78,7 +78,7 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
     $<$<STREQUAL:${product_type},ascend910B1>:__CCE_AICORE__=220;__DAV_C220__;__NPU_ARCH__=2201>
     $<$<STREQUAL:${product_type},ascend310B1>:__CCE_AICORE__=300;__DAV_M300__;__NPU_ARCH__=3002>
     $<$<STREQUAL:${product_type},kirinx90>:__CCE_AICORE__=300;__DAV_L300__;__NPU_ARCH__=3003>
-    $<$<STREQUAL:${product_type},kirin9030>:__CCE_AICORE__=300;__DAV_L311__;__NPU_ARCH__=3113>
+    $<$<STREQUAL:${product_type},kirin9030>:__CCE_AICORE__=311;__DAV_L311__;__NPU_ARCH__=3113>
   )
   target_compile_options(cpudebug_${product_type} PRIVATE
     -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM}
