@@ -13,7 +13,6 @@
  * \brief
  */
 #include "kernel_utils.h"
-#include "kernel_tensor.h"
 #include "kernel_struct_proposal.h"
 #include "encoding/instr_encoding.h"
 #include "model/model_factory.h"

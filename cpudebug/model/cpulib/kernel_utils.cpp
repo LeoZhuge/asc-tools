@@ -23,6 +23,7 @@
 #include "ascendc_log.h"
 #include "model/model_factory.h"
 #include "kernel_common.h"
+#include "kernel_process_lock.h"
 #include "stub_def.h"
 #if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 5102)
 #include "dav_m510/kfc/kfc_log.h"
