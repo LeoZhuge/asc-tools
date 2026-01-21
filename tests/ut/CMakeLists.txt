@@ -151,6 +151,7 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
     target_include_directories(tikcpp_utest_${product_type} PRIVATE
         ${ASCENDC_TEST_HEADER_FILES}
         ${ASCENDC_SYS_DIR}/include/base/
+        ${ASCENDC_SYS_DIR}/pkg_inc/base/
         ${ASCENDC_SYS_DIR}/include/experiment/metadef/
         mmpa_headers
         slog_headers
@@ -322,6 +323,7 @@ foreach(product_type ${TIKICPULIB_PRODUCT_TYPE_LIST})
     target_include_directories(tikicpulib_utest_${product_type} PRIVATE
         ${TIKICPULIB_TEST_HEADER_FILES}
         ${ASCENDC_SYS_DIR}/include/base/
+        ${ASCENDC_SYS_DIR}/pkg_inc/base/
         ${ASCENDC_SYS_DIR}/include/experiment/metadef/
         mmpa_headers
         slog_headers
