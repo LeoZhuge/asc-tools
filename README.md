@@ -20,6 +20,9 @@ Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architect
 
     show_kernel_debug_data工具用于离线解析通过AscendC::DumpTensor/AscendC::print接口保存的Kernel侧算子调试信息。
 
+- **ascify**  
+  ascify工具致力于解决跨平台开发中的核心挑战：让基于GPU平台（CUDA）开发的代码，能够以尽可能小的修改成本，高效迁移到 NPU 平台上运行，真正实现“一次编写，多处运行”的开发愿景。
+
 ## 🔍目录结构说明
 
 本代码仓目录结构如下: 
@@ -36,7 +39,7 @@ Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architect
 ├── libraries                           // Ascend C Tools依赖的库文件
 ├── npuchk                              // Ascend C Tools npu check检查工具
 ├── scripts                             // Ascend C Tools打包脚本
-├── test                                // Ascend C Tools的UT用例
+├── tests                                // Ascend C Tools的UT用例
 ├── third_party                         // Ascend C Tools依赖的第三方库文件
 ├── utils
 │   ├── msobjdump                       // Ascend C Tools msobjdump实现源代码
