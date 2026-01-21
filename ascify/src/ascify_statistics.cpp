@@ -1,0 +1,520 @@
+/*
+Copyright (c) 2015 - present Advanced Micro Devices, Inc. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Modified by Huawei Technologies Co., Ltd. on 2025-12-27
+Modifications: translate CUDA source kernel code into pure simt
+*/
+
+#include "ascify_statistics.h"
+#include <assert.h>
+#include <sstream>
+#include <iomanip>
+#include <cmath>
+#include "arg_parse.h"
+
+const char *counterNames[NUM_CONV_TYPES] = {
+  "unknown", // CONV_UNKNOWN
+  "init", // CONV_INIT
+  "version", // CONV_VERSION
+  "device", // CONV_DEVICE
+  "context", // CONV_CONTEXT
+  "module", // CONV_MODULE
+  "library", // CONV_LIBRARY
+  "memory", // CONV_MEMORY
+  "virtual_memory", // CONV_VIRTUAL_MEMORY
+  "ordered_memory", // CONV_ORDERED_MEMORY
+  "multicast", // CONV_MULTICAST
+  "unified", // CONV_UNIFIED
+  "stream", // CONV_STREAM
+  "event", // CONV_EVENT
+  "external_resource", // CONV_EXTERNAL_RES
+  "stream_memory", // CONV_STREAM_MEMORY
+  "execution", // CONV_EXECUTION
+  "graph", // CONV_GRAPH
+  "occupancy", // CONV_OCCUPANCY
+  "texture", // CONV_TEXTURE
+  "surface", // CONV_SURFACE
+  "tensor", // CONV_TENSOR
+  "peer", // CONV_PEER
+  "graphics", // CONV_GRAPHICS
+  "driver_entry_point", // CONV_DRIVER_ENTRY_POINT
+  "cpp", // CONV_CPP
+  "coredump", // CONV_COREDUMP
+  "green_context", // CONV_GREEN_CONTEXT
+  "error_log", // CONV_ERROR_LOG
+  "driver_interact", // CONV_DRIVER_INTERACT
+  "profiler", // CONV_PROFILER
+  "openGL", // CONV_OPENGL
+  "D3D9", // CONV_D3D9
+  "D3D10", // CONV_D3D10
+  "D3D11", // CONV_D3D11
+  "VDPAU", // CONV_VDPAU
+  "EGL", // CONV_EGL
+  "thread", // CONV_THREAD
+  "complex", // CONV_COMPLEX
+  "library", // CONV_LIB_FUNC
+  "device_library", // CONV_LIB_DEVICE_FUNC
+  "device_function", // CONV_DEVICE_FUNC
+  "device_type", // CONV_DEVICE_TYPE
+  "include", // CONV_INCLUDE
+  "include_cuda_main_header", // CONV_INCLUDE_CUDA_MAIN_H
+  "include_cuda_main_header_v2", // CONV_INCLUDE_CUDA_MAIN_V2_H
+  "type", // CONV_TYPE
+  "literal", // CONV_LITERAL
+  "numeric_literal", // CONV_NUMERIC_LITERAL
+  "define", // CONV_DEFINE
+  "extern_shared", // CONV_EXTERN_SHARED
+  "kernel_launch" // CONV_KERNEL_LAUNCH
+};
+
+const char *apiNames[NUM_API_TYPES] = {
+  "unknown API",
+  "driver API",
+  "runtime API",
+  "complex API",
+  "atomic API"
+};
+
+namespace {
+
+template<typename ST, typename ST2>
+void conditionalPrint(ST *stream1,
+                      ST2 *stream2,
+                      const std::string &s1,
+                      const std::string &s2) {
+  if (stream1) *stream1 << s1;
+  if (stream2) *stream2 << s2;
+}
+
+// Print a named stat value to both the terminal and the CSV file.
+template<typename T>
+void printStatLine(std::ostream *csv, llvm::raw_ostream *printOut, const std::string &name, T value, std::set<unsigned int> lineSet) {
+  if (printOut)
+    *printOut << "  " << name << ": " << value << ": (";
+    for (unsigned int it : lineSet) {
+      *printOut << it << ";";
+    }
+    *printOut << "\b)" << "\n";
+  if (csv)
+    *csv << name << ":" << value << ":(";
+    size_t lineSize = lineSet.size();
+    size_t count = 0;
+    for (unsigned int it : lineSet) {
+      if (count == lineSize - 1) {
+        *csv << it;
+      } else {
+        *csv << it << ";";
+      }
+      count++;
+    }
+    *csv << ")" << "\n";
+}
+
+template<typename T>
+void printStat(std::ostream *csv, llvm::raw_ostream *printOut, const std::string &name, T value) {
+  if (printOut)
+    *printOut << "  " << name << ": " << value << "\n";
+  if (csv)
+    *csv << name << ":" << value << "\n";
+}
+
+} // Anonymous namespace
+
+void StatCounter::incrementCounter(const ascCounter &counter, const std::string &name, unsigned int lineNumer) {
+  counters[name]++;
+  apiCounters[(int) counter.apiType]++;
+  convTypeCounters[(int) counter.type]++;
+  lineMap[name].insert(lineNumer);
+}
+
+void StatCounter::add(const StatCounter &other) {
+  for (const auto &p : other.counters)
+    counters[p.first] += p.second;
+  for (int i = 0; i < NUM_API_TYPES; ++i)
+    apiCounters[i] += other.apiCounters[i];
+  for (int i = 0; i < NUM_CONV_TYPES; ++i)
+    convTypeCounters[i] += other.convTypeCounters[i];
+}
+
+int StatCounter::getConvSum() {
+  int acc = 0;
+  for (const int &i : convTypeCounters)
+    acc += i;
+  return acc;
+}
+
+void StatCounter::print(std::ostream *csv, llvm::raw_ostream *printOut, const std::string &prefix) {
+  for (int i = 0; i < NUM_CONV_TYPES; ++i) {
+    if (convTypeCounters[i] > 0) {
+      conditionalPrint(csv, printOut, "\n" + prefix + " CUDA ref type:Count\n", prefix + " refs by type:\n");
+      break;
+    }
+  }
+  for (int i = 0; i < NUM_CONV_TYPES; ++i) {
+    if (convTypeCounters[i] > 0) {
+      printStat(csv, printOut, counterNames[i], convTypeCounters[i]);
+    }
+  }
+  for (int i = 0; i < NUM_API_TYPES; ++i) {
+    if (apiCounters[i] > 0) {
+      conditionalPrint(csv, printOut, "\n" + prefix + " CUDA API:Count\n", prefix + " refs by API:\n");
+      break;
+    }
+  }
+  for (int i = 0; i < NUM_API_TYPES; ++i) {
+    if (apiCounters[i] > 0) {
+      printStat(csv, printOut, apiNames[i], apiCounters[i]);
+    }
+  }
+  if (counters.size() > 0) {
+    conditionalPrint(csv, printOut, "\n" + prefix + " CUDA ref name:Count:line\n", prefix + " refs by names:\n");
+    for (const auto &it : counters) {
+      std::set<unsigned int> lineSet = lineMap[it.first];
+      printStatLine(csv, printOut, it.first, it.second, lineSet);
+    }
+  }
+}
+
+AscifyStatistics::AscifyStatistics(const std::string &name): fileName(name) {
+  // Compute the total bytes/lines in the input file.
+  std::ifstream src_file(name, std::ios::binary | std::ios::ate);
+  if (src_file.good()) {
+    src_file.clear();
+    src_file.seekg(0);
+    totalLines = (unsigned)std::count(std::istreambuf_iterator<char>(src_file), std::istreambuf_iterator<char>(), '\n');
+    totalBytes = (unsigned)src_file.tellg();
+    if (totalBytes < 0) {
+      totalBytes = 0;
+    }
+  }
+  startTime = chr::steady_clock::now();
+}
+
+///////// Counter update routines //////////
+
+void AscifyStatistics::incrementCounter(const ascCounter &counter, const std::string &name, unsigned int lineNumer, bool convert) {
+  if (AscifyStatistics::isUnsupported(counter) || !convert) {
+    unsupported.incrementCounter(counter, name, lineNumer);
+  } else {
+    supported.incrementCounter(counter, name, lineNumer);
+  }
+}
+
+void AscifyStatistics::add(const AscifyStatistics &other) {
+  supported.add(other.supported);
+  unsupported.add(other.unsupported);
+  touchedBytes += other.touchedBytes;
+  totalBytes += other.totalBytes;
+  touchedLines += other.touchedLines;
+  totalLines += other.totalLines;
+  if (other.hasErrors && !hasErrors) hasErrors = true;
+  if (startTime > other.startTime)   startTime = other.startTime;
+}
+
+void AscifyStatistics::lineTouched(unsigned int lineNumber) {
+  touchedLinesSet.insert(lineNumber);
+  touchedLines = unsigned(touchedLinesSet.size());
+}
+
+void AscifyStatistics::bytesChanged(unsigned int bytes) {
+  touchedBytes += bytes;
+}
+
+void AscifyStatistics::markCompletion() {
+  completionTime = chr::steady_clock::now();
+}
+
+///////// Output functions //////////
+
+void AscifyStatistics::print(std::ostream *csv, llvm::raw_ostream *printOut, bool skipHeader) {
+  if (!skipHeader) {
+    std::string str = "file \'" + fileName + "\' statistics:\n";
+    conditionalPrint(csv, printOut, "\n" + str, "\n[ASCIFY] info: " + str);
+  }
+  if (hasErrors || totalBytes == 0 || totalLines == 0) {
+    std::string str = "\n  ERROR: AscifyStatistics is invalid due to failed ascification.\n\n";
+    conditionalPrint(csv, printOut, str, str);
+  }
+  std::stringstream stream;
+  // Total number of (un)supported refs that were converted.
+  int supportedSum = supported.getConvSum();
+  int unsupportedSum = unsupported.getConvSum();
+  int allSum = supportedSum + unsupportedSum;
+  printStat(csv, printOut, "CONVERTED refs count", supportedSum);
+  printStat(csv, printOut, "UNCONVERTED refs count", unsupportedSum);
+  stream << std::fixed << std::setprecision(1) << 100 - (0 == allSum ? 100 : double(unsupportedSum) / double(allSum) * 100);
+  printStat(csv, printOut, "CONVERSION %", stream.str());
+  stream.str("");
+  printStat(csv, printOut, "REPLACED bytes", touchedBytes);
+  printStat(csv, printOut, "TOTAL bytes", totalBytes);
+  printStat(csv, printOut, "CHANGED lines of code", touchedLines);
+  printStat(csv, printOut, "TOTAL lines of code", totalLines);
+  stream << std::fixed << std::setprecision(1) << (0 == totalBytes ? 0 : double(touchedBytes) / double(totalBytes) * 100);
+  printStat(csv, printOut, "CODE CHANGED (in bytes) %", stream.str());
+  stream.str("");
+  stream << std::fixed << std::setprecision(1) << (0 == totalBytes ? 0 : double(touchedLines) / double(totalLines) * 100);
+  printStat(csv, printOut, "CODE CHANGED (in lines) %", stream.str());
+  stream.str("");
+  typedef std::chrono::duration<double, std::milli> duration;
+  duration elapsed = completionTime - startTime;
+  stream << std::fixed << std::setprecision(2) << elapsed.count() / 1000;
+  printStat(csv, printOut, "TIME ELAPSED s", stream.str());
+  supported.print(csv, printOut, "CONVERTED");
+  unsupported.print(csv, printOut, "UNCONVERTED");
+}
+
+//// Static state management ////
+AscifyStatistics &AscifyStatistics::current() {
+  assert(AscifyStatistics::currentStatistics);
+  return *AscifyStatistics::currentStatistics;
+}
+
+void AscifyStatistics::setActive(const std::string &name) {
+  stats.emplace(std::make_pair(name, AscifyStatistics{name}));
+  AscifyStatistics::currentStatistics = &stats.at(name);
+}
+
+bool AscifyStatistics::isAscPartiallySupported(const ascCounter &counter) {
+  return ASC_PARTIALLY_SUPPORTED == (counter.supportDegree & ASC_PARTIALLY_SUPPORTED);
+}
+
+bool AscifyStatistics::isAscUnsupported(const ascCounter &counter) {
+  return ASC_UNSUPPORTED == (counter.supportDegree & ASC_UNSUPPORTED) ||
+    UNSUPPORTED == (counter.supportDegree & UNSUPPORTED);
+}
+
+bool AscifyStatistics::isUnsupported(const ascCounter &counter) {
+  if (UNSUPPORTED == (counter.supportDegree & UNSUPPORTED)) return true;
+  return AscifyStatistics::isAscUnsupported(counter);
+}
+
+bool AscifyStatistics::isCudaDeprecated(const ascCounter &counter) {
+  return CUDA_DEPRECATED == (counter.supportDegree & CUDA_DEPRECATED) ||
+         DEPRECATED == (counter.supportDegree & DEPRECATED);
+}
+
+std::string AscifyStatistics::getCudaVersion(const cudaVersions &ver) {
+  switch (ver) {
+    case CUDA_0:
+    default:       return "";
+    case CUDA_10:  return "1.0";
+    case CUDA_11:  return "1.1";
+    case CUDA_20:  return "2.0";
+    case CUDA_21:  return "2.1";
+    case CUDA_22:  return "2.2";
+    case CUDA_23:  return "2.3";
+    case CUDA_30:  return "3.0";
+    case CUDA_31:  return "3.1";
+    case CUDA_32:  return "3.2";
+    case CUDA_40:  return "4.0";
+    case CUDA_41:  return "4.1";
+    case CUDA_42:  return "4.2";
+    case CUDA_50:  return "5.0";
+    case CUDA_55:  return "5.5";
+    case CUDA_60:  return "6.0";
+    case CUDA_65:  return "6.5";
+    case CUDA_70:  return "7.0";
+    case CUDA_75:  return "7.5";
+    case CUDA_80:  return "8.0";
+    case CUDA_90:  return "9.0";
+    case CUDA_91:  return "9.1";
+    case CUDA_92:  return "9.2";
+    case CUDA_100: return "10.0";
+    case CUDA_101: return "10.1";
+    case CUDA_102: return "10.2";
+    case CUDA_110: return "11.0";
+    case CUDA_111: return "11.1";
+    case CUDA_112: return "11.2";
+    case CUDA_113: return "11.3";
+    case CUDA_114: return "11.4";
+    case CUDA_115: return "11.5";
+    case CUDA_116: return "11.6";
+    case CUDA_117: return "11.7";
+    case CUDA_118: return "11.8";
+    case CUDA_120: return "12.0";
+    case CUDA_121: return "12.1";
+    case CUDA_122: return "12.2";
+    case CUDA_123: return "12.3";
+    case CUDA_124: return "12.4";
+    case CUDA_125: return "12.5";
+    case CUDA_126: return "12.6";
+    case CUDA_128: return "12.8";
+    case CUDA_129: return "12.9";
+    case CUDA_130: return "13.0";
+    case CUDNN_10: return "1.0.0";
+    case CUDNN_20: return "2.0.0";
+    case CUDNN_30: return "3.0.0";
+    case CUDNN_40: return "4.0.0";
+    case CUDNN_50: return "5.0.0";
+    case CUDNN_51: return "5.1.0";
+    case CUDNN_60: return "6.0.0";
+    case CUDNN_704: return "7.0.4";
+    case CUDNN_705: return "7.0.5";
+    case CUDNN_712: return "7.1.2";
+    case CUDNN_713: return "7.1.3";
+    case CUDNN_714: return "7.1.4";
+    case CUDNN_721: return "7.2.1";
+    case CUDNN_730: return "7.3.0";
+    case CUDNN_731: return "7.3.1";
+    case CUDNN_741: return "7.4.1";
+    case CUDNN_742: return "7.4.2";
+    case CUDNN_750: return "7.5.0";
+    case CUDNN_751: return "7.5.1";
+    case CUDNN_760: return "7.6.0";
+    case CUDNN_761: return "7.6.1";
+    case CUDNN_762: return "7.6.2";
+    case CUDNN_763: return "7.6.3";
+    case CUDNN_764: return "7.6.4";
+    case CUDNN_765: return "7.6.5";
+    case CUDNN_801: return "8.0.1";
+    case CUDNN_802: return "8.0.2";
+    case CUDNN_803: return "8.0.3";
+    case CUDNN_804: return "8.0.4";
+    case CUDNN_805: return "8.0.5";
+    case CUDNN_810: return "8.1.0";
+    case CUDNN_811: return "8.1.1";
+    case CUDNN_820: return "8.2.0";
+    case CUDNN_830: return "8.3.0";
+    case CUDNN_840: return "8.4.0";
+    case CUDNN_850: return "8.5.0";
+    case CUDNN_860: return "8.6.0";
+    case CUDNN_870: return "8.7.0";
+    case CUDNN_880: return "8.8.0";
+    case CUDNN_881: return "8.8.1";
+    case CUDNN_890: return "8.9.0";
+    case CUDNN_891: return "8.9.1";
+    case CUDNN_892: return "8.9.2";
+    case CUDNN_893: return "8.9.3";
+    case CUDNN_894: return "8.9.4";
+    case CUDNN_895: return "8.9.5";
+    case CUDNN_896: return "8.9.6";
+    case CUDNN_897: return "8.9.7";
+    case CUDNN_900: return "9.0.0";
+    case CUDNN_910: return "9.1.0";
+    case CUDNN_920: return "9.2.0";
+    case CUDNN_930: return "9.3.0";
+    case CUDNN_940: return "9.4.0";
+    case CUDNN_950: return "9.5.0";
+    case CUDNN_960: return "9.6.0";
+    case CUDNN_970: return "9.7.0";
+    case CUDNN_980: return "9.8.0";
+    case CUDNN_990: return "9.9.0";
+    case CUDNN_9100: return "9.10.0";
+    case CUDNN_9110: return "9.11.0";
+    case CUDNN_9120: return "9.12.0";
+    case CUDNN_9130: return "9.13.0";
+    case CUDNN_9140: return "9.14.0";
+    case CUDNN_9150: return "9.15.0";
+    case CUTENSOR_1010: return "1.0.1.0";
+    case CUTENSOR_1100: return "1.1.0.0";
+    case CUTENSOR_1200: return "1.2.0.0";
+    case CUTENSOR_1210: return "1.2.1.0";
+    case CUTENSOR_1220: return "1.2.2.0";
+    case CUTENSOR_1300: return "1.3.0.0";
+    case CUTENSOR_1310: return "1.3.1.0";
+    case CUTENSOR_1320: return "1.3.2.0";
+    case CUTENSOR_1330: return "1.3.3.0";
+    case CUTENSOR_1400: return "1.4.0.0";
+    case CUTENSOR_1500: return "1.5.0.0";
+    case CUTENSOR_1600: return "1.6.0.0";
+    case CUTENSOR_1610: return "1.6.1.0";
+    case CUTENSOR_1620: return "1.6.2.0";
+    case CUTENSOR_1700: return "1.7.0.0";
+    case CUTENSOR_2000: return "2.0.0.0";
+    case CUTENSOR_2010: return "2.0.1.0";
+    case CUTENSOR_2020: return "2.0.2.0";
+    case CUTENSOR_2021: return "2.0.2.1";
+    case CUTENSOR_2109: return "2.1.0.9";
+    case CUTENSOR_2200: return "2.2.0.0";
+    case CUTENSOR_2300: return "2.3.0.0";
+    case CUTENSOR_2400: return "2.4.0.0";
+  }
+  return "";
+}
+
+#if LLVM_VERSION_MAJOR > 3
+cudaVersions AscifyStatistics::convertCudaToolkitVersion(const clang::CudaVersion &ver) {
+  switch (ver) {
+    default:
+    case clang::CudaVersion::UNKNOWN: return CUDA_0;
+    case clang::CudaVersion::CUDA_70: return CUDA_70;
+    case clang::CudaVersion::CUDA_75: return CUDA_75;
+    case clang::CudaVersion::CUDA_80: return CUDA_80;
+#if LLVM_VERSION_MAJOR > 5
+    case clang::CudaVersion::CUDA_90: return CUDA_90;
+#if LLVM_VERSION_MAJOR > 6
+    case clang::CudaVersion::CUDA_91: return CUDA_91;
+    case clang::CudaVersion::CUDA_92: return CUDA_92;
+#if LLVM_VERSION_MAJOR > 7
+    case clang::CudaVersion::CUDA_100: return CUDA_100;
+#if LLVM_VERSION_MAJOR > 8
+    case clang::CudaVersion::CUDA_101: return CUDA_101;
+#if LLVM_VERSION_MAJOR > 9
+    case clang::CudaVersion::CUDA_102: return CUDA_102;
+    case clang::CudaVersion::CUDA_110: return CUDA_110;
+#if LLVM_VERSION_MAJOR > 12
+    case clang::CudaVersion::CUDA_111: return CUDA_111;
+    case clang::CudaVersion::CUDA_112: return CUDA_112;
+#if LLVM_VERSION_MAJOR > 13
+    case clang::CudaVersion::CUDA_113: return CUDA_113;
+    case clang::CudaVersion::CUDA_114: return CUDA_114;
+    case clang::CudaVersion::CUDA_115: return CUDA_115;
+    case clang::CudaVersion::NEW: return CUDA_PARTIALLY_SUPPORTED;
+#if LLVM_VERSION_MAJOR > 15
+    case clang::CudaVersion::CUDA_116: return CUDA_116;
+    case clang::CudaVersion::CUDA_117: return CUDA_117;
+    case clang::CudaVersion::CUDA_118: return CUDA_118;
+#if LLVM_VERSION_MAJOR > 16
+    case clang::CudaVersion::CUDA_120: return CUDA_120;
+    case clang::CudaVersion::CUDA_121: return CUDA_121;
+#if LLVM_VERSION_MAJOR > 17
+    case clang::CudaVersion::CUDA_122: return CUDA_122;
+    case clang::CudaVersion::CUDA_123: return CUDA_123;
+#if LLVM_VERSION_MAJOR > 18
+    case clang::CudaVersion::CUDA_124: return CUDA_124;
+    case clang::CudaVersion::CUDA_125: return CUDA_125;
+#if LLVM_VERSION_MAJOR > 19
+    case clang::CudaVersion::CUDA_126: return CUDA_126;
+    case clang::CudaVersion::CUDA_128: return CUDA_128;
+#if LLVM_VERSION_MAJOR > 21
+    case clang::CudaVersion::CUDA_129: return CUDA_129;
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+  }
+  return CUDA_0;
+}
+#endif
+
+std::map<std::string, AscifyStatistics> AscifyStatistics::stats = {};
+AscifyStatistics *AscifyStatistics::currentStatistics = nullptr;
+cudaVersions AscifyStatistics::cudaVersionUsedByClang = CUDA_0;
+unsigned AscifyStatistics::cudaVersion = CUDA_0;
