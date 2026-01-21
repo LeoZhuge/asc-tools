@@ -11,6 +11,17 @@
 cmake_minimum_required(VERSION 3.16.0)
 project(asc-tools)
 
+add_compile_options(-Werror)
+
+if(PROJECT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  message(STATUS "compile project asc-tools with library")
+  option(BUILD_WITH_INSTALLED_DEPENDENCY_CANN_PKG "Build asc-tools with cann pkg" ON)
+else()
+  message(STATUS "compile project asc-tools with src")
+  option(BUILD_WITH_INSTALLED_DEPENDENCY_CANN_PKG "Build asc-tools with cann source" OFF)
+endif()
+
+set(KIRIN_BUILD_CPU_DEBUG OFF)
 set(CMAKE_C_FLAGS_RELEASE "")
 set(CMAKE_CXX_FLAGS_RELEASE "")
 
@@ -45,13 +56,17 @@ add_custom_command(
 add_custom_target(generate_asc_tools_version_file ALL
     DEPENDS ${ASC_TOOLS_VERSION_FILE}
 )
-add_subdirectory(cpudebug)
-add_subdirectory(npuchk)
-add_subdirectory(utils/msobjdump)
-add_subdirectory(utils/msopgen)
-add_subdirectory(utils/msopst)
-add_subdirectory(utils/show_kernel_debug_data)
-add_subdirectory(utils/opbuild)
-if(ENABLE_TEST)
-  add_subdirectory(test)
+
+if (ENABLE_TEST)
+    add_subdirectory(tests)
+else()
+    add_subdirectory(cpudebug)
+    add_subdirectory(npuchk)
+    add_subdirectory(utils/msobjdump)
+    add_subdirectory(utils/show_kernel_debug_data)
+    add_subdirectory(utils/opbuild)
+    if(BUILD_OPEN_PROJECT)
+        add_subdirectory(utils/msopgen)
+        add_subdirectory(utils/op_test_frame)
+    endif()
 endif()
