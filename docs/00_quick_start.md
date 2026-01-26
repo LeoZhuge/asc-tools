@@ -139,7 +139,7 @@
     # 确保安装包具有可执行权限
     chmod +x Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run
     # 安装命令
-    ./Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run --full --install-path=${install_path}
+    ./Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run --install --install-path=${install_path}
     ```
     - \$\{soc\_name\}：表示AI处理器型号（910B对于910b，910C对应A3）。
     - \$\{install\_path\}：表示指定安装路径，需要与toolkit包安装在相同路径，默认安装在`/usr/local/Ascend`目录。

@@ -21,7 +21,7 @@ show_kernel_debug_data工具提供了离线解析能力，帮助用户获取并�
     # 确保安装包具有可执行权限
     chmod +x Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run
     # 安装命令
-    ./Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run --full --install-path=${install_path}
+    ./Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run --install --install-path=${install_path}
     ```
     - \$\{soc\_version\}：表示AI处理器型号（910B对于910b，910C对应A3）。
     - \$\{cann\_version\}：表示CANN包版本号。
