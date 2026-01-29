@@ -60,6 +60,15 @@ file(GLOB ASCENDC_API_CHECK_CASE_SRC_FILES
     ${LOCAL_DIR}/testcase/tikcpp_api_check/*.cpp
 )
 
+file(GLOB TEST_SIMT_CASE_FILES
+    ${LOCAL_DIR}/testcase/simt/test_simt_atomic.cpp
+    ${LOCAL_DIR}/testcase/simt/test_simt_math.cpp
+    ${LOCAL_DIR}/testcase/simt/test_simt_fp16.cpp
+    ${LOCAL_DIR}/testcase/simt/test_simt_bf16.cpp
+    ${LOCAL_DIR}/testcase/simt/test_simt_warp.cpp
+    ${LOCAL_DIR}/testcase/simt/test_simt_stub.cpp
+)
+
 foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
     if (${product_type} STREQUAL "ascend910B1_AIC" OR ${product_type} STREQUAL "ascend910B1_AIV")
         set(deps_product_type "ascend910B1")
@@ -82,6 +91,8 @@ foreach(product_type ${TIKCPP_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend910B1_AIV>:${LOCAL_DIR}/common/k3_pvwrap.cpp>
         $<$<STREQUAL:${product_type},ascend310B1>:${LOCAL_DIR}/common/k3_pvwrap.cpp>
         ${ASCENDC_TEST_${product_type}_CASE_SRC_FILES}
+        $<$<STREQUAL:${product_type},ascend950pr_9599_AIV_SIMT>:${TEST_SIMT_CASE_FILES}>
+        $<$<STREQUAL:${product_type},mc62cm12aa_SIMT>:${TEST_SIMT_CASE_FILES}>
     )
 
     add_dependencies(tikcpp_utest_${product_type} prepare_target_ut mockcpp_static cpudebug_${deps_product_type})
