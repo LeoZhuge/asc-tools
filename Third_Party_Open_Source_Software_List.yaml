@@ -1,0 +1,8 @@
+mockcpp:
+  version: v2.7-h2
+googletest:
+  version: v1.14.0
+boost:
+  version: v1.87.0
+makeself:
+  version: release-2.5.0-patch1.0
