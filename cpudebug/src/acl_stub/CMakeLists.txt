@@ -11,7 +11,7 @@ project(cpudebug_acl_stub)
 
 add_library(cpudebug_acl_stub SHARED
   ascendc_acl_stub.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/../../model/cpulib/kernel_fp16.cpp
+  kernel_fp16.cpp
 )
 
 if(BUILD_OPEN_PROJECT)
