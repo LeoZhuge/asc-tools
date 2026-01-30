@@ -18,7 +18,6 @@ asc-tools:
     unrelease:
       - cpudebug/src/regfwk/stub_backtrace.cpp
       - utils/opbuild/op_aclnn_generator.cpp
-      - cpudebug/model/cpulib/model/ascend950pr_9599_pv_factory.cpp
   llt:
     ut_check: true
     st_check: false
