@@ -16,6 +16,7 @@
 #ifndef STUB_OP_CFG_GENERATOR_H
 #define STUB_OP_CFG_GENERATOR_H
 
+#include <set>
 #include "op_generator.h"
 #include "op_generator_factory.h"
 #include "register/op_def.h"
