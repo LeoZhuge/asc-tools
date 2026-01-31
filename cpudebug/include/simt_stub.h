@@ -30,10 +30,23 @@
 template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
 float __cvt_float(SRC_TYPE src) {
     if (std::is_same<SRC_TYPE, half>::value) {
-        return static_cast<float>(src);
+        return src.ToFloat();
     }
     if (std::is_same<SRC_TYPE, bfloat16_t>::value) {
-        return static_cast<float>(src);
+        return src.ToFloat();
+    }
+    if (std::is_same<SRC_TYPE, float>::value) {
+        if (rnd == R) {
+            return rintf(src);
+        } else if (rnd == A) {
+            return roundf(src);
+        } else if (rnd == F) {
+            return floorf(src);
+        } else if (rnd == C) {
+            return ceilf(src);
+        } else if (rnd == Z) {
+            return truncf(src);
+        }
     }
 }
 
@@ -48,6 +61,122 @@ template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_
 bfloat16_t __cvt_bfloat16_t(SRC_TYPE src) {
     if (std::is_same<SRC_TYPE, float>::value) {
         return bfloat16_t(src);
+    }
+}
+
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+int32_t __cvt_int32_t(SRC_TYPE src) {
+    if (std::is_same<SRC_TYPE, float>::value) {
+        if (rnd == R) {
+            return rintf(src);
+        } else if (rnd == A) {
+            return roundf(src);
+        } else if (rnd == F) {
+            return floorf(src);
+        } else if (rnd == C) {
+            return ceilf(src);
+        } else if (rnd == Z) {
+            return truncf(src);
+        }
+    } else if (std::is_same<SRC_TYPE, half>::value) {
+        if (rnd == R) {
+            return rintf(src.ToFloat());
+        } else if (rnd == A) {
+            return roundf(src.ToFloat());
+        } else if (rnd == F) {
+            return floorf(src.ToFloat());
+        } else if (rnd == C) {
+            return ceilf(src.ToFloat());
+        } else if (rnd == Z) {
+            return truncf(src.ToFloat());
+        }
+    } else if (std::is_same<SRC_TYPE, bfloat16_t>::value) {
+        if (rnd == R) {
+            return rintf(src.ToFloat());
+        } else if (rnd == A) {
+            return roundf(src.ToFloat());
+        } else if (rnd == F) {
+            return floorf(src.ToFloat());
+        } else if (rnd == C) {
+            return ceilf(src.ToFloat());
+        } else if (rnd == Z) {
+            return truncf(src.ToFloat());
+        }
+    }
+}
+
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+uint32_t __cvt_uint32_t(SRC_TYPE src) {
+    if (std::is_same<SRC_TYPE, float>::value) {
+        if (rnd == R) {
+            return rintf(src);
+        } else if (rnd == A) {
+            return roundf(src);
+        } else if (rnd == F) {
+            return floorf(src);
+        } else if (rnd == C) {
+            return ceilf(src);
+        } else if (rnd == Z) {
+            return truncf(src);
+        }
+    } else if (std::is_same<SRC_TYPE, half>::value) {
+        if (rnd == R) {
+            return rintf(src.ToFloat());
+        } else if (rnd == A) {
+            return roundf(src.ToFloat());
+        } else if (rnd == F) {
+            return floorf(src.ToFloat());
+        } else if (rnd == C) {
+            return ceilf(src.ToFloat());
+        } else if (rnd == Z) {
+            return truncf(src.ToFloat());
+        }
+    } else if (std::is_same<SRC_TYPE, bfloat16_t>::value) {
+        if (rnd == R) {
+            return rintf(src.ToFloat());
+        } else if (rnd == A) {
+            return roundf(src.ToFloat());
+        } else if (rnd == F) {
+            return floorf(src.ToFloat());
+        } else if (rnd == C) {
+            return ceilf(src.ToFloat());
+        } else if (rnd == Z) {
+            return truncf(src.ToFloat());
+        }
+    }
+}
+
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+int64_t __cvt_int64_t(SRC_TYPE x) {
+    if (std::is_same<SRC_TYPE, float>::value) {
+        if (rnd == R) {
+            return rintf(src);
+        } else if (rnd == A) {
+            return roundf(src);
+        } else if (rnd == F) {
+            return floorf(src);
+        } else if (rnd == C) {
+            return ceilf(src);
+        } else if (rnd == Z) {
+            return truncf(src);
+        }
+    }
+}
+
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+uint64_t __cvt_uint64_t(SRC_TYPE x) {
+    if (std::is_same<SRC_TYPE, float>::value) {
+        if (rnd == R) {
+            return rintf(src);
+        } else if (rnd == A) {
+            return roundf(src);
+        } else if (rnd == F) {
+            return floorf(src);
+        } else if (rnd == C) {
+            return ceilf(src);
+        } else if (rnd == Z) {
+            return truncf(src);
+        }
     }
 }
 
