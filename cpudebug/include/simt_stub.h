@@ -17,6 +17,8 @@
 
 #if defined(ASCENDC_CPU_DEBUG)
 #if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
+#include <cstdint>
+
 #include "stub_fun.h"
 #include "simt_api/dav_c310/kernel_simt_cpu.h"
 
@@ -29,13 +31,40 @@
 
 #define __launch_bounds__(x)
 
+template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE>
+float __asc__internal_float_2_float(float src) {
+    if constexpr(rnd == ROUND::R) {
+        return rintf(src);
+    } else if constexpr(rnd == ROUND::A) {
+        return roundf(src);
+    } else if constexpr(rnd == ROUND::F) {
+        return floorf(src);
+    } else if constexpr(rnd == ROUND::C) {
+        return ceilf(src);
+    } else if constexpr(rnd == ROUND::Z) {
+        return truncf(src);
+    } else {
+        return src;
+    }
+}
+
 template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
 float __cvt_float(SRC_TYPE src) {
-    if (std::is_same<SRC_TYPE, half>::value) {
-        return static_cast<float>(src);
-    }
-    if (std::is_same<SRC_TYPE, bfloat16_t>::value) {
-        return static_cast<float>(src);
+    static_assert(std::is_same_v<SRC_TYPE, int32_t> ||
+                  std::is_same_v<SRC_TYPE, uint32_t> ||
+                  std::is_same_v<SRC_TYPE, uint64_t> ||
+                  std::is_same_v<SRC_TYPE, int64_t> ||
+                  std::is_same_v<SRC_TYPE, half> ||
+                  std::is_same_v<SRC_TYPE, float> ||
+                  std::is_same_v<SRC_TYPE,bfloat16_t>,
+                  "src type can only be int32_t/uint32_t/int64_t/uint64_t and half/float/bfloat_t");
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+
+    if constexpr(std::is_same_v<SRC_TYPE, half> || std::is_same_v<SRC_TYPE, bfloat16_t>) {
+        return src.ToFloat();
+    } else if constexpr(std::is_same_v<SRC_TYPE, float>) {
+        return __asc__internal_float_2_float(src);
     }
 }
 
@@ -53,24 +82,69 @@ bfloat16_t __cvt_bfloat16_t(SRC_TYPE src) {
     }
 }
 
-template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
-int32_t __cvt_int32_t(SRC_TYPE x) {
-    return 0;
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+int32_t __cvt_int32_t(SRC_TYPE src) {
+    static_assert(
+        std::is_same_v<SRC_TYPE,half> || std::is_same_v<SRC_TYPE, float> || std::is_same_v<SRC_TYPE,bfloat16_t>,
+        "src type can only be half/float/bfloat_t");
+
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+
+    static_assert(sat == RoundingSaturation::RS_ENABLE_VALUE, "sat type can only be: RS_ENABLE");
+    if constexpr (std::is_same_v<SRC_TYPE, float>) {
+        return static_cast<int32_t>(__asc__internal_float_2_float(src));
+    } else if constexpr (std::is_same_v<SRC_TYPE, half> || std::is_same_v<SRC_TYPE, bfloat16_t>) {
+        return static_cast<int32_t>(__asc__internal_float_2_float(src.ToFloat()));
+    }
 }
 
-template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
-uint32_t __cvt_uint32_t(SRC_TYPE x) {
-    return 0;
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+uint32_t __cvt_uint32_t(SRC_TYPE src) {
+    static_assert(
+        std::is_same_v<SRC_TYPE,half> || std::is_same_v<SRC_TYPE, float> || std::is_same_v<SRC_TYPE,bfloat16_t>,
+        "src type can only be half/float/bfloat_t");
+
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+
+    static_assert(sat == RoundingSaturation::RS_ENABLE_VALUE, "sat type can only be: RS_ENABLE");
+    if constexpr (std::is_same_v<SRC_TYPE, float>) {
+        if (src < SRC_TYPE{0}) {
+            return 0;
+        }
+        return static_cast<uint32_t>(__asc__internal_float_2_float(src));
+    } else if constexpr (std::is_same_v<SRC_TYPE, half> || std::is_same_v<SRC_TYPE, bfloat16_t>) {
+        if (src < SRC_TYPE{0}) {
+            return 0;
+        }
+        return static_cast<uint32_t>(__asc__internal_float_2_float(src.ToFloat()));
+    }
 }
 
-template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
-int64_t __cvt_int64_t(SRC_TYPE x) {
-    return 0;
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+int64_t __cvt_int64_t(SRC_TYPE src) {
+    static_assert(std::is_same_v<SRC_TYPE, float>, "src type can only be float");
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+    static_assert(sat == RoundingSaturation::RS_ENABLE_VALUE, "sat type can only be: RS_ENABLE");
+    if constexpr (std::is_same_v<SRC_TYPE, float>) {
+        return static_cast<int64_t>(__asc__internal_float_2_float(src));
+    }
 }
 
-template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
-uint64_t __cvt_uint64_t(SRC_TYPE x) {
-    return 0;
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+uint64_t __cvt_uint64_t(SRC_TYPE src) {
+    static_assert(std::is_same_v<SRC_TYPE, float>, "src type can only be float");
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+    static_assert(sat == RoundingSaturation::RS_ENABLE_VALUE, "sat type can only be: RS_ENABLE");
+    if constexpr (std::is_same_v<SRC_TYPE, float>) {
+        if (src < SRC_TYPE{0}) {
+            return 0;
+        }
+        return static_cast<uint64_t>(__asc__internal_float_2_float(src));
+    }
 }
 
 namespace bisheng {
