@@ -29,11 +29,31 @@
 
 template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
 float __cvt_float(SRC_TYPE src) {
-    if (std::is_same<SRC_TYPE, half>::value) {
-        return static_cast<float>(src);
-    }
-    if (std::is_same<SRC_TYPE, bfloat16_t>::value) {
-        return static_cast<float>(src);
+    static_assert(std::is_same_v<SRC_TYPE, int32_t> ||
+                  std::is_same_v<SRC_TYPE, uint32_t> ||
+                  std::is_same_v<SRC_TYPE, uint64_t> ||
+                  std::is_same_v<SRC_TYPE, int64_t> ||
+                  std::is_same_v<SRC_TYPE, half> ||
+                  std::is_same_v<SRC_TYPE, float> ||
+                  std::is_same_v<SRC_TYPE,bfloat16_t>,
+                  "src type can only be int32_t/uint32_t/int64_t/uint64_t and half/float/bfloat_t");
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+
+    if (std::is_same_v<SRC_TYPE, half> || std::is_same_v<SRC_TYPE, bfloat16_t>) {
+        return src.ToFloat();
+    } else if (std::is_same_v<SRC_TYPE, float>) {
+        if (rnd == ROUND::R) {
+            return rintf(src);
+        } else if (rnd == ROUND::A) {
+            return roundf(src);
+        } else if (rnd == ROUND::F) {
+            return floorf(src);
+        } else if (rnd == ROUND::C) {
+            return ceilf(src);
+        } else if (rnd == ROUND::Z) {
+            return truncf(src);
+        }
     }
 }
 
@@ -51,24 +71,120 @@ bfloat16_t __cvt_bfloat16_t(SRC_TYPE src) {
     }
 }
 
-template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
-int32_t __cvt_int32_t(SRC_TYPE x) {
-    return 0;
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+int32_t __cvt_int32_t(SRC_TYPE src) {
+    static_assert(
+        std::is_same_v<SRC_TYPE,half> || std::is_same_v<SRC_TYPE, float> || std::is_same_v<SRC_TYPE,bfloat16_t>,
+        "src type can only be half/float/bfloat_t");
+
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+
+    static_assert(sat == RoundingSaturation::RS_DISABLE_VALUE, "sat type can only be: RS_ENABLE");
+    if (std::is_same_v<SRC_TYPE, float>) {
+        if (rnd == ROUND::R) {
+            return rintf(src);
+        } else if (rnd == ROUND::A) {
+            return roundf(src);
+        } else if (rnd == ROUND::F) {
+            return floorf(src);
+        } else if (rnd == ROUND::C) {
+            return ceilf(src);
+        } else if (rnd == ROUND::Z) {
+            return truncf(src);
+        }
+    } else if (std::is_same_v<SRC_TYPE, half> || std::is_same_v<SRC_TYPE, bfloat16_t>) {
+        if (rnd == ROUND::R) {
+            return rintf(src.ToFloat());
+        } else if (rnd == ROUND::A) {
+            return roundf(src.ToFloat());
+        } else if (rnd == ROUND::F) {
+            return floorf(src.ToFloat());
+        } else if (rnd == ROUND::C) {
+            return ceilf(src.ToFloat());
+        } else if (rnd == ROUND::Z) {
+            return truncf(src.ToFloat());
+        }
+    }
 }
 
-template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
-uint32_t __cvt_uint32_t(SRC_TYPE x) {
-    return 0;
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+uint32_t __cvt_uint32_t(SRC_TYPE src) {
+    static_assert(
+        std::is_same_v<SRC_TYPE,half> || std::is_same_v<SRC_TYPE, float> || std::is_same_v<SRC_TYPE,bfloat16_t>,
+        "src type can only be half/float/bfloat_t");
+
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+
+    static_assert(sat == RoundingSaturation::RS_DISABLE_VALUE, "sat type can only be: RS_ENABLE");
+    if (std::is_same_v<SRC_TYPE, float>) {
+        if (rnd == ROUND::R) {
+            return rintf(src);
+        } else if (rnd == ROUND::A) {
+            return roundf(src);
+        } else if (rnd == ROUND::F) {
+            return floorf(src);
+        } else if (rnd == ROUND::C) {
+            return ceilf(src);
+        } else if (rnd == ROUND::Z) {
+            return truncf(src);
+        }
+    } else if (std::is_same_v<SRC_TYPE, half> || std::is_same_v<SRC_TYPE, bfloat16_t>) {
+        if (rnd == ROUND::R) {
+            return rintf(src.ToFloat());
+        } else if (rnd == ROUND::A) {
+            return roundf(src.ToFloat());
+        } else if (rnd == ROUND::F) {
+            return floorf(src.ToFloat());
+        } else if (rnd == ROUND::C) {
+            return ceilf(src.ToFloat());
+        } else if (rnd == ROUND::Z) {
+            return truncf(src.ToFloat());
+        }
+    }
 }
 
-template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
 int64_t __cvt_int64_t(SRC_TYPE x) {
-    return 0;
+    static_assert(std::is_same_v<SRC_TYPE, float>, "src type can only be float");
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+    static_assert(sat == RoundingSaturation::RS_DISABLE_VALUE, "sat type can only be: RS_ENABLE");
+    if (std::is_same_v<SRC_TYPE, float>) {
+        if (rnd == ROUND::R) {
+            return rintf(src);
+        } else if (rnd == ROUND::A) {
+            return roundf(src);
+        } else if (rnd == ROUND::F) {
+            return floorf(src);
+        } else if (rnd == ROUND::C) {
+            return ceilf(src);
+        } else if (rnd == ROUND::Z) {
+            return truncf(src);
+        }
+    }
 }
 
-template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
+template<ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
 uint64_t __cvt_uint64_t(SRC_TYPE x) {
-    return 0;
+    static_assert(std::is_same_v<SRC_TYPE, float>, "src type can only be float");
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+    static_assert(sat == RoundingSaturation::RS_DISABLE_VALUE, "sat type can only be: RS_ENABLE");
+    if (std::is_same_v<SRC_TYPE, float>) {
+        if (rnd == ROUND::R) {
+            return rintf(src);
+        } else if (rnd == ROUND::A) {
+            return roundf(src);
+        } else if (rnd == ROUND::F) {
+            return floorf(src);
+        } else if (rnd == ROUND::C) {
+            return ceilf(src);
+        } else if (rnd == ROUND::Z) {
+            return truncf(src);
+        }
+    }
 }
 
 namespace bisheng {
