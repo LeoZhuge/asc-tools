@@ -1,4 +1,7 @@
 #!/bin/bash
+
+set -e
+
 script_path=$(realpath $(dirname $0))
 
 BUILD_DIR="build_out"
