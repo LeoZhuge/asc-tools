@@ -9,8 +9,6 @@
 # ----------------------------------------------------------------------------------------------------------
 
 
-npu_op_kernel_options(ascendc_kernels ALL OPTIONS --save-temp-files)
-
 npu_op_kernel_sources(ascendc_kernels
     KERNEL_DIR ./
 )

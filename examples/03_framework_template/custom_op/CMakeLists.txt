@@ -17,8 +17,6 @@ set(ASCEND_COMPUTE_UNIT {})
 npu_op_package(${{package_name}}
     TYPE RUN
     CONFIG
-        ENABLE_SOURCE_PACKAGE True
-        ENABLE_BINARY_PACKAGE True
         INSTALL_PATH ${{CMAKE_BINARY_DIR}}/
 )
 

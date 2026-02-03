@@ -13,7 +13,6 @@ aux_source_directory(${{CMAKE_CURRENT_SOURCE_DIR}} ops_srcs)
 npu_op_code_gen(
     SRC {host_ops_srcs}
     PACKAGE {package_name}
-    COMPILE_OPTIONS -g
     OUT_DIR ${{ASCEND_AUTOGEN_PATH}}
 )
 
