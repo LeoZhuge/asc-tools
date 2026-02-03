@@ -105,7 +105,7 @@ public:
             .ParamType(OPTIONAL)
             .DataType({ ge::DT_FLOAT16, ge::DT_FLOAT })
             .Format({ ge::FORMAT_ND, ge::FORMAT_ND })
-            .UnknownShapeFormat({ ge::FORMAT_ND, ge::FORMAT_ND })
+            .UnknownShapeFormat({ ge::FORMAT_ND, ge::FORMAT_ND });
         aicConfig.Input("x2")
             .ParamType(DYNAMIC)
             .DataType({ ge::DT_FLOAT16, ge::DT_FLOAT })
