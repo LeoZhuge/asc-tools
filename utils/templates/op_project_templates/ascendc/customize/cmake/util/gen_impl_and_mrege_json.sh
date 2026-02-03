@@ -1,6 +1,8 @@
 #!/bin/bash
 # Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
 
+set -e
+
 project_path=$1
 build_path=$2
 vendor_name=customize

@@ -3,6 +3,8 @@
 # Description: Generate npu_supported_ops.json
 # ==============================================================================
 
+set -e
+
 if [[ -z "$1" ]]; then
     echo -e "[ERROR] No source dir provided"
     exit 1
