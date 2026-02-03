@@ -17,8 +17,12 @@
 
 #if defined(ASCENDC_CPU_DEBUG)
 #if defined (__NPU_ARCH__) && ((__NPU_ARCH__ == 3101) || (__NPU_ARCH__ == 5102))
+#include <cmath>
 #include "stub_fun.h"
 #include "simt_api/dav_c310/kernel_simt_cpu.h"
+#include "kernel_fp32.h"
+#include "kernel_fp16.h"
+#include "kernel_bf16.h"
 
 #define R CAST_RINT
 #define A CAST_ROUND
@@ -29,14 +33,197 @@
 
 #define __launch_bounds__(x)
 
+template<typename T, typename U, ROUND rnd>
+void HandleRound(uint32_t sign, int16_t& exp, uint32_t& mantissa, uint32_t round_part)
+{
+    constexpr uint32_t round_bit_num = [] {    // 待舍入bit
+        if constexpr (std::is_same<T, half>::value && std::is_same<U, float>::value) {
+            return FP32_MAN_LEN - Fp16BasicParam::K_FP16_MAN_LEN;
+        } else if constexpr (std::is_same<T, bfloat16_t>::value && std::is_same<U, float>::value) {
+            return FP32_MAN_LEN - bfloat16::BF16_MAN_LEN;
+        }
+    }();
+    constexpr uint32_t round_carry = 1 << round_bit_num;
+    constexpr uint32_t round_bit_map = round_carry - 1;
+    constexpr uint32_t round_first_bit = 1 << (round_bit_num - 1);
+    constexpr uint32_t round_left_bit = round_first_bit - 1;
+
+    if constexpr (rnd == ROUND::R) {        // CAST_RINT
+        if ((round_part & round_first_bit) != 0) {
+            if ((round_part & round_left_bit) != 0) {   // 第一位为1且后续位不全为0 进位
+                mantissa += 1;
+            } else if (mantissa & 1 == 1) {                // 第一位为1且后续位全为0, 当M的最后一位为0则不进位, 为1则进位
+                mantissa += 1;
+            }
+        }
+    } else if constexpr (rnd == ROUND::F) {    // CAST_FLOOR模式下，若S为0，则不进位；若S为1，当舍入部分全为0则不进位，否则，进位
+        if ((sign == 1) && (round_part != 0)) {
+            mantissa += 1;
+        }
+    } else if constexpr (rnd == ROUND::C) {    // CAST_CEIL模式下，若S为1，则不进位；若S为0，当舍入部分全为0则不进位；否则，进位
+        if ((sign == 0) && (round_part != 0)) {
+            mantissa += 1;
+        }
+    } else if constexpr (rnd == ROUND::A) {     // CAST_ROUND模式下，若待舍入部分的第一位为0，则不进位；否则，进位
+        if ((round_part & round_first_bit) == 1) {
+            mantissa += 1;
+        }
+    } else if constexpr (rnd == ROUND::O) {     // CAST_ODD模式下，若待舍入部分全为0，则不进位；若待舍入部分不全为0，当M的最后一位为1则不进位，为0则进位
+        if ((round_part != 0) && (mantissa & 1 == 0)) {
+            mantissa += 1;
+        }
+    }
+    // CAST_TRUNC模式下，总是不进位
+
+    if ((mantissa & (1 << Fp16BasicParam::K_FP16_MAN_LEN)) != 0) {
+        exp += 1;
+    }
+}
+
+template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+float CastIntegralToFloat(SRC_TYPE src)
+{
+    if constexpr (rnd == ROUND::R || rnd == ROUND::F || rnd == ROUND::C || rnd == ROUND::Z) {
+        fenv_t env;
+        std::fegetenv(&env);
+        constexpr int32_t round = [] {
+            if constexpr (rnd == ROUND::R) {
+                return FE_TONEAREST;
+            } else if constexpr (rnd == ROUND::F) {
+                return FE_DOWNWARD;
+            } else if constexpr (rnd == ROUND::C) {
+                return FE_UPWARD;
+            } else if constexpr (rnd == ROUND::Z) {
+                return FE_TOWARDZERO;
+            }
+        }();
+        std::fesetround(round);
+        float res = static_cast<float>(x);
+        std::fesetenv(&env);
+        return res;
+    }
+
+    float f = static_cast<float>(src);
+    SRC_TYPE tmp = static_cast<SRC_TYPE>(f);
+    if (src == tmp) {
+        return f;
+    }
+
+    float f_up = 0;
+    float f_down = 0;
+    if (src < tmp) {
+        f_up = f;
+        f_down = std::nextafter(f, -INFINITY);
+    } else {
+        f_up = std::nextafter(f, INFINITY);
+        f_down = f;
+    }
+
+    if constexpr (rnd == ROUND::A) {
+        SRC_TYPE src_up = static_cast<SRC_TYPE>(f_up);
+        SRC_TYPE src_down = static_cast<SRC_TYPE>(f_down);
+        if (src_up - src == src - src_down) {
+            return src > 0 ? f_up : f_down;
+        } else if (src_up - src < src - src_down) {
+            return f_up;
+        } else {
+            return f_down;
+        }
+    } else if constexpr (rnd == ROUND::O) {
+        uint32_t f_bits = *reinterpret_cast<uint32_t*>(&f_up);
+        return (f_bits & 1) == 0 ? f_up : f_down;
+    }
+
+    return static_cast<float>(src);
+}
+
 template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
 float __cvt_float(SRC_TYPE src) {
-    if (std::is_same<SRC_TYPE, half>::value) {
+    if constexpr (std::is_same<SRC_TYPE, half>::value) {
         return static_cast<float>(src);
     }
-    if (std::is_same<SRC_TYPE, bfloat16_t>::value) {
+    if constexpr (std::is_same<SRC_TYPE, bfloat16_t>::value) {
         return static_cast<float>(src);
     }
+    if constexpr (std::is_integral<SRC_TYPE>::value) {
+        return CastIntegralToFloat<ROUND rnd, RoundingSaturation sat>(src);
+    }
+}
+
+template<ROUND rnd, RoundingSaturation rst>
+half __cvt_half(float x)
+{
+    uint32_t f_bits = *reinterpret_cast<uint32_t*>(&x);
+    uint32_t sign = Fp32ExtracSign(f_bits);
+    uint32_t exp = Fp32ExtracExp(f_bits);
+    uint32_t mantissa = f_bits & FP32_MAN_MASK;
+
+    // handle INF / NaN
+    if (exp == FP32_MAX_EXP) {
+        return half{.val = ((sign << 15) | (mantissa ? 0x7FFF : 0x7C00))};
+    }
+    if (exp == 0 && mantissa == 0) {
+        return half{.val = (sign << 15)}
+    }
+
+    int16_t half_exp = static_cast<uint16_t>(exp) - 112; // 127 - 15
+    if (half_exp > 31) {
+        if (rst == RoundingSaturation::RS_DISABLE_VALUE) {
+            return half{.val = ((sign << 15) | 0x7C00)};
+        } else {
+            return half{.val = Fp16BasicParam::K_FP16_MAX};
+        }
+    }
+
+    if (half_exp < 0) {
+        return half{0}; // 下溢为0
+    }
+
+    uint32_t round_bit_num = FP32_MAN_LEN - Fp16BasicParam::K_FP16_MAN_LEN;
+    uint32_t half_mantissa = mantissa >> round_bit_num;
+    uint32_t round_part = mantissa & ((1 << round_bit_num) - 1);
+
+    HandleRound<half, float, rnd>(sign, half_exp, half_mantissa, round_part);
+    if (half_exp > 31) {
+        if (rst == RoundingSaturation::RS_DISABLE_VALUE) {
+            return half{.val = ((sign << Fp16BasicParam::K_FP16_SIGN_INDEX) | 0x7C00)}; // INF
+        } else {
+            return half{.val = Fp16BasicParam::K_FP16_MAX};                             // MAX value
+        }
+    }
+    return half{.val = ((sign << Fp16BasicParam::K_FP16_EXP_BIAS) | (half_exp << Fp16BasicParam::K_FP16_MAN_LEN) | (half_mantissa & Fp16BasicParam::K_FP16_MAN_MASK))};
+}
+
+template<ROUND rnd, RoundingSaturation rst>
+bfloat16_t __cvt_bfloat16_t(float x) {
+    uint32_t f_bits = *reinterpret_cast<uint32_t*>(&x);
+    uint32_t sign = Fp32ExtracSign(f_bits);
+    uint32_t exp = Fp32ExtracExp(f_bits);
+    uint32_t mantissa = f_bits & FP32_MAN_MASK;
+
+    // handle INF / NaN
+    if (exp == FP32_MAX_EXP) {
+        return mantissa == 0 ? bfloat16_t{.val = ((sign << bfloat16::BF16_SIGN_INDEX) | BF16_INFINITY)} : bfloat16_t{.val = BF16_NAN};
+    }
+    if (exp == 0 && mantissa == 0) {
+        return bfloat16_t{.val = (sign << bfloat16::BF16_SIGN_INDEX)}
+    }
+
+    int16_t bf16_exp = static_cast<int16_t>(exp);
+    uint32_t round_bit_num = FP32_MAN_LEN - bfloat16::BF16_MAN_LEN;
+    uint32_t bf16_mantissa = mantissa >> round_bit_num;
+    uint32_t round_part = mantissa & ((1 << round_bit_num) - 1);
+
+    HandleRound<half, float, rnd>(sign, bf16_exp, bf16_mantissa, round_part);
+    if (bf16_exp == FP32_MAX_EXP) {
+        if (rst == RoundingSaturation::RS_DISABLE_VALUE) {
+            return bfloat16_t{.val = ((sign << bfloat16::BF16_SIGN_INDEX) | bfloat16::BF16_INFINITY)};
+        } else {
+            return bfloat16_t{.val = ((sign << bfloat16::BF16_SIGN_INDEX) | bfloat16::BF16_ABS_MAX)};
+        }
+    }
+
+    return bfloat16_t{.val = ((sign << bfloat16::BF16_SIGN_INDEX) | (bf16_exp << bfloat16::BF16_MAN_LEN) | (bf16_mantissa & bfloat16::BF16_MAN_MASK))}
 }
 
 template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
