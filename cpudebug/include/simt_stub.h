@@ -189,6 +189,7 @@ half2 __cvt_half2(SRC_TYPE x) {
     return tmp;
 }
 
+
 namespace bisheng {
 namespace cce {
 namespace simt {
