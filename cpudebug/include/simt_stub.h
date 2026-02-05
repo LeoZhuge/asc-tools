@@ -187,7 +187,7 @@ template<ROUND rnd, RoundingSaturation rst, typename SRC_TYPE>
 half2 __cvt_half2(SRC_TYPE x) {
     half2 tmp;
     return tmp;
-}
+} 
 
 namespace bisheng {
 namespace cce {
