@@ -357,8 +357,8 @@ class OutShapeDepOnCompute : public OpDef {
 public:
     OutShapeDepOnCompute(const char* name) : OpDef(name)
     {
-        this->Input("x1").ParamType(REQUIRED).DataType({ ge::DT_INT64 }).ValueDepend(REQUIRED);;
-        this->Input("x2").ParamType(REQUIRED).DataType({ ge::DT_INT64 }).ValueDepend(REQUIRED);;
+        this->Input("x1").ParamType(REQUIRED).DataType({ ge::DT_INT64 }).ValueDepend(REQUIRED);
+        this->Input("x2").ParamType(REQUIRED).DataType({ ge::DT_INT64 }).ValueDepend(REQUIRED);
         this->Output("y1").ParamType(REQUIRED).DataType({ ge::DT_INT64 }).OutputShapeDependOnCompute();
         this->Output("y2").ParamType(REQUIRED).DataType({ ge::DT_INT64 });
         this->Output("y3").ParamType(DYNAMIC).DataType({ ge::DT_INT64 });

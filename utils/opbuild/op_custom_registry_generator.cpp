@@ -17,7 +17,7 @@
 #include "op_custom_registry_generator.h"
 
 namespace ops {
-void OpCustomGenerator::OpCustomGenDestryFunc(std::ofstream& outfile) const
+void OpCustomGenerator::OpCustomGenDestoryFunc(std::ofstream& outfile) const
 {
     outfile << "__attribute__((destructor)) void DestroyCustomOpRegistry()\n";
     outfile << "{\n";
@@ -148,7 +148,7 @@ void OpCustomGenerator::OpCustomGenGetBasePathFunc(std::ofstream& outfile) const
     outfile << "}\n\n";
 }
 
-void OpCustomGenerator::OpCustomGenWirteFileFunc(std::ofstream& outfile) const
+void OpCustomGenerator::OpCustomGenWriteFileFunc(std::ofstream& outfile) const
 {
     outfile << "bool CreateDirectory(const std::string& path)\n";
     outfile << "{\n";
@@ -162,14 +162,14 @@ void OpCustomGenerator::OpCustomGenWirteFileFunc(std::ofstream& outfile) const
     outfile << "            int status = mkdir(p, S_IRWXU | S_IRWXG);\n";
     outfile << "            *slash = '/';\n";
     outfile << "            if (status == -1 && errno != EEXIST) {\n";
-    outfile << "                LOG_ERROR(\"Error create diectory failed\");\n";
+    outfile << "                LOG_ERROR(\"Error create directory failed\");\n";
     outfile << "                return false;\n";
     outfile << "            }\n";
     outfile << "            slash = strchr(slash + 1, '/');\n";
     outfile << "        }\n";
     outfile << "        int status = mkdir(p, S_IRWXU | S_IRWXG);\n";
     outfile << "        if (status == -1 && errno != EEXIST) {\n";
-    outfile << "            LOG_ERROR(\"Error create diectory failed, path: %s\", path.c_str());\n";
+    outfile << "            LOG_ERROR(\"Error create directory failed, path: %s\", path.c_str());\n";
     outfile << "            return false;\n";
     outfile << "        }\n";
     outfile << "        return true;\n";
@@ -432,14 +432,14 @@ opbuild::Status OpCustomGenerator::GenerateCode(void)
     OpCustomGenMacro(opCustomCpp);
     OpCustomGenUtilsFunc(opCustomCpp);
     OpCustomGenGetBasePathFunc(opCustomCpp);
-    OpCustomGenWirteFileFunc(opCustomCpp);
+    OpCustomGenWriteFileFunc(opCustomCpp);
     OpCustomGenSymlinkFunc(opCustomCpp);
     OpCustomGenSymArchFunc(opCustomCpp);
     OpCustomGenRegistryfirstFunc(opCustomCpp);
     OpCustomGenRegistrylastFunc(opCustomCpp);
     OpCustomGenRemoveDirFunc(opCustomCpp);
     OpCustomGen(opCustomCpp, vendorName);
-    OpCustomGenDestryFunc(opCustomCpp);
+    OpCustomGenDestoryFunc(opCustomCpp);
     opCustomCpp.close();
     ASCENDLOGI("CustomOpRegistry GenerateCode end!");
     return opbuild::OPBUILD_SUCCESS;

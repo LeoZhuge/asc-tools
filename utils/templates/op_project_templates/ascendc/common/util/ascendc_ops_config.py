@@ -279,17 +279,17 @@ def gen_all_config(root_dir, soc, out_dir,
                 f.truncate()
 
     if skip_binary_info_config:
-        gen_normale_json = "single_json"
+        gen_normal_json = "single_json"
         gen_relocatable_json = "not_generated"
     else:
-        gen_normale_json = "all_json"
+        gen_normal_json = "all_json"
         gen_relocatable_json = "summary_json"
 
     # normal kernel
     if op_range == "all" or op_range == "normal":
         binary_info_config = "binary_info_config.json"
         generate_operator_cfg_file(normal_json_files, binary_info_config,
-                                    soc, out_dir, gen_normale_json)
+                                    soc, out_dir, gen_normal_json)
 
     # relocatable kernel
     if op_range == "all" or op_range == "relocatable":
@@ -313,7 +313,7 @@ def gen_all_soc_config(all_path):
             os.rename(cfg_file, new_file)
 
 
-def args_prase():
+def args_parse():
     parser = argparse.ArgumentParser()
     parser.add_argument('-p',
                         '--path',
@@ -346,7 +346,7 @@ def args_prase():
 
 
 def main():
-    args = args_prase()
+    args = args_parse()
     if args.out is None:
         out_dir = args.path
     else:

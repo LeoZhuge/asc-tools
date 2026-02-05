@@ -85,7 +85,7 @@ public:
         std::unique_lock<std::mutex> lck(mtx_);
 
         auto currGeneration = syncGeneration;
-        void* temp = reinterpret_cast<void *>(&shulffleData[laneToWrite][currGeneration % MEMORY_PIECE]);
+        void* temp = reinterpret_cast<void *>(&shuffleData[laneToWrite][currGeneration % MEMORY_PIECE]);
         T &dataToUpdate = *reinterpret_cast<T *>(temp);
         dataToUpdate = val;
         activeThreads--;
@@ -103,7 +103,7 @@ public:
             }
         }
 
-        void* temp2 = reinterpret_cast<void *>(&shulffleData[laneToRead][currGeneration % MEMORY_PIECE]);
+        void* temp2 = reinterpret_cast<void *>(&shuffleData[laneToRead][currGeneration % MEMORY_PIECE]);
         return *reinterpret_cast<T *>(temp2);
     }
 
@@ -111,7 +111,7 @@ private:
     uint32_t activeThreads{THREAD_PER_WARP};
     uint32_t syncGeneration{0};
     bool isReset{false};
-    uint32_t shulffleData[THREAD_PER_WARP][MEMORY_PIECE];
+    uint32_t shuffleData[THREAD_PER_WARP][MEMORY_PIECE];
     uint64_t data[MEMORY_PIECE]{0};
 
     std::mutex mtx_;

@@ -114,7 +114,7 @@ bool TikcppVecProposalCheck::Vms4Check() const
     ASCENDC_CHECK(CheckValidBit(param_.validBit));
     uint8_t count = CountBit(param_.validBit);
     if (param_.srcIndex >= count) {
-        return true; // if current list index is large than valid list number, no need to check
+        return true; // if current list index is larger than valid list number, no need to check
     }
 
     uint64_t sortElePerRep = CalSortElemPerRep(param_.elementLengths, count);
@@ -140,7 +140,7 @@ bool TikcppVecProposalCheck::Vms4v2Check() const
     ASCENDC_CHECK(CheckValidBit(param_.validBit));
     uint8_t count = CountBit(param_.validBit);
     if (param_.srcIndex >= count) {
-        return true; // if current list index is large than valid list number, no need to check
+        return true; // if current list index is larger than valid list number, no need to check
     }
 
     uint64_t sortElePerRep = CalSortElemPerRep(param_.elementLengths, count);

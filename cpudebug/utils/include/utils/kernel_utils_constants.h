@@ -207,8 +207,8 @@ const int32_t ONE_REPEAT_BYTE_SIZE = 128;
 const int32_t ONE_REPEAT_BYTE_SIZE = 256;
 #endif
 const int32_t FULL_MASK_LEN = 128;
-const int32_t HLAF_MASK_LEN = 64;
-const int32_t DEFAULT_REDUCE_DST_REP_SRIDE = 1;
+const int32_t HALF_MASK_LEN = 64;
+const int32_t DEFAULT_REDUCE_DST_REP_STRIDE = 1;
 const uint8_t B64_BYTE_SIZE = 8;
 const uint8_t B32_BYTE_SIZE = 4;
 const uint8_t B16_BYTE_SIZE = 2;

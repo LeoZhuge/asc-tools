@@ -28,9 +28,9 @@ const enum TagFp16RoundMode ROUND_MODE = TagFp16RoundMode::K_ROUND_TO_NEAREST;
 void ExtractFp16(const uint16_t& val, uint16_t& s, int16_t& e, uint16_t& m)
 {
     // 1.Extract
-    s = FP16_EXTRAC_SIGN(val);
-    e = FP16_EXTRAC_EXP(val);
-    m = FP16_EXTRAC_MAN(val);
+    s = FP16_EXTRACT_SIGN(val);
+    e = FP16_EXTRACT_EXP(val);
+    m = FP16_EXTRACT_MAN(val);
     // Denormal
     if (e == 0) {
         e = 1;
@@ -217,10 +217,10 @@ static int8_t Fp16ToInt8(const uint16_t& fpVal)
 {
     uint8_t ret;
     // 1.get sRet and shift it to bit0.
-    uint8_t sRet = static_cast<uint8_t>(FP16_EXTRAC_SIGN(fpVal));
+    uint8_t sRet = static_cast<uint8_t>(FP16_EXTRACT_SIGN(fpVal));
     // 2.get hfE and hfM
-    uint16_t hfE = static_cast<uint16_t>(FP16_EXTRAC_EXP(fpVal));
-    uint16_t hfM = FP16_EXTRAC_MAN(fpVal);
+    uint16_t hfE = static_cast<uint16_t>(FP16_EXTRACT_EXP(fpVal));
+    uint16_t hfM = FP16_EXTRACT_MAN(fpVal);
 
     if (FP16_IS_DENORM(fpVal)) { // Denormalized number
         return 0;
@@ -274,10 +274,10 @@ static uint8_t Fp16ToUInt8(const uint16_t& fpVal)
 {
     uint8_t mRet = 0;
     // 1.get sRet and shift it to bit0.
-    uint16_t sRet = FP16_EXTRAC_SIGN(fpVal);
+    uint16_t sRet = FP16_EXTRACT_SIGN(fpVal);
     // 2.get hfE and hfM
-    uint16_t hfE = static_cast<uint16_t>(FP16_EXTRAC_EXP(fpVal));
-    uint16_t hfM = FP16_EXTRAC_MAN(fpVal);
+    uint16_t hfE = static_cast<uint16_t>(FP16_EXTRACT_EXP(fpVal));
+    uint16_t hfM = FP16_EXTRACT_MAN(fpVal);
 
     if (FP16_IS_DENORM(fpVal)) { // Denormalized number
         return 0;
@@ -364,10 +364,10 @@ static int16_t Fp16ToInt16(const uint16_t& fpVal)
     int16_t ret;
     uint16_t retV;
     // 1.get sRet and shift it to bit0.
-    uint16_t sRet = FP16_EXTRAC_SIGN(fpVal);
+    uint16_t sRet = FP16_EXTRACT_SIGN(fpVal);
     // 2.get hfE and hfM
-    uint16_t hfM = FP16_EXTRAC_MAN(fpVal);
-    uint16_t hfE = static_cast<uint16_t>(FP16_EXTRAC_EXP(fpVal));
+    uint16_t hfM = FP16_EXTRACT_MAN(fpVal);
+    uint16_t hfE = static_cast<uint16_t>(FP16_EXTRACT_EXP(fpVal));
 
     if (FP16_IS_DENORM(fpVal)) { // Denormalized number
         retV = 0;
@@ -403,10 +403,10 @@ static uint16_t Fp16ToUInt16(const uint16_t& fpVal)
 {
     uint16_t mRet;
     // 1.get sRet and shift it to bit0.
-    uint16_t sRet = FP16_EXTRAC_SIGN(fpVal);
+    uint16_t sRet = FP16_EXTRACT_SIGN(fpVal);
     // 2.get hfE and hfM
-    int16_t hfE = FP16_EXTRAC_EXP(fpVal);
-    uint16_t hfM = FP16_EXTRAC_MAN(fpVal);
+    int16_t hfE = FP16_EXTRACT_EXP(fpVal);
+    uint16_t hfM = FP16_EXTRACT_MAN(fpVal);
 
     if (FP16_IS_DENORM(fpVal)) { // Denormalized number
         return 0;
@@ -452,10 +452,10 @@ static int32_t Fp16ToInt32(const uint16_t& fpVal)
 {
     uint32_t retV;
     // 1.get sRet and shift it to bit0.
-    uint32_t sRet = FP16_EXTRAC_SIGN(fpVal);
+    uint32_t sRet = FP16_EXTRACT_SIGN(fpVal);
     // 2.get hfE and hfM
-    int16_t hfE = FP16_EXTRAC_EXP(fpVal);
-    uint16_t hfM = FP16_EXTRAC_MAN(fpVal);
+    int16_t hfE = FP16_EXTRACT_EXP(fpVal);
+    uint16_t hfM = FP16_EXTRACT_MAN(fpVal);
 
     if (FP16_IS_INVALID(fpVal)) { // Inf or NaN
         retV = static_cast<int32_t>(NumBitMax::K_INT32_MAX) + sRet;
@@ -503,10 +503,10 @@ static uint32_t Fp16ToUInt32(const uint16_t& fpVal)
 {
     uint32_t mRet;
     // 1.get sRet and shift it to bit0.
-    uint32_t sRet = FP16_EXTRAC_SIGN(fpVal);
+    uint32_t sRet = FP16_EXTRACT_SIGN(fpVal);
     // 2.get hfE and hfM
-    int16_t hfE = FP16_EXTRAC_EXP(fpVal);
-    uint16_t hfM = FP16_EXTRAC_MAN(fpVal);
+    int16_t hfE = FP16_EXTRACT_EXP(fpVal);
+    uint16_t hfM = FP16_EXTRACT_MAN(fpVal);
 
     if (FP16_IS_DENORM(fpVal)) { // Denormalized number
         return 0u;
@@ -732,8 +732,8 @@ static uint16_t Fp16Div(uint16_t v1, uint16_t v2)
         uint16_t sa;
         uint16_t sb;
         uint16_t sRet;
-        sa = FP16_EXTRAC_SIGN(v1);
-        sb = FP16_EXTRAC_SIGN(v2);
+        sa = FP16_EXTRACT_SIGN(v1);
+        sb = FP16_EXTRACT_SIGN(v2);
         sRet = sa ^ sb;
         ret = FP16_CONSTRUCTOR(sRet, static_cast<uint16_t>(Fp16BasicParam::K_FP16_MAX_EXP), 0u);
     } else if (FP16_IS_ZERO(v1)) {
@@ -885,12 +885,12 @@ bool half::operator > (const half& fp) const
     bool result = true;
 
     // 1.Extract
-    sa = FP16_EXTRAC_SIGN(val);
-    sb = FP16_EXTRAC_SIGN(fp.val);
-    ea = static_cast<uint16_t>(FP16_EXTRAC_EXP(val));
-    eb = static_cast<uint16_t>(FP16_EXTRAC_EXP(fp.val));
-    ma = FP16_EXTRAC_MAN(val);
-    mb = FP16_EXTRAC_MAN(fp.val);
+    sa = FP16_EXTRACT_SIGN(val);
+    sb = FP16_EXTRACT_SIGN(fp.val);
+    ea = static_cast<uint16_t>(FP16_EXTRACT_EXP(val));
+    eb = static_cast<uint16_t>(FP16_EXTRACT_EXP(fp.val));
+    ma = FP16_EXTRACT_MAN(val);
+    mb = FP16_EXTRACT_MAN(fp.val);
 
     // Compare
     if ((sa == 0) && (sb > 0)) { // +  -

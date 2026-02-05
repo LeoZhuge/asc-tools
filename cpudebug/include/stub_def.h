@@ -256,7 +256,7 @@ std::string GetFileName();
 std::string GetCoreName(int idx);
 void* GmAlloc(size_t size);
 void GmFree(void* ptr);
-void CheckGmValied(int argn, uint64_t* argv);
+void CheckGmValid(int argn, uint64_t* argv);
 uint64_t GmGetUserSize(uint64_t addr);
 void SetGCoreType(int type);
 void SetArgInfoList(const std::vector<ArgInfoT> &argInfoList);

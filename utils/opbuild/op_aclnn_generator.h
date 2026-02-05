@@ -244,7 +244,7 @@ struct OpDefName {
     std::string maxVersionName; // 最大版本号前缀名
     std::string opName; // 算子名
     std::string decName; // include的头文件名称
-    std::string macroNmae; // 宏名称
+    std::string macroName; // 宏名称
     std::string fileName; // 头文件名称
     std::string maxDecName; // 最大版本号宏名称
     bool hasOutputShapeDepend;
@@ -255,7 +255,7 @@ public:
     explicit AclnnOpGenerator(std::vector<std::string>& ops);
     void AclnnSetErrorMessage(std::string& str, const std::string opType) const;
     void AclnnOpGenHeaderFileDel(std::string& name, std::ofstream& outfile, bool isStart) const;
-    std::ofstream AclnnOpGenHeaderFileStart(std::string& fileName, std::string& macroNmae, uint32_t version) const;
+    std::ofstream AclnnOpGenHeaderFileStart(std::string& fileName, std::string& macroName, uint32_t version) const;
     bool AclnnOpGenFunProtoValueDependParam(
         OpDef& opDef, const OpDefName& opdefName, size_t paramIndex, ofstream& outfile, const std::string& opType) const;
     std::vector<std::vector<ge::DataType>> AclnnGetInputAndOutputDataTypeList(std::vector<OpParamDef>& inputs, std::vector<OpParamDef>& outputs) const;
@@ -283,7 +283,7 @@ public:
         std::vector<OpParamDef>& outputs, std::vector<std::string>& name, std::ofstream& outfile) const;
     void AclnnOpGenCodeAddOutputTensors(std::vector<OpParamDef>& outputs, std::vector<std::string>& name,
         bool hasOutputShapeDepend, std::ofstream& outfile) const;
-    void AclnnoOpGenCodeAttrValue(OpAttrDef& attr, size_t* len, std::ofstream& outfile) const;
+    void AclnnOpGenCodeAttrValue(OpAttrDef& attr, size_t* len, std::ofstream& outfile) const;
     void AclnnOpGenCodeOptionalStrAttr(OpAttrDef& attr, std::string& name, size_t index, std::ofstream& outfile) const;
     void AclnnOpGenCodeOptionalBoolAttr(OpAttrDef& attr, std::string& name, size_t index, std::ofstream& outfile) const;
     void AclnnOpGenCodeOptionalFloatAttr(
@@ -310,8 +310,8 @@ public:
         std::ofstream& outfile, bool isInput) const;
     void AclnnOpGenCodeParamCheck(std::vector<OpParamDef>& inputs, std::vector<OpParamDef>& outputs,
         OpDefName& opdefName, std::ofstream& outfile) const;
-    void AclnnGenCodeCommFunDelcare(std::ofstream& outfile) const;
-    void AclnnOpGenCodeWorkspaceDelcare(
+    void AclnnGenCodeCommFunDeclare(std::ofstream& outfile) const;
+    void AclnnOpGenCodeWorkspaceDeclare(
         OpDef& opDef, OpDefName& opdefName, std::ofstream& outfile, uint32_t version) const;
     void AclnnOpGenCodeIoParamDesc(std::vector<OpParamDef>& params, const std::string& desc,
         std::ofstream& outfile, uint32_t version) const;
@@ -354,9 +354,9 @@ public:
     void AclnnOpGenCodeRunWithWorkspaceVersionImpl(OpDefName& opdefName, std::ofstream& outfile) const;
     void AclnnOpGenCodeRunWithWorkspaceImpl(OpDef& opDef, OpDefName& opDefName, std::ofstream& outfile) const;
     std::vector<std::string> AclnnOpGetEnvValue() const;
-    bool GetInputConfigVerion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const;
-    bool GetAttrConfigVerion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const;
-    bool GetConfigVerion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const;
+    bool GetInputConfigVersion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const;
+    bool GetAttrConfigVersion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const;
+    bool GetConfigVersion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const;
     void AclopGenVersionCode(OpDef& opDef, OpDefName& opdefName, std::string prefixName, std::set<uint32_t> versions,
         uint32_t maxVersion) const;
     void AclnnOpGenCodeAttrParamDesc(std::vector<OpAttrDef>& attrs, const std::string& desc,

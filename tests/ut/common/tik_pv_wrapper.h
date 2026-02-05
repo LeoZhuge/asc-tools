@@ -45,7 +45,7 @@ extern "C" TIK_PV_API PVEnv* pv_create(uint32_t chip_version, const char* path, 
 
 extern "C" TIK_PV_API void pv_destroy(PVEnv* p_env);
 
-// for the instructions below: re-turn 0 means success, re-turn 1 means fail.
+// for the instructions below: return 0 means success, return 1 means fail.
 extern "C" TIK_PV_API int32_t pv_step(PVEnv* p_env, uint32_t instr);
 
 extern "C" TIK_PV_API int32_t pv_read_gpr_register(PVEnv* p_env, uint64_t register_name, uint64_t* value);
@@ -64,7 +64,7 @@ extern "C" TIK_PV_API int32_t pv_write_memory(PVEnv* p_env, int64_t addr, int32_
 // get capacity of UB/L0ABC ..
 extern "C" TIK_PV_API int32_t pv_get_memory_capacity(PVEnv* p_env, int32_t scope, int32_t* capacity);
 
-// re-turn list of memory access in the last instruction
+// return list of memory access in the last instruction
 // the pointer is valid until next pv_step
 extern "C" TIK_PV_API struct PVMemAccessList* pv_get_mem_access();
 

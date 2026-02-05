@@ -436,14 +436,14 @@ def get_tiling_keys(tiling_keys: str) -> Set:
     return all_tiling_keys
 
 
-def trans_soc_verion(soc_ver: str):
+def trans_soc_version(soc_ver: str):
     low_soc_ver = soc_ver.lower()
     if low_soc_ver not in opdesc_parser.SOC_TO_SHORT_SOC_MAP:
         return low_soc_ver
     return opdesc_parser.SOC_TO_SHORT_SOC_MAP[low_soc_ver]
 
 
-def parse_op_debug_confg(opc_config_file: str, soc: str) -> Dict:
+def parse_op_debug_config(opc_config_file: str, soc: str) -> Dict:
     tiling_key_info = defaultdict(set)
     op_debug_config = defaultdict(set)
     if not opc_config_file:
@@ -470,7 +470,7 @@ def parse_op_debug_confg(opc_config_file: str, soc: str) -> Dict:
             compute_unit_list = compute_unit.split(';')
             soc_lists = []
             for soc_ver in compute_unit_list:
-                short_soc_ver = trans_soc_verion(soc_ver)
+                short_soc_ver = trans_soc_version(soc_ver)
                 soc_lists.append(short_soc_ver)
             if soc not in soc_lists:
                 continue
@@ -503,7 +503,7 @@ def gen_bin_param_file(cfgfile: str, out_dir: str, soc: str,
     super_config = defaultdict(set)
     
     op_descs = opdesc_parser.get_op_desc(cfgfile, [], [], BinParamBuilder, ops)
-    tiling_key_info, op_debug_config = parse_op_debug_confg(opc_config_file, soc)
+    tiling_key_info, op_debug_config = parse_op_debug_config(opc_config_file, soc)
     for _op_type, _op_option in op_debug_config.items():
         for _option in _op_option:
             if (_option.startswith("--op_relocatable_kernel_binary")

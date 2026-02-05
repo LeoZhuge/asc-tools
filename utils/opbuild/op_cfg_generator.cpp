@@ -97,13 +97,13 @@ void CfgGenerator::GetParamDataTypes(std::vector<ge::DataType>& types, std::stri
     tpstr.resize(tpstr.size() - 1);
 }
 
-bool inline CfgDtypeFormatCheck(const std::string& paramterName, const std::string& firstArgName,
+bool inline CfgDtypeFormatCheck(const std::string& parameterName, const std::string& firstArgName,
     const std::string& secondArgName, const size_t firstArgSize, const size_t secondArgSize)
 {
     // Check if size of arg1 and arg2 are equal.
     if (firstArgSize > 0 && secondArgSize > 0 && firstArgSize != secondArgSize) {
         ASCENDLOGE("InitValue parameter :%s %s and %s size do not match, %s size is %zu, %s size is %zu",
-            paramterName.c_str(), firstArgName.c_str(), secondArgName.c_str(), firstArgName.c_str(), firstArgSize,
+            parameterName.c_str(), firstArgName.c_str(), secondArgName.c_str(), firstArgName.c_str(), firstArgSize,
             secondArgName.c_str(), secondArgSize);
         Generator::SetErrorMessage("CfgDtypeFormatCheck: InitValue size do not match dtype, View plog for details");
         return false;
@@ -485,7 +485,7 @@ opbuild::Status CfgGenerator::GenerateCode(void)
         for (uint32_t i = 0; i < computeUnits.size(); ++i) {
             auto socVer = computeUnits[i];
             if (VALID_SOC_SET.find(socVer) == VALID_SOC_SET.end()) {
-                ASCENDLOGE("Invlid soc version %s\n", socVer.c_str());
+                ASCENDLOGE("Invalid soc version %s\n", socVer.c_str());
                 return opbuild::OPBUILD_FAILED;
             }
             ge::AscendString curCompUnit(socVer.c_str());

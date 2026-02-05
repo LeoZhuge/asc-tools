@@ -143,7 +143,7 @@ def args_parse():
         "-v", "--vendor-name", help="Vendor name for cmake file."
     )
     parser.add_argument(
-        "-o", "--output-path", help="Ouput path for cmake file."
+        "-o", "--output-path", help="Output path for cmake file."
     )
     parser.add_argument(
         "-s", "--static-lib-name", help="Static lib name."

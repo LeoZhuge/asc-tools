@@ -53,7 +53,7 @@ void GenerateTiling(const char *socVersion, uint8_t *tilingBuf)
     auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance(socVersion);
     MultiCoreMatmulTiling tilingApi(*ascendcPlatform);
 
-    tilingApi.SetDim(ascendcPlatform->GetCoreNumAiv()); // Set the number of cores that participate in multi-core computaion is 48.
+    tilingApi.SetDim(ascendcPlatform->GetCoreNumAiv()); // Set the number of cores that participate in multi-core computation is 48.
     tilingApi.SetAType(leftPosition, leftFormat, leftDtype, isTransA);
     tilingApi.SetBType(rightPosition, rightFormat, rightDtype, isTransB);
     tilingApi.SetCType(resultPosition, resultFormat, resultDtype);

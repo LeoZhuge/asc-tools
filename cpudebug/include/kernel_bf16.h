@@ -32,7 +32,7 @@ constexpr uint16_t BF16_NAN = 0x7FFF;
 
 /**
  * \brief   judge whether to add one to the gResult while converting fp16_t to other datatype
- * \param [in] sign      sign of the orginal value
+ * \param [in] sign      sign of the original value
  * \param [in] man       truncated mantissa
  * \param [in] truncLen truncated bit length based on ten bits
  * \return  Return true if add one, otherwise false
@@ -76,7 +76,7 @@ constexpr uint32_t FP32_EXP_BIAS = 127;
 #define FP32_MAN_MASK (0x007FFFFFu)
 /*
  * @ingroup fp32 basic parameter
- * @brief   hidd bit of mantissa of fp32      (  1  0000 0000 0000 0000 000)
+ * @brief   hide bit of mantissa of fp32      (  1  0000 0000 0000 0000 000)
  */
 #define FP32_MAN_HIDE_BIT (0x00800000u)
 #define FP32_POS_INFINITY (0x7F800000)
@@ -110,12 +110,12 @@ inline bool Bf16IsInvalid(uint16_t x)
     return ((x & BF16_EXP_MASK) == BF16_EXP_MASK);
 }
 
-inline uint16_t Bf16ExtracSign(uint16_t x)
+inline uint16_t Bf16ExtractSign(uint16_t x)
 {
     return (((x) >> BF16_SIGN_INDEX) & 1);
 }
 
-inline uint16_t Bf16ExtracExp(uint16_t x)
+inline uint16_t Bf16ExtractExp(uint16_t x)
 {
     return (((x) & BF16_EXP_MASK) >> BF16_MAN_LEN);
 }
@@ -136,7 +136,7 @@ inline bool Fp32IsNan(const uint32_t& x)
  * @ingroup fp32 basic operator
  * @brief   get sign of fp32
  */
-inline uint16_t Fp32ExtracSign(uint32_t x)
+inline uint16_t Fp32ExtractSign(uint32_t x)
 {
     return (((x) >> FP32_SIGN_INDEX) & 1);
 }
@@ -144,7 +144,7 @@ inline uint16_t Fp32ExtracSign(uint32_t x)
  * @ingroup fp32 basic operator
  * @brief   get exponent of Bf16
  */
-inline uint32_t Fp32ExtracExp(uint32_t x)
+inline uint32_t Fp32ExtractExp(uint32_t x)
 {
     return (((x) & FP32_EXP_MASK) >> FP32_MAN_LEN);
 }

@@ -237,7 +237,7 @@ readShellInfo() {
     echo ${shell_array[@]}
 }
 
-megerConfig() {
+mergeConfig() {
     local _old_file=$1
     local _new_file=$2
     local _tmp

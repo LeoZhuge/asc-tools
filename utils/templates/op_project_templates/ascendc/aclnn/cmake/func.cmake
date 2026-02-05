@@ -37,7 +37,7 @@ function(opbuild)
   endif()
 
   set(ENV{OPS_PRODUCT_NAME} ${ASCEND_COMPUTE_UNIT})
-  set(ENV{ENABLE_SOURCE_PACAKGE} ${OPBUILD_ENABLE_SOURCE})
+  set(ENV{ENABLE_SOURCE_PACKAGE} ${OPBUILD_ENABLE_SOURCE})
   execute_process(COMMAND ${proj_env} ${prefix_env} ${ASCEND_CANN_PACKAGE_PATH}/toolkit/tools/opbuild/op_build
                           ${OPBUILD_OUT_DIR}/libascend_all_ops.so ${OPBUILD_OUT_DIR}
                   RESULT_VARIABLE EXEC_RESULT
@@ -45,7 +45,7 @@ function(opbuild)
                   ERROR_VARIABLE  EXEC_ERROR
   )
   unset(ENV{OPS_PRODUCT_NAME})
-  unset(ENV{ENABLE_SOURCE_PACAKGE})
+  unset(ENV{ENABLE_SOURCE_PACKAGE})
   if (${EXEC_RESULT})
     message("opbuild ops info: ${EXEC_INFO}")
     message(FATAL_ERROR "opbuild ops error: ${EXEC_ERROR}")
