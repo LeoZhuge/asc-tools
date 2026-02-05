@@ -22,6 +22,7 @@ if (NOT CMAKE_BUILD_TYPE)
 endif ()
 
 set(PVMODEL_PATH ${PROJECT_SOURCE_DIR}/libraries/simulator)
+message(STATUS "the PVMODEL_PATH is :${PVMODEL_PATH}")
 
 find_package(unified_dlog MODULE REQUIRED)
 find_package(securec MODULE REQUIRED)
