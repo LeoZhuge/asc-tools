@@ -14,10 +14,10 @@ npu_op_kernel_sources(ascendc_kernels
 )
 
 npu_op_kernel_library(ascendc_kernels
-    SRC_BASE ${{CMAKE_CURRENT_SOURCE_DIR}}/op_kernel/
+    SRC_BASE ${CMAKE_CURRENT_SOURCE_DIR}/op_kernel/
     TILING_LIBRARY cust_optiling
 )
 
-npu_op_package_add(${{package_name}}
+npu_op_package_add(${package_name}
     LIBRARY ascendc_kernels
 )
