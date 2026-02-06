@@ -25,7 +25,7 @@ bool TikcppVecReduceOtherWhlCheck::CheckWholeReduceDtypeBytes(const std::string 
     uint32_t dstDtypeBytes = params_.dstDtypeBytes;
     uint32_t srcDtypeBytes = params_.src0DtypeBytes;
     if (dstDtypeBytes != srcDtypeBytes) {
-        CHECK_LOG_ERROR("%s, ""Reduce need dst data type (%u),dst src type (%u), should be same",
+        CHECK_LOG_ERROR("%s, ""Reduce need dst data type (%u), src data type (%u), should be same",
             errMsg.c_str(), dstDtypeBytes, srcDtypeBytes);
         return false;
     }
