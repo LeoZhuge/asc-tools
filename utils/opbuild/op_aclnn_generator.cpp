@@ -908,7 +908,7 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
             soc.append(socVer);
             soc += " of op " + opType +
                 ", please check whether AddConfig are correctly configured in Opdef.";
-            ASCENDLOGI(soc);
+            ASCENDLOGI("%s", soc.c_str());
             continue;
         }
         if ((it->first).find("kirin") == 0) {
@@ -932,7 +932,7 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
                 std::string soc = "Invalid socVersion ";
                 soc.append(socVer);
                 soc += " of op " + opType + ", please check whether ASCEND_COMPUTE_UNIT is correctly configured in CMakePresets.json.";
-                ASCENDLOGW(soc);
+                ASCENDLOGI("%s", soc.c_str());
                 continue;
             }
             if ((socSupportSet.find(it->second) == socSupportSet.end()) && ((it->first).find("kirin") != 0)) {
