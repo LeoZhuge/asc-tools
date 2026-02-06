@@ -908,8 +908,8 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
             soc.append(socVer);
             soc += " of op " + opType +
                 ", please check whether AddConfig are correctly configured in Opdef.";
-            Generator::SetErrorMessage(soc);
-            return;
+            ASCENDLOGI(soc);
+            continue;
         }
         if ((it->first).find("kirin") == 0) {
             continue;
@@ -931,16 +931,23 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
             if (it == SOC_SUPPORT_MAP.end()) {
                 std::string soc = "Invalid socVersion ";
                 soc.append(socVer);
-                soc += " of op " + opType;
-                Generator::SetErrorMessage(soc);
-                return;
+                soc += " of op " + opType + ", please check whether ASCEND_COMPUTE_UNIT is correctly configured in CMakePresets.json.";
+                ASCENDLOGW(soc);
+                continue;
             }
             if ((socSupportSet.find(it->second) == socSupportSet.end()) && ((it->first).find("kirin") != 0)) {
-                str.append(",");
+                if (!str.empty()) {
+                    str.append(",");
+                }
                 str.append(it->second);
                 socSupportListLen++;
             }
         }
+    }
+    if (str.empty()) {
+        std::string errMsg = "Invalid socVersion in OpDef and ASCEND_COMPUTE_UNIT, please make sure at least one is correct.";
+        Generator::SetErrorMessage(errMsg);
+        return;
     }
     outfile << str;
     outfile << "};\n";
@@ -956,8 +963,7 @@ void AclnnOpGenerator::AclnnOpGenHcclServerTypeList(OpDef& opDef, ofstream& outf
         std::string socVer = iter->first.GetString();
         auto it = SOC_SUPPORT_MAP.find(socVer);
         if (it == SOC_SUPPORT_MAP.end()) {
-            // error has been writtern by AclnnOpGenSocSupportList
-            return;
+            continue;
         }
         auto type = opDef.MC2().GetHcclServerType(iter->first);
         if (type == HcclServerType::MAX) {
