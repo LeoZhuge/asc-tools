@@ -15,13 +15,14 @@ endif()
 
 include(FindPackageHandleStandardArgs)
 
+set(PLATFORM ${CMAKE_SYSTEM_PROCESSOR})
 set(METADEF_HEAD_SEARCH_PATHS
-  ${ASCEND_DIR}/${SYSTEM_PREFIX}/include
+  ${ASCEND_CANN_PACKAGE_PATH}/${PLATFORM}-linux/include
   ${TOP_DIR}/metadef/inc/external/
 )
-
+ 
 set(METADEF_LIB_SEARCH_PATHS
-  ${ASCEND_DIR}/${SYSTEM_PREFIX}
+  ${ASCEND_CANN_PACKAGE_PATH}/${PLATFORM}-linux
 )
 
 find_library(REGISTER_LIB_DIR
