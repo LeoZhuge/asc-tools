@@ -908,7 +908,7 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
             soc.append(socVer);
             soc += " of op " + opType +
                 ", please check whether AddConfig are correctly configured in Opdef.";
-            ASCENDLOGI("%s", soc.c_str());
+            ASCENDLOGW("%s\n", soc.c_str());
             continue;
         }
         if ((it->first).find("kirin") == 0) {
@@ -932,7 +932,7 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
                 std::string soc = "Invalid socVersion ";
                 soc.append(socVer);
                 soc += " of op " + opType + ", please check whether ASCEND_COMPUTE_UNIT is correctly configured in CMakePresets.json.";
-                ASCENDLOGI("%s", soc.c_str());
+                ASCENDLOGW("%s\n", soc.c_str());
                 continue;
             }
             if ((socSupportSet.find(it->second) == socSupportSet.end()) && ((it->first).find("kirin") != 0)) {
@@ -945,9 +945,8 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
         }
     }
     if (str.empty()) {
-        std::string errMsg = "Invalid socVersion in OpDef and ASCEND_COMPUTE_UNIT, please make sure at least one is correct.";
-        Generator::SetErrorMessage(errMsg);
-        return;
+        std::string warnMsg = "Invalid socVersion of op " + opType + " in OpDef and ASCEND_COMPUTE_UNIT, please make sure at least one is correct.";
+        ASCENDLOGW("%s\n", warnMsg.c_str());
     }
     outfile << str;
     outfile << "};\n";
@@ -963,6 +962,8 @@ void AclnnOpGenerator::AclnnOpGenHcclServerTypeList(OpDef& opDef, ofstream& outf
         std::string socVer = iter->first.GetString();
         auto it = SOC_SUPPORT_MAP.find(socVer);
         if (it == SOC_SUPPORT_MAP.end()) {
+            std::string warnMsg = "Invalid socVersion" + scoVer + "of op " + opType + " when setting HcclServerType.";
+            ASCENDLOGW("%s\n", warnMsg.c_str());
             continue;
         }
         auto type = opDef.MC2().GetHcclServerType(iter->first);
