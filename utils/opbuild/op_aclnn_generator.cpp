@@ -931,7 +931,7 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
             if (it == SOC_SUPPORT_MAP.end()) {
                 std::string soc = "Invalid socVersion ";
                 soc.append(socVer);
-                soc += " of op " + opType + ", please check whether ASCEND_COMPUTE_UNIT is correctly configured in CMakePresets.json.";
+                soc += " of op " + opType + ", please check whether ASCEND_COMPUTE_UNIT is correctly configured.";
                 ASCENDLOGW("%s\n", soc.c_str());
                 continue;
             }
@@ -962,7 +962,7 @@ void AclnnOpGenerator::AclnnOpGenHcclServerTypeList(OpDef& opDef, ofstream& outf
         std::string socVer = iter->first.GetString();
         auto it = SOC_SUPPORT_MAP.find(socVer);
         if (it == SOC_SUPPORT_MAP.end()) {
-            std::string warnMsg = "Invalid socVersion" + scoVer + "of op " + opType + " when setting HcclServerType.";
+            std::string warnMsg = "Invalid socVersion" + socVer + "of op " + opType + " when setting HcclServerType.";
             ASCENDLOGW("%s\n", warnMsg.c_str());
             continue;
         }
