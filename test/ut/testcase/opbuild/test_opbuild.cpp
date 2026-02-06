@@ -1498,8 +1498,7 @@ TEST_F(TEST_OPBUILD, AclnnInvalidsocVersion)
 
     std::vector<std::string> errMessage = Generator::GetErrorMessage();
     bool hasErrorMessage = false;
-    const std::string err = "Invalid socVersion ascend510 of op ErrorSoc, "
-                            "please check whether AddConfig are correctly configured in Opdef.";
+    const std::string err = "Invalid socVersion in OpDef and ASCEND_COMPUTE_UNIT, please make sure at least one is correct.";
     for (size_t i = 0U; i < errMessage.size(); i++) {
         if (errMessage[i] == err) {
             hasErrorMessage = true;
