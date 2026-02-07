@@ -181,12 +181,22 @@
 
   **注：如果需要下载其它版本代码，请先请根据前置条件说明进行asc-tools仓分支切换。下载压缩包命名跟tag/branch相关，此处以master分支为例，下载的名字将会是asc-tools-master.zip**
   ```bash
-  # 1. asc-tools仓右上角选择 【克隆/下载】 下拉框并选择 【下载ZIP】。
+  # 1. asc-tools仓右上角选择 【下载ZIP】。
   # 2. 将ZIP包上传到开发环境中的普通用户某个目录中，【例如：${git_clone_path}/asc-tools-master.zip】。
   # 3. 开发环境中，执行以下命令，解压zip包。
   cd ${git_clone_path}
   unzip asc-tools-master.zip
   ```
+  并且，需要同样操作下载[msot仓](https://gitcode.com/Ascend/msot.git)的master分支的压缩包并解压改名。
+  ```bash
+  # 1. msot仓右上角选择 【下载ZIP】。
+  # 2. 将ZIP包上传到开发环境中的普通用户某个目录中，【例如：{your_3rd_party_path}/msot-master.zip】。
+  # 3. 开发环境中，执行以下命令，解压zip包并修改目录名称。
+  cd {your_3rd_party_path}
+  unzip msot-master.zip
+  mv msot-master msot
+  ```
+
   同时，需要根据实际环境，下载对应闭源压缩包：simulator包（[simulator x86_64包](https://mirrors.huaweicloud.com/artifactory/cann-run/9.0.0/try/x86_64/simulator_9.0.0_linux-x86_64.tar.gz)、[simulator aarch64包](https://mirrors.huaweicloud.com/artifactory/cann-run/9.0.0/try/aarch64/simulator_9.0.0_linux-aarch64.tar.gz)）和cpudebug包（[cpudebug x86_64包](https://container-obsfs-filesystem.obs.cn-north-4.myhuaweicloud.com/package/cann/asc-toolkit-dev/version_compile/master/202601/20260131_174635_/ubuntu_x86/cann-asc-tools-cpudebug-deps-lib_release_9.0.0_linux-x86_64.tar.gz)、[cpudebug aarch64包](https://container-obsfs-filesystem.obs.cn-north-4.myhuaweicloud.com/package/cann/asc-toolkit-dev/version_compile/master/202601/20260131_174635_/ubuntu_aarch64/cann-asc-tools-cpudebug-deps-lib_release_9.0.0_linux-aarch64.tar.gz)），以及开源第三方软件依赖，列表如下：
 
   | 开源软件 | 版本 | 下载地址 |
@@ -207,9 +217,9 @@
   cd asc-tools
   bash build.sh --pkg
   ```
-  若您的编译环境无法访问网络，您需要在联网环境中下载上述闭源压缩包及开源软件压缩包，并手动上传至您的编译环境中。
+  若您的编译环境无法访问网络，您需要在联网环境中下载上述msot代码仓、闭源压缩包及开源软件压缩包，并手动上传至您的编译环境中。
 
-  您需要在编译环境中新建一个`{your_3rd_party_path}`目录来存放这些第三方开源软件。
+  您需要在编译环境中新建一个`{your_3rd_party_path}`目录来存放闭源及第三方开源软件的压缩包，以及解压后的msot代码。
 
   ```bash
   mkdir -p {your_3rd_party_path}

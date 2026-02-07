@@ -34,7 +34,13 @@ if(_ms_root)
 else()
     message(STATUS "No reusable msot found, fetching into repo third_party...")
     set(_ms_root "${CMAKE_CURRENT_LIST_DIR}")
-    if(NOT EXISTS "${_ms_root}/msot/cmake/module/msopgen.cmake")
+
+    if EXISTS(${CANN_3RD_LIB_PATH}/msot-master.zip)
+        execute_process(
+            COMMAND unzip ${CANN_3RD_LIB_PATH}/msot-master.zip && mv msot-master msot
+            WORKING_DIRECTORY ${CANN_3RD_LIB_PATH}
+        )
+    elseif(NOT EXISTS "${_ms_root}/msot/cmake/module/msopgen.cmake")
         include(FetchContent)
         FetchContent_Declare(
             third_party_msot
