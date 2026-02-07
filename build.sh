@@ -305,6 +305,10 @@ check_param_test_pkg() {
   fi
 }
 
+get_absolute_path() {
+  CANN_3RD_LIB_PATH=$(cd ${CANN_3RD_LIB_PATH} && pwd -P)
+}
+
 check_param_cov() {
   if [[ "$COV" == "true" && "$TEST" != "all" ]]; then
     log "[ERROR] --cov must be used with test(-t, --test)."
@@ -353,10 +357,12 @@ set_options() {
       ;;
     --cann_3rd_lib_path=*)
       CANN_3RD_LIB_PATH="${1#*=}"
+      get_absolute_path
       shift
       ;;
     --cann_3rd_lib_path)
       CANN_3RD_LIB_PATH="$2"
+      get_absolute_path
       shift 2
       ;;
     --make_clean)
