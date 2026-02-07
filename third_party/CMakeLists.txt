@@ -50,24 +50,24 @@ else()
         foreach(PREFIX ${ZIP_PREFIXES})
             set(ZIP_FILE "${CANN_3RD_LIB_PATH}/${PREFIX}-master.zip")
             execute_process(
-                COMMAND unzip -q ${ZIP_FILE} -d ${CANN_3RD_LIB_PATH}
-                WORKING_DIRECTORY ${CANN_3RD_LIB_PATH}
+                COMMAND unzip -q ${ZIP_FILE} -d ${_ms_root}
+                WORKING_DIRECTORY ${_ms_root}
             )
         endforeach()
-        if(EXISTS ${CANN_3RD_LIB_PATH}/msot)
-            file(REMOVE_RECURSE ${CANN_3RD_LIB_PATH}/msot)
+        if(EXISTS ${_ms_root}/msot)
+            file(REMOVE_RECURSE ${_ms_root}/msot)
         endif()
         execute_process(
-            COMMAND mv ${CANN_3RD_LIB_PATH}/msot-master ${CANN_3RD_LIB_PATH}/msot
-            WORKING_DIRECTORY ${CANN_3RD_LIB_PATH}
+            COMMAND mv ${_ms_root}/msot-master ${_ms_root}/msot
+            WORKING_DIRECTORY ${_ms_root}
         )
         foreach(PREFIX ${SUB_ZIP_PREFIXES})
-            if(EXISTS ${CANN_3RD_LIB_PATH}/msot/${PREFIX})
-                file(REMOVE_RECURSE ${CANN_3RD_LIB_PATH}/msot/${PREFIX})
+            if(EXISTS ${_ms_root}/msot/${PREFIX})
+                file(REMOVE_RECURSE ${_ms_root}/msot/${PREFIX})
             endif()
             execute_process(
-                COMMAND mv ${CANN_3RD_LIB_PATH}/${PREFIX}-master ${CANN_3RD_LIB_PATH}/msot/${PREFIX}
-                WORKING_DIRECTORY ${CANN_3RD_LIB_PATH}
+                COMMAND mv ${_ms_root}/${PREFIX}-master ${_ms_root}/msot/${PREFIX}
+                WORKING_DIRECTORY ${_ms_root}
             )
         endforeach()
     elseif(NOT EXISTS "${_ms_root}/msot/cmake/module/msopgen.cmake")
