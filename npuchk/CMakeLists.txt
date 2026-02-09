@@ -12,7 +12,7 @@ if(BUILD_OPEN_PROJECT)
     DESTINATION tools/ascendc_tools OPTIONAL
   )
 else()
-  install(FILES ascendc_npuchk_report.py
+  install(FILES ascendc_npuchk_report.py 
     DESTINATION ${INSTALL_LIBRARY_DIR} OPTIONAL
   )
 endif()

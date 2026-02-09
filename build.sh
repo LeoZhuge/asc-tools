@@ -12,7 +12,7 @@
 set -e
 
 SUPPORTED_SHORT_OPTS=("h" "j" "t" "p")
-SUPPORTED_LONG_OPTS=(
+SUPPORTED_LONG_OPTS=(   
   "help" "cov" "cache" "pkg" "asan" "make_clean" "cann_3rd_lib_path" "test" "cann_path" "build-type" "cpp_utest" "python_utest"
 )
 

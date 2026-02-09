@@ -12,7 +12,7 @@ project(ascendc_py_ut)
 
 message(STATUS "tikcpp_python_ut compile start")
 
-run_python_llt_test(
+run_python_llt_test(   
         TARGET tikcpp_utest_msobjdump
         SRC_FILES_DIR ${ASCENDC_TOOLS_ROOT_DIR}/utils/msobjdump/msobjdump/
         TEST_FILES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/testcase/msobjdump/
