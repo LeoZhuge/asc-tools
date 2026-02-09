@@ -83,7 +83,7 @@ constexpr const char* OP_ACLNN_NNOPBASE_ATTR_DTYPE_INFO =
     "    kNnopbaseString,\n"
     "    kNnopbaseAttrEnd\n"
     "};\n";
-constexpr char *OP_ACLNN_EXTERN_FUNC = 
+constexpr const char *OP_ACLNN_EXTERN_FUNC = 
     "#ifdef __cplusplus\n"
     "extern \"C\" {\n"
     "#endif\n\n"
