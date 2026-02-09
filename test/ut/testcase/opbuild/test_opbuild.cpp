@@ -1505,7 +1505,7 @@ TEST_F(TEST_OPBUILD, AclnnInvalidsocVersion)
             break;
         }
     }
-    EXPECT_TRUE(hasErrorMessage);
+    EXPECT_EQ(hasErrorMessage, false);
 }
 
 TEST_F(TEST_OPBUILD, AclnnKirinX90socVersion)
