@@ -732,6 +732,93 @@ def get_install_path() -> str:
     return ascend_home
 
 
+class FifoDumpBinFile:
+    def __init__(self, dump_bin, core_type, core_id):
+        self.dump_bin = dump_bin
+        self.core_type = core_type
+        self.core_id = core_id
+        self.dump_core_contents = []
+        self.index_dtype_dt = {}
+
+    def parse(self):
+        file_size = os.path.getsize(self.dump_bin)
+        core_content = DumpCoreContent()
+        block_info = BlockInfo()
+        block_info.total_size = file_size
+        block_info.block_id = 0
+        block_info.block_num = 1
+        block_info.remain_size = 0
+        block_info.magic_num = 0x5aa5bccd
+        block_info.reserved = 0
+        block_info.dump_addr = 0
+        core_content.block_info = block_info
+
+        with open(self.dump_bin, 'rb') as bin_file:
+            while True:
+                tl_head = bin_file.read(TLV.get_tl_size())
+                if not tl_head:
+                    break
+                if len(tl_head) < TLV.get_tl_size():
+                    raise RuntimeError('FifoDumpBinFile: incomplete TLV header')
+                tlv = TLV()
+                tlv.tag, tlv.length = struct.unpack(tlv.get_tl_format(), tl_head)
+                if tlv.length < 0:
+                    raise RuntimeError(f'FifoDumpBinFile: invalid TLV length {tlv.length}')
+                tlv.value = bin_file.read(tlv.length)
+                if len(tlv.value) < tlv.length:
+                    raise RuntimeError('FifoDumpBinFile: incomplete TLV value')
+
+                if tlv.tag in (
+                    DumpType.TENSOR_TYPE.value,
+                    DumpType.SCALAR_TYPE.value,
+                    DumpType.ASSERT_TYPE.value,
+                    DumpType.TIME_STAMP.value,
+                ):
+                    core_content.add_tlv_data(tlv)
+                    self.index_dtype_dt.update(core_content.index_dtype_dt)
+        self.dump_core_contents.append(core_content)
+
+    def write_result(self, output_dir):
+        if len(self.dump_core_contents) == 0:
+            DUMP_PARSER_LOG.debug('no dump data, exit...')
+            return ''
+
+        parse_output_dir = os.path.join(output_dir, 'dump_data')
+        if os.path.isdir(parse_output_dir):
+            import shutil
+            shutil.rmtree(parse_output_dir)
+        DUMP_PARSER_LOG.info(f'write dump workspace result: {parse_output_dir}')
+        print(f'write dump workspace result: {parse_output_dir}')
+        os.makedirs(parse_output_dir, exist_ok=True)
+        for core_content in self.dump_core_contents:
+            if core_content.dump_tensor_map:
+                for index in core_content.dump_tensor_map.keys():
+                    loop_cnt = len(core_content.dump_tensor_map[index])
+                    for loop in range(0, loop_cnt):
+                        dump_tensor = core_content.dump_tensor_map[index][loop]
+                        name_prefix = f'asc_kernel_data_{self.core_type}_{self.core_id}_index_{index}_loop_{loop}'
+                        dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.bin')
+                        core_content._write_dump_tensor_data(dump_tensor, dump_file_path)
+
+                        parsed_dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.txt')
+                        core_content._write_dump_tensor_value(dump_tensor, parsed_dump_file_path)
+            if core_content.time_stamp_list:
+                core_content._write_time_stamp(parse_output_dir)
+        return parse_output_dir
+
+    def write_index_dtype(self, output_dir):
+        if len(self.index_dtype_dt) == 0:
+            DUMP_PARSER_LOG.debug('no dump index, exit...')
+            return
+        json_path = os.path.join(output_dir, 'dump_data', 'index_dtype.json')
+        with os.fdopen(os.open(json_path, FILE_FLAG, FILE_MODE_640), 'w') as f:
+            json.dump(self.index_dtype_dt, f, indent=4)
+
+    def show_print(self):
+        for core_content in self.dump_core_contents:
+            core_content.show_print()
+
+
 def parse_dump_bin(bin_file_path, output_path):
     dump_bin = os.path.abspath(bin_file_path)
     output_dir = os.path.abspath(output_path)
@@ -741,11 +828,30 @@ def parse_dump_bin(bin_file_path, output_path):
     DUMP_PARSER_LOG.set_log_file(os.path.join(output_dir, "parser.log"))
     DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
     try:
-        dump_file = DumpBinFile(dump_bin)
-        dump_file.parse()
-        dump_file.write_result(output_dir)
-        dump_file.write_index_dtype(output_dir)
-        dump_file.show_print()
+        basename = os.path.basename(dump_bin)
+        name_no_ext, ext = os.path.splitext(basename)
+        parts = name_no_ext.split('_')
+        is_asc_kernel_data = (
+            ext == '.bin'
+            and len(parts) == 5
+            and parts[0] == 'asc'
+            and parts[1] == 'kernel'
+            and parts[2] == 'data'
+        )
+        if is_asc_kernel_data:
+            core_type = parts[3]
+            core_id = parts[4]
+            fifo_dump = FifoDumpBinFile(dump_bin, core_type, core_id)
+            fifo_dump.parse()
+            fifo_dump.write_result(output_dir)
+            fifo_dump.write_index_dtype(output_dir)
+            fifo_dump.show_print()
+        else:
+            dump_file = DumpBinFile(dump_bin)
+            dump_file.parse()
+            dump_file.write_result(output_dir)
+            dump_file.write_index_dtype(output_dir)
+            dump_file.show_print()
     except Exception:
         print(f"parse dump workspace bin occur exception.")
         import traceback
