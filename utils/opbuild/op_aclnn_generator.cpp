@@ -1263,8 +1263,7 @@ void AclnnOpGenerator::AclnnOpGenOpSupportListAll(OpDef& opDef, ofstream& outfil
         }
         i++;
     }
-    size_t socSize = opDef.AICore().GetAICoreConfigs().size();
-    if (socSize == 0U) {
+    if (i == 0U) {
         std::string localopType = opDef.GetOpType().GetString();
         Generator::SetErrorMessage(
             "The soc version of op " + localopType + 
@@ -1273,12 +1272,12 @@ void AclnnOpGenerator::AclnnOpGenOpSupportListAll(OpDef& opDef, ofstream& outfil
             " definition in the host implementation(Opdef, through AddConfig).");
         return;
     }
-    outfile << "OpSocSupportInfo opSocSupportList[" << socSize << "] = {";
-    for (size_t index = 0U; index < socSize - 1; index++) {
+    outfile << "OpSocSupportInfo opSocSupportList[" << i << "] = {";
+    for (size_t index = 0U; index < i - 1; index++) {
         outfile << "socSupportInfo" << index << ", ";
     }
-    outfile << "socSupportInfo" << (socSize - 1U) << "};\n";
-    outfile << "OpSupportList supportList = {opSocSupportList, " << socSize << "};\n";
+    outfile << "socSupportInfo" << (i - 1U) << "};\n";
+    outfile << "OpSupportList supportList = {opSocSupportList, " << i << "};\n";
 }
 
 void AclnnOpGenerator::AclnnGenOpTypeId(OpDef& opDef, ofstream& outfile) const
