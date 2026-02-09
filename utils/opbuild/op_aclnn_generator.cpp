@@ -222,6 +222,9 @@ bool AclnnOpGenerator::AclnnCheckForInt64CombinationWithValueDepend(OpDef& opDef
 {
     for (auto& aicoreItem : opDef.AICore().GetAICoreConfigs()) {
         std::string socVer = aicoreItem.first.GetString();
+        if (SOC_SUPPORT_MAP.find(socVer) == SOC_SUPPORT_MAP.end()) {
+            continue;
+        }
         OpAICoreConfig aicoreConfig = aicoreItem.second;
         std::vector<OpParamDef> inputs = opDef.GetMergeInputs(aicoreConfig);
         std::vector<OpParamDef> outputs = opDef.GetMergeOutputs(aicoreConfig);
@@ -1248,6 +1251,9 @@ void AclnnOpGenerator::AclnnOpGenOpSupportListAll(OpDef& opDef, ofstream& outfil
     const std::string opType = opDef.GetOpType().GetString();
     for (auto& aicoreItem : opDef.AICore().GetAICoreConfigs()) {
         std::string socVer = aicoreItem.first.GetString();
+        if (SOC_SUPPORT_MAP.find(socVer) == SOC_SUPPORT_MAP.end()) {
+            continue;
+        }
         OpAICoreConfig aicoreConfig = aicoreItem.second;
         std::vector<OpParamDef> inputs = opDef.GetMergeInputs(aicoreConfig);
         std::vector<OpParamDef> outputs = opDef.GetMergeOutputs(aicoreConfig);
