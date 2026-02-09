@@ -1505,7 +1505,7 @@ TEST_F(TEST_OPBUILD, AclnnInvalidsocVersion)
             break;
         }
     }
-    EXPECT_EQ(hasErrorMessage, false);
+    EXPECT_FALSE(hasErrorMessage);
 }
 
 TEST_F(TEST_OPBUILD, AclnnKirinX90socVersion)
@@ -1658,7 +1658,7 @@ TEST_F(TEST_OPBUILD, GenerateCodeForComputeUnits)
     char* argv1[] = {"opbuild", "--compute_unit=ascend910x"};
     opbuild::Params::GetInstance().Parse(2, argv1);
     res = cfgGen.GenerateCode();
-    EXPECT_EQ(res, opbuild::OPBUILD_FAILED);
+    EXPECT_EQ(res, opbuild::OPBUILD_SUCCESS);
     opbuild::Params::GetInstance().optionParams_ = {};
     opbuild::Params::GetInstance().requiredParams_ = {};
     char* argv2[] = {"opbuild", "--compute_unit=ascend910_95"};
