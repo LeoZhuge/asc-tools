@@ -13,7 +13,7 @@ project(ascendc_cpulib)
 if(BUILD_OPEN_PROJECT)
   set(ASCENDC_FRAMEWORK_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 
-  add_library(tikcfw_headers INTERFACE)
+  add_library(tikcfw_headers INTERFACE)  
   target_include_directories(tikcfw_headers INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/utils>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/utils/include>
