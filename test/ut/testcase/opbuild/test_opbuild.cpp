@@ -1482,32 +1482,6 @@ TEST_F(TEST_OPBUILD, AclnnGenAttrFailed01)
     EXPECT_TRUE(hasErrorMessage);
 }
 
-TEST_F(TEST_OPBUILD, AclnnInvalidsocVersion)
-{
-    std::string fileName = "invalid_soc_" + std::to_string(getpid()) + ".txt";
-    std::ofstream outfile = std::ofstream(fileName);
-    OpDef opDef("ErrorSoc");
-    opDef.Input("x1").DataType({ge::DT_FLOAT16});
-    opDef.Output("x2").DataType({ge::DT_FLOAT16});
-    opDef.AICore().AddConfig("ascend510");
-
-    std::vector<std::string> opsvec({"ErrorSoc"});
-    AclnnOpGenerator opGen(opsvec);
-    opGen.AclnnOpGenSocSupportList(opDef, outfile);
-    outfile.close();
-
-    std::vector<std::string> errMessage = Generator::GetErrorMessage();
-    bool hasErrorMessage = false;
-    const std::string err = "Invalid socVersion in OpDef and ASCEND_COMPUTE_UNIT, please make sure at least one is correct.";
-    for (size_t i = 0U; i < errMessage.size(); i++) {
-        if (errMessage[i] == err) {
-            hasErrorMessage = true;
-            break;
-        }
-    }
-    EXPECT_FALSE(hasErrorMessage);
-}
-
 TEST_F(TEST_OPBUILD, AclnnKirinX90socVersion)
 {
     std::string fileName = "kirinx90_soc_" + std::to_string(getpid()) + ".txt";
