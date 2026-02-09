@@ -216,6 +216,44 @@ class TimeStampInfo:
         self.unpack(tlv.value)
 
 
+@dataclass
+class FifoTimeStampInfo:
+    desc_id: int = 0
+    block_idx: int = 0
+    rsv: int = 0
+    sys_cycle: int = 0
+    pc_ptr: int = 0
+    entry: int = 0
+    resv_mem0: int = 0
+    resv_mem1: int = 0
+
+    @classmethod
+    def get_format(cls):
+        # value format of ringbuf TimeStampTlvInfo:
+        # descId(u32), blockIdx(u16), resv(u16), cycle(u64), pc(u64), entry(u64), resvMem0(u32), resvMem1(u32)
+        return 'IHHQQQII'
+
+    @classmethod
+    def get_size(cls):
+        fmt = cls.get_format()
+        return struct.calcsize(fmt)
+
+    def unpack(self, buffer):
+        fmt = self.get_format()
+        unpacked_data = struct.unpack(fmt, buffer)
+        self.desc_id = unpacked_data[0]
+        self.block_idx = unpacked_data[1]
+        self.rsv = unpacked_data[2]
+        self.sys_cycle = unpacked_data[3]
+        self.pc_ptr = unpacked_data[4]
+        self.entry = unpacked_data[5]
+        self.resv_mem0 = unpacked_data[6]
+        self.resv_mem1 = unpacked_data[7]
+
+    def parse_from(self, tlv: TLV):
+        self.unpack(tlv.value)
+
+
 dtype_to_fmt = {
     0: 'f',  # DT_FLOAT
     1: 'e',  # DT_FLOAT16
@@ -296,6 +334,40 @@ class DumpTensor:
         else:
             self.dump_value.extend(
                 value[0] for value in struct.iter_unpack(fmt, self.dump_data))
+
+
+@dataclass(repr=False)
+class FifoDumpTensor(DumpTensor):
+    def parse_from(self, tlv):
+        self.tag = tlv.tag
+        self.length = tlv.length
+
+        head_size = struct.calcsize('IIIIHHI8III')
+        if len(tlv.value) < head_size:
+            raise RuntimeError('FifoDumpTensor: invalid TLV value length')
+
+        unpacked = struct.unpack('IIIIHHI8III', tlv.value[:head_size])
+        tensor_addr = unpacked[0]
+        data_type = unpacked[1]
+        desc = unpacked[2]
+        buffer_id = unpacked[3]
+        position = unpacked[4]
+        # unpacked[5] is blockIdx, [6] is dim, [7:15] shape, [15] resv1
+        dump_size = unpacked[16]
+
+        self.dump_header = DumpMessageHeader(
+            addr=tensor_addr,
+            data_type=data_type,
+            desc=desc,
+            buffer_id=buffer_id,
+            position=position,
+            reserved=0
+        )
+
+        data_start = head_size
+        data_end = data_start + dump_size
+        self.dump_data = tlv.value[data_start:data_end]
+        self._parse_dump_data()
 
 
 @dataclass(repr=False)
@@ -524,7 +596,7 @@ class DumpCoreContent:
 class FifoDumpCoreContent(DumpCoreContent):
     def add_tlv_data(self, tlv):
         if tlv.tag == DumpType.TENSOR_TYPE.value:
-            dump_tensor = DumpTensor()
+            dump_tensor = FifoDumpTensor()
             dump_tensor.parse_from(tlv)
             index = dump_tensor.dump_header.desc
             data_type = dump_tensor.dump_header.data_type
@@ -542,7 +614,7 @@ class FifoDumpCoreContent(DumpCoreContent):
             shape_info.parse_from(tlv)
             self.shape = shape_info.shape
         elif tlv.tag == DumpType.TIME_STAMP.value:
-            time_stamp_info = TimeStampInfo()
+            time_stamp_info = FifoTimeStampInfo()
             time_stamp_info.parse_from(tlv)
             self.time_stamp_list.append(time_stamp_info)
         elif tlv.tag == DumpType.META_TYPE.value:
