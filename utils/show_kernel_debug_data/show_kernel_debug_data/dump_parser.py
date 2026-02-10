@@ -870,17 +870,15 @@ class FifoDumpBinFile:
     def parse(self):
         file_size = os.path.getsize(self.dump_bin)
         core_content = FifoDumpCoreContent()
-        block_info = BlockInfo()
-        block_info.total_size = file_size
-        block_info.block_id = 0
-        block_info.block_num = 1
-        block_info.remain_size = 0
-        block_info.magic_num = 0x5aa5bccd
-        block_info.reserved = 0
-        block_info.dump_addr = 0
-        core_content.block_info = block_info
 
         with open(self.dump_bin, 'rb') as bin_file:
+            block_info_size = BlockInfo.get_size()
+            block_info_buffer = bin_file.read(block_info_size)
+            if len(block_info_buffer) < block_info_size:
+                raise RuntimeError('FifoDumpBinFile: incomplete BlockInfo header')
+            block_info = BlockInfo()
+            block_info.unpack(block_info_buffer)
+            core_content.block_info = block_info
             while True:
                 tl_head = bin_file.read(TLV.get_tl_size())
                 if not tl_head:
@@ -900,6 +898,7 @@ class FifoDumpBinFile:
                     DumpType.SCALAR_TYPE.value,
                     DumpType.ASSERT_TYPE.value,
                     DumpType.TIME_STAMP.value,
+                    DumpType.SHAPE_TYPE.value
                 ):
                     core_content.add_tlv_data(tlv)
                     self.index_dtype_dt.update(core_content.index_dtype_dt)
