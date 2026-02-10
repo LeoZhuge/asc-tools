@@ -682,7 +682,7 @@ get_package_chip_type() {
     local _install_info="$2"
     local _package="$3"
     local _operation="$4"
-    local _cihp_gpct=""
+    local _chip_gpct=""
 
     eval "${_outvar}=\"\""
 
@@ -691,17 +691,17 @@ get_package_chip_type() {
     fi
 
     if [ "${_package}" = "opp" ]; then
-        _cihp_gpct="$(grep -i "^Opp_Install_Chip=" "${_install_info}" | cut -d"=" -f2-)"
+        _chip_gpct="$(grep -i "^Opp_Install_Chip=" "${_install_info}" | cut -d"=" -f2-)"
     else
-        _cihp_gpct="$(grep -i "^\(${_package}_\)\?chip_type=" "${_install_info}" | cut -d"=" -f2-)"
+        _chip_gpct="$(grep -i "^\(${_package}_\)\?chip_type=" "${_install_info}" | cut -d"=" -f2-)"
     fi
-    if [ "${_cihp_gpct}" = "" ]; then
-        _cihp_gpct="all"
+    if [ "${_chip_gpct}" = "" ]; then
+        _chip_gpct="all"
     fi
 
-    normalize_feature "_cihp_gpct" "${_cihp_gpct}" "${_operation}"
+    normalize_feature "_chip_gpct" "${_chip_gpct}" "${_operation}"
 
-    eval "${_outvar}=\"${_cihp_gpct}\""
+    eval "${_outvar}=\"${_chip_gpct}\""
 }
 
 # 创建latest软链接

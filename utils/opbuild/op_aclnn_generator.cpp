@@ -96,12 +96,12 @@ void AclnnOpGenerator::AclnnOpGenHeaderFileDel(string& name, ofstream& outfile, 
     outfile.close();
 }
 
-ofstream AclnnOpGenerator::AclnnOpGenHeaderFileStart(string& fileName, string& macroNmae, uint32_t version) const
+ofstream AclnnOpGenerator::AclnnOpGenHeaderFileStart(string& fileName, string& macroName, uint32_t version) const
 {
     ofstream outfile(fileName);
     chmod(fileName.c_str(), S_IRUSR | S_IWUSR);
-    outfile << "\n/*\n * calution: this file was generated automaticlly donot change it.\n*/\n\n";
-    std::string name = GenerateMacros(macroNmae);
+    outfile << "\n/*\n * calculation: this file was generated automatically do not change it.\n*/\n\n";
+    std::string name = GenerateMacros(macroName);
     if (version != 0U) {
         string decName = name + "_V" + std::to_string(version) + "_H_\n";
         AclnnOpGenHeaderFileDel(decName, outfile, true);
@@ -560,7 +560,7 @@ void AclnnOpGenerator::AclnnOpGenCodeAddOutputTensors(std::vector<OpParamDef>& o
     }
 }
 
-void AclnnOpGenerator::AclnnoOpGenCodeAttrValue(OpAttrDef& attr, size_t* len, ofstream& outfile) const
+void AclnnOpGenerator::AclnnOpGenCodeAttrValue(OpAttrDef& attr, size_t* len, ofstream& outfile) const
 {
     const char* val = attr.GetAttrDefaultVal("[]").GetString();
     size_t strSize = strlen(val);
@@ -608,7 +608,7 @@ void AclnnOpGenerator::AclnnOpGenCodeOptionalBoolAttr(
         outfile << "    } else {\n";
         outfile << "        static bool " << name << "Def[] = {";
         size_t len = 0U;
-        AclnnoOpGenCodeAttrValue(attr, &len, outfile);
+        AclnnOpGenCodeAttrValue(attr, &len, outfile);
         outfile << "        static size_t " << name << "Len = " << len << ";\n";
         outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddArrayAttrWithDtype(*executor, static_cast<void*>("
                 << name << "Def), " << name << "Len, sizeof(bool), " << index << ", kNnopbaseBool));\n    }\n";
@@ -629,7 +629,7 @@ void AclnnOpGenerator::AclnnOpGenCodeOptionalFloatAttr(
         outfile << "    } else {\n";
         outfile << "        static float " << name << "Def[] = {";
         size_t len = 0U;
-        AclnnoOpGenCodeAttrValue(attr, &len, outfile);
+        AclnnOpGenCodeAttrValue(attr, &len, outfile);
         outfile << "        static size_t " << name << "Len = " << len << ";\n";
         outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddArrayAttrWithDtype(*executor, static_cast<void*>("
                 << name << "Def), " << name << "Len, sizeof(float), " << index << ", kNnopbaseFloat));\n    }\n";
@@ -650,7 +650,7 @@ void AclnnOpGenerator::AclnnOpGenCodeOptionalIntAttr(
         outfile << "    } else {\n";
         outfile << "        static int64_t " << name << "Def[] = {";
         size_t len = 0U;
-        AclnnoOpGenCodeAttrValue(attr, &len, outfile);
+        AclnnOpGenCodeAttrValue(attr, &len, outfile);
         outfile << "        static size_t " << name << "Len = " << len << ";\n";
         outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddArrayAttrWithDtype(*executor, static_cast<void*>("
                 << name << "Def), " << name << "Len, sizeof(int64_t), " << index << ", kNnopbaseInt));\n    }\n";
@@ -823,7 +823,7 @@ void AclnnOpGenerator::AclnnOpGenCodeFunAttrComment(
 void AclnnOpGenerator::AclnnOpGenCodeRunForWSFunComment(
     OpDef& opDef, OpDefName& opdefName, ofstream& outfile, uint32_t version) const
 {
-    outfile << "/* funtion: " << opdefName.prefixName << "GetWorkspaceSize\n * parameters :\n";
+    outfile << "/* function: " << opdefName.prefixName << "GetWorkspaceSize\n * parameters :\n";
     AclnnOpGenCodeFunInputComment(opDef.GetInputs(), opDef.GetOutputs(), opdefName, outfile, version);
     AclnnOpGenCodeFunAttrComment(opDef.GetAttrs(), opdefName.attrsName, outfile, version);
     AclnnOpGenCodeFunOutputComment(
@@ -834,7 +834,7 @@ void AclnnOpGenerator::AclnnOpGenCodeRunForWSFunComment(
 
 void AclnnOpGenerator::AclnnOpGenCodeRunWithWSFunComment(string& prefixName, ofstream& outfile) const
 {
-    outfile << "/* funtion: " << prefixName << "\n * parameters :\n";
+    outfile << "/* function: " << prefixName << "\n * parameters :\n";
     outfile << " * workspace : workspace memory addr(input).\n";
     outfile << " * workspaceSize : size of workspace(input).\n";
     outfile << " * executor : executor context(input).\n";
@@ -907,7 +907,7 @@ void AclnnOpGenerator::AclnnOpGenCodeParamCheck(
     AclnnOpGenCodeIoParamCheck(outputs, opdefName.outputsName, outfile, false);
 }
 
-void AclnnOpGenerator::AclnnGenCodeCommFunDelcare(ofstream& outfile) const
+void AclnnOpGenerator::AclnnGenCodeCommFunDeclare(ofstream& outfile) const
 {
     const char* str = "#define ACLNN_SUCCESS  0\n"
         "#define ACLNN_ERR_PARAM_NULLPTR 161001\n"
@@ -915,7 +915,7 @@ void AclnnOpGenerator::AclnnGenCodeCommFunDelcare(ofstream& outfile) const
     outfile << str;
 }
 
-void AclnnOpGenerator::AclnnOpGenCodeWorkspaceDelcare(
+void AclnnOpGenerator::AclnnOpGenCodeWorkspaceDeclare(
     OpDef& opDef, OpDefName& opdefName, ofstream& outfile, uint32_t version) const
 {
     AclnnOpGenCodeRunForWSFunComment(opDef, opdefName, outfile, version);
@@ -1315,13 +1315,13 @@ void AclnnOpGenerator::AclnnGenNameSpaceInfo(ofstream& outfile, OpDef& opDef) co
 
 void AclnnOpGenerator::AclnnGenCheckInfo(ofstream& outfile) const
 {
-    AclnnGenCodeCommFunDelcare(outfile);
+    AclnnGenCodeCommFunDeclare(outfile);
     const char* str = "#define NNOPBASE_ASSERT_OK_RETVAL(v)                                    \\\n"
         "    do {                                                                \\\n"
-        "        const aclnnStatus _chk_stutus = (v);                            \\\n"
-        "        if (_chk_stutus != ACLNN_SUCCESS) {                             \\\n"
-        "            NnopbaseOpLogE(_chk_stutus, #v);                            \\\n"
-        "            return _chk_stutus;                                         \\\n"
+        "        const aclnnStatus _chk_status = (v);                            \\\n"
+        "        if (_chk_status != ACLNN_SUCCESS) {                             \\\n"
+        "            NnopbaseOpLogE(_chk_status, #v);                            \\\n"
+        "            return _chk_status;                                         \\\n"
         "        }                                                               \\\n"
         "    } while (false)\n"
         "\n"
@@ -1647,7 +1647,7 @@ void AclnnOpGenerator::AclnnOpGenDefaultArrayAttr(
         case OP_ACLNN_ATTR_TYPE_LISTBOOL: {
             outfile << "    static bool " << attrsName << "Def[] = {";
             size_t len = 0U;
-            AclnnoOpGenCodeAttrValue(attr, &len, outfile);
+            AclnnOpGenCodeAttrValue(attr, &len, outfile);
             outfile << "    static aclBoolArray *" << attrsName << "Array = aclCreateBoolArray(" << attrsName << "Def, "
                     << len << ");\n";
             defaultAttrsName.push_back(attrsName + "Array");
@@ -1656,7 +1656,7 @@ void AclnnOpGenerator::AclnnOpGenDefaultArrayAttr(
         case OP_ACLNN_ATTR_TYPE_LISTFLOAT: {
             outfile << "    static float " << attrsName << "Def[] = {";
             size_t len = 0U;
-            AclnnoOpGenCodeAttrValue(attr, &len, outfile);
+            AclnnOpGenCodeAttrValue(attr, &len, outfile);
             outfile << "    static aclFloatArray *" << attrsName << "Array = aclCreateFloatArray(" << attrsName
                     << "Def, " << len << ");\n";
             defaultAttrsName.push_back(attrsName + "Array");
@@ -1665,7 +1665,7 @@ void AclnnOpGenerator::AclnnOpGenDefaultArrayAttr(
         case OP_ACLNN_ATTR_TYPE_LISTINT: {
             outfile << "    static int64_t " << attrsName << "Def[] = {";
             size_t len = 0U;
-            AclnnoOpGenCodeAttrValue(attr, &len, outfile);
+            AclnnOpGenCodeAttrValue(attr, &len, outfile);
             outfile << "    static aclIntArray *" << attrsName << "Array = aclCreateIntArray(" << attrsName << "Def, "
                     << len << ");\n";
             defaultAttrsName.push_back(attrsName + "Array");
@@ -1923,7 +1923,7 @@ std::vector<std::string> AclnnOpGenerator::AclnnOpGetEnvValue() const
     return {projectName, prefixName};
 }
 
-bool AclnnOpGenerator::GetInputConfigVerion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const
+bool AclnnOpGenerator::GetInputConfigVersion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const
 {
     std::vector<OpParamDef>& params = opDef.GetInputs();
     for (auto& param : params) {
@@ -1941,7 +1941,7 @@ bool AclnnOpGenerator::GetInputConfigVerion(OpDef& opDef, std::set<uint32_t>& ve
     return true;
 }
 
-bool AclnnOpGenerator::GetAttrConfigVerion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const
+bool AclnnOpGenerator::GetAttrConfigVersion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const
 {
     std::vector<OpAttrDef>& attrs = opDef.GetAttrs();
     for (auto& attr : attrs) {
@@ -1962,9 +1962,9 @@ bool AclnnOpGenerator::GetAttrConfigVerion(OpDef& opDef, std::set<uint32_t>& ver
 /**
  * 获取版本号，只有可选输入和可选属性可以配置号
  */
-bool AclnnOpGenerator::GetConfigVerion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const
+bool AclnnOpGenerator::GetConfigVersion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const
 {
-    if (!GetInputConfigVerion(opDef, versions, maxVersion)) {
+    if (!GetInputConfigVersion(opDef, versions, maxVersion)) {
         return false;
     }
 
@@ -1976,7 +1976,7 @@ bool AclnnOpGenerator::GetConfigVerion(OpDef& opDef, std::set<uint32_t>& version
         }
     }
 
-    if (!GetAttrConfigVerion(opDef, versions, maxVersion)) {
+    if (!GetAttrConfigVersion(opDef, versions, maxVersion)) {
         return false;
     }
     return true;
@@ -1988,8 +1988,8 @@ void AclnnOpGenerator::AclopGenVersionCode(
     opdefName.maxDecName = opdefName.decName + "_v" + to_string(maxVersion);
     opdefName.maxVersionName = opdefName.prefixName;
     string declMaxFile = opdefName.fileName + "_v" + to_string(maxVersion) + ".h";
-    ofstream headerStream = AclnnOpGenHeaderFileStart(declMaxFile, opdefName.macroNmae, maxVersion);
-    AclnnOpGenCodeWorkspaceDelcare(opDef, opdefName, headerStream, maxVersion);
+    ofstream headerStream = AclnnOpGenHeaderFileStart(declMaxFile, opdefName.macroName, maxVersion);
+    AclnnOpGenCodeWorkspaceDeclare(opDef, opdefName, headerStream, maxVersion);
     AclnnOpGenHeaderFileDel(declMaxFile, headerStream, false);
     string implFile = opdefName.fileName + "_v" + to_string(maxVersion) + ".cpp";
     ofstream outfile = ofstream(implFile);
@@ -2003,8 +2003,8 @@ void AclnnOpGenerator::AclopGenVersionCode(
         if (*it != maxVersion) {
             opdefName.prefixName = prefixName + opdefName.opName + "V" + to_string(*it);
             string decFileName = opdefName.fileName + "_v" + to_string(*it) + ".h";
-            headerStream = AclnnOpGenHeaderFileStart(decFileName, opdefName.macroNmae, *it);
-            AclnnOpGenCodeWorkspaceDelcare(opDef, opdefName, headerStream, *it);
+            headerStream = AclnnOpGenHeaderFileStart(decFileName, opdefName.macroName, *it);
+            AclnnOpGenCodeWorkspaceDeclare(opDef, opdefName, headerStream, *it);
             AclnnOpGenHeaderFileDel(decFileName, headerStream, false);
             string implFileName = opdefName.fileName + "_v" +  to_string(*it) + ".cpp";
             ofstream outVersionfile = ofstream(implFileName);
@@ -2015,8 +2015,8 @@ void AclnnOpGenerator::AclopGenVersionCode(
     }
     opdefName.prefixName = prefixName + opdefName.opName;
     string decFileName = opdefName.fileName + ".h";
-    headerStream = AclnnOpGenHeaderFileStart(decFileName, opdefName.macroNmae, 0U);
-    AclnnOpGenCodeWorkspaceDelcare(opDef, opdefName, headerStream, 0U);
+    headerStream = AclnnOpGenHeaderFileStart(decFileName, opdefName.macroName, 0U);
+    AclnnOpGenCodeWorkspaceDeclare(opDef, opdefName, headerStream, 0U);
     AclnnOpGenHeaderFileDel(decFileName, headerStream, false);
     string implFileName = opdefName.fileName + ".cpp";
     ofstream outVersionfile = ofstream(implFileName);
@@ -2044,7 +2044,7 @@ opbuild::Status AclnnOpGenerator::GenerateCode(void)
         OpDefName opdefName = {};
         opdefName.opName = opName;
         string lowerName = ConvertToSnakeCase(opName);
-        opdefName.macroNmae = projectName[0] + "_" + opName;
+        opdefName.macroName = projectName[0] + "_" + opName;
         opdefName.decName = projectName[0] + "_" + lowerName;
         opdefName.fileName = genPath + "/" + opdefName.decName;
         if (genFlag == 0U) {
@@ -2059,7 +2059,7 @@ opbuild::Status AclnnOpGenerator::GenerateCode(void)
         std::set<uint32_t> versions;
         uint32_t maxVersion = 0U;
         opDef.FollowImpl();
-        if (!GetConfigVerion(opDef, versions, maxVersion)) {
+        if (!GetConfigVersion(opDef, versions, maxVersion)) {
             ASCENDLOGE("%s get config version failed!", op.c_str());
             return opbuild::OPBUILD_FAILED;
         }
@@ -2071,8 +2071,8 @@ opbuild::Status AclnnOpGenerator::GenerateCode(void)
             opdefName.prefixName = projectName[1] + opName;
             opdefName.maxDecName = opdefName.decName;
             string declFile = opdefName.fileName + ".h";
-            ofstream headerStream = AclnnOpGenHeaderFileStart(declFile, opdefName.macroNmae, 0U);
-            AclnnOpGenCodeWorkspaceDelcare(opDef, opdefName, headerStream, 0U);
+            ofstream headerStream = AclnnOpGenHeaderFileStart(declFile, opdefName.macroName, 0U);
+            AclnnOpGenCodeWorkspaceDeclare(opDef, opdefName, headerStream, 0U);
             AclnnOpGenHeaderFileDel(opdefName.maxDecName, headerStream, false);
             string implFile = opdefName.fileName + ".cpp";
             ofstream outfile = ofstream(implFile);

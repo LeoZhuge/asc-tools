@@ -80,7 +80,7 @@
     VA_VAL_SET(arr, n, ##__VA_ARGS__, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  \
         0, 0, 0, 0, 0, 0)
 
-inline void CheckSysWorspaceSet(uint8_t* ptr)
+inline void CheckSysWorkspaceSet(uint8_t* ptr)
 {
     if (ptr == nullptr) {
         printf("[error]g_sysWorkspaceReserved is null, g_sysWorkspaceReserved has been set or not\n");
@@ -135,7 +135,7 @@ inline void Handler(int sig)
             AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;                                               \
         void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);                                             \
         memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);                                        \
-        CheckSysWorspaceSet(sysWorkSpacePtr);                                                            \
+        CheckSysWorkspaceSet(sysWorkSpacePtr);                                                            \
         g_sysWorkspaceReserved = sysWorkSpacePtr;                                                        \
         int32_t argn = va_args_num(__VA_ARGS__);                                                         \
         va_args_get(kargs, argn, ##__VA_ARGS__);                                                         \
@@ -169,7 +169,7 @@ inline void Handler(int sig)
                 sigaction(SIGABRT, &act, 0);                                                             \
                 sigaction(SIGINT, &act, 0);                                                              \
                 set_core_type(idx);                                                                      \
-                AscendC::CheckGmValied(argn, kargs);                                                     \
+                AscendC::CheckGmValid(argn, kargs);                                                     \
                 set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));                               \
                 func(__VA_ARGS__);                                                                       \
                 AscendC::CheckSyncState();                                                               \
@@ -225,7 +225,7 @@ inline void AscendCNpuCheckEnInterruptExit(void)
             AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;                                               \
         void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);                                             \
         memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);                                        \
-        CheckSysWorspaceSet(sysWorkSpacePtr);                                                            \
+        CheckSysWorkspaceSet(sysWorkSpacePtr);                                                            \
         g_sysWorkspaceReserved = sysWorkSpacePtr;                                                        \
         int32_t argn = va_args_num(__VA_ARGS__);                                                         \
         va_args_get(kargs, argn, ##__VA_ARGS__);                                                         \
@@ -262,7 +262,7 @@ inline void AscendCNpuCheckEnInterruptExit(void)
                 sigaction(SIGINT, &act, 0);                                                              \
                 set_core_type(idx);                                                                      \
                 AscendCBlockBegin(static_cast<int32_t>(block_idx), #func, argn, kargs);                  \
-                AscendC::CheckGmValied(argn, kargs);                                                     \
+                AscendC::CheckGmValid(argn, kargs);                                                     \
                 set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));                               \
                 try {                                                                                    \
                     func(__VA_ARGS__);                                                                   \

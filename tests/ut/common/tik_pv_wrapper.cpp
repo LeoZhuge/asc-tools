@@ -29,7 +29,7 @@ void pv_destroy(PVEnv* p_env)
     }
 }
 
-// for the instructions below: re-turn 0 means success, re-turn 1 means fail.
+// for the instructions below: return 0 means success, return 1 means fail.
 int32_t pv_step(PVEnv* p_env, uint32_t instr)
 {
     return 0;
@@ -82,7 +82,7 @@ int32_t pv_get_memory_capacity(PVEnv* p_env, int32_t scope, int32_t* capacity)
     return 0;
 }
 
-// re-turn list of memory access in the last instruction
+// return list of memory access in the last instruction
 // the pointer is valid until next pv_step
 struct PVMemAccessList* pv_get_mem_access()
 {

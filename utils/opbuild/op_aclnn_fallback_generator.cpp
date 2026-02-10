@@ -37,17 +37,17 @@ void AclnnFallBackGenerator::AclnnGenFallBackImplStart(ofstream &outfile) const
         "extern void* __attribute__((weak)) NnopbaseGetOpApiFunc(const char *funcName);\n"
         "extern aclTensor* __attribute__((weak)) NnopbaseConvertTensor(const gert::Tensor* tensor);\n"
         "extern aclTensorList* __attribute__((weak)) NnopbaseConvertTensorList(std::vector<const gert::Tensor*> "
-        "&tenserList);\n"
-        "extern aclBoolArray* __attribute__((weak)) NnopbaseCovertBoolArray(const gert::Tensor* tensor);\n"
-        "extern aclIntArray* __attribute__((weak)) NnopbaseCovertIntArray(const gert::Tensor* tensor);\n"
-        "extern aclFloatArray* __attribute__((weak)) NnopbaseCovertFloatArray(const gert::Tensor* tensor);\n"
+        "&tensorList);\n"
+        "extern aclBoolArray* __attribute__((weak)) NnopbaseConvertBoolArray(const gert::Tensor* tensor);\n"
+        "extern aclIntArray* __attribute__((weak)) NnopbaseConvertIntArray(const gert::Tensor* tensor);\n"
+        "extern aclFloatArray* __attribute__((weak)) NnopbaseConvertFloatArray(const gert::Tensor* tensor);\n"
         "extern aclScalar* __attribute__((weak)) NnopbaseConvertScalar(const gert::Tensor* tensor);\n"
         "extern aclScalarList* __attribute__((weak)) NnopbaseConvertScalarList(const gert::Tensor* tensor);\n"
-        "extern aclIntArray* __attribute__((weak)) NnopbaseCovertIntArrayAttr(const "
+        "extern aclIntArray* __attribute__((weak)) NnopbaseConvertIntArrayAttr(const "
         "gert::TypedContinuousVector<int64_t> *arr);\n"
-        "extern aclBoolArray* __attribute__((weak)) NnopbaseCovertBoolArrayAttr(const "
+        "extern aclBoolArray* __attribute__((weak)) NnopbaseConvertBoolArrayAttr(const "
         "gert::TypedContinuousVector<bool> *arr);\n"
-        "extern aclFloatArray* __attribute__((weak)) NnopbaseCovertFloatArrayAttr(const "
+        "extern aclFloatArray* __attribute__((weak)) NnopbaseConvertFloatArrayAttr(const "
         "gert::TypedContinuousVector<float> *arr);\n"
         "extern void __attribute__((weak)) NnopbaseDestroyTensor(const aclTensor *tensor);\n"
         "extern void __attribute__((weak)) NnopbaseDestroyTensorList(const aclTensorList *tensorList);\n"
@@ -180,11 +180,11 @@ void AclnnFallBackGenerator::AclnnGenValueDependTensor(OpParamDef &param, ofstre
     ge::DataType dataType = param.GetDataTypes()[0];
     const char *name = param.GetParamName().GetString();
     if (dataType == ge::DT_FLOAT) {
-        outfile << "    aclFloatArray *" << name << "_tensor = NnopbaseCovertFloatArray(" << name << ");\n";
+        outfile << "    aclFloatArray *" << name << "_tensor = NnopbaseConvertFloatArray(" << name << ");\n";
     } else if (dataType == ge::DT_INT64) {
-        outfile << "    aclIntArray *" << name << "_tensor = NnopbaseCovertIntArray(" << name << ");\n";
+        outfile << "    aclIntArray *" << name << "_tensor = NnopbaseConvertIntArray(" << name << ");\n";
     } else {
-        outfile << "    aclBoolArray *" << name << "_tensor = NnopbaseCovertBoolArray(" << name << ");\n";
+        outfile << "    aclBoolArray *" << name << "_tensor = NnopbaseConvertBoolArray(" << name << ");\n";
     }
 }
 
@@ -195,7 +195,7 @@ void AclnnFallBackGenerator::GetHostInputs(std::vector<size_t> &hostInputs, bool
     }
 }
 
-void AclnnFallBackGenerator::AclnnGenCovertTensor(std::vector<OpParamDef> &param, ofstream &outfile,
+void AclnnFallBackGenerator::AclnnGenConvertTensor(std::vector<OpParamDef> &param, ofstream &outfile,
     std::vector<size_t> &hostInputs, const std::vector<size_t> refIndex, bool isInput) const
 {
     for (size_t i = 0U; i < param.size(); i++) {
@@ -220,7 +220,7 @@ void AclnnFallBackGenerator::AclnnGenCovertTensor(std::vector<OpParamDef> &param
     }
 }
 
-void AclnnFallBackGenerator::AclnnGenCovertAttr(std::vector<OpAttrDef> &attrs, ofstream &outfile) const
+void AclnnFallBackGenerator::AclnnGenConvertAttr(std::vector<OpAttrDef> &attrs, ofstream &outfile) const
 {
     for (size_t i = 0U; i < attrs.size(); i++) {
         std::string name = std::string(attrs[i].GetName().GetString());
@@ -231,11 +231,11 @@ void AclnnFallBackGenerator::AclnnGenCovertAttr(std::vector<OpAttrDef> &attrs, o
         }
         int32_t type = iter->second;
         if (type == OP_ACLNN_ATTR_TYPE_LISTBOOL) {
-            outfile << "    aclBoolArray *" << name << "_attr = NnopbaseCovertBoolArrayAttr(" << name << ");\n";
+            outfile << "    aclBoolArray *" << name << "_attr = NnopbaseConvertBoolArrayAttr(" << name << ");\n";
         } else if (type == OP_ACLNN_ATTR_TYPE_LISTFLOAT) {
-            outfile << "    aclFloatArray *" << name << "_attr = NnopbaseCovertFloatArrayAttr(" << name << ");\n";
+            outfile << "    aclFloatArray *" << name << "_attr = NnopbaseConvertFloatArrayAttr(" << name << ");\n";
         } else if (type == OP_ACLNN_ATTR_TYPE_LISTINT) {
-            outfile << "    aclIntArray *" << name << "_attr = NnopbaseCovertIntArrayAttr(" << name << ");\n";
+            outfile << "    aclIntArray *" << name << "_attr = NnopbaseConvertIntArrayAttr(" << name << ");\n";
         }
     }
 }
@@ -353,7 +353,7 @@ void AclnnFallBackGenerator::AclnnGenDestroyAttr(std::vector<OpAttrDef> &attrs, 
         if (iter != ACLNN_OP_ATTR_TYPE_MAP.end()) {
             int32_t type = iter->second;
             if (type == OP_ACLNN_ATTR_TYPE_LISTBOOL) {
-                outfile << "    NnopbaseCovertBoolArrayAttr(" << name << "_attr);\n";
+                outfile << "    NnopbaseConvertBoolArrayAttr(" << name << "_attr);\n";
             } else if (type == OP_ACLNN_ATTR_TYPE_LISTFLOAT) {
                 outfile << "    NnopbaseDestroyFloatArray(" << name << "_attr);\n";
             } else if (type == OP_ACLNN_ATTR_TYPE_LISTINT) {
@@ -388,9 +388,9 @@ void AclnnFallBackGenerator::AclnnGenFallBackImplFunc(
     AclnnGenGetOutputTensor(opDef.GetOutputs(), refIndex, outfile);
     AclnnGenGetAttrs(opDef.GetAttrs(), outfile);
     AclnnGenGetOpApiFuncHandle(opDef, outfile);
-    AclnnGenCovertTensor(opDef.GetInputs(), outfile, hostInputs, refIndex, true);
-    AclnnGenCovertTensor(opDef.GetOutputs(), outfile, hostInputs, refIndex, false);
-    AclnnGenCovertAttr(opDef.GetAttrs(), outfile);
+    AclnnGenConvertTensor(opDef.GetInputs(), outfile, hostInputs, refIndex, true);
+    AclnnGenConvertTensor(opDef.GetOutputs(), outfile, hostInputs, refIndex, false);
+    AclnnGenConvertAttr(opDef.GetAttrs(), outfile);
     AclnnGenCallGetWorkspaceSizeFunc(opDef, refIndex, outfile);
     AclnnGenCallApiFunc(opDef, outfile, refIndex);
 }
@@ -566,9 +566,9 @@ void AclnnFallBackGenerator::AclnnGenFallbackCheckInfo(ofstream &outfile) const
         "#define ACLNN_ERR_PARAM_NULLPTR 161001\n\n"
         "#define FALLBACK_ASSERT_OK_RETVAL(v)                                    \\\n"
         "    do {                                                                \\\n"
-        "        const aclnnStatus _chk_stutus = (v);                            \\\n"
-        "        if (_chk_stutus != ACLNN_SUCCESS) {                             \\\n"
-        "            NnopbaseOpLogE(_chk_stutus, #v);                            \\\n"
+        "        const aclnnStatus _chk_status = (v);                            \\\n"
+        "        if (_chk_status != ACLNN_SUCCESS) {                             \\\n"
+        "            NnopbaseOpLogE(_chk_status, #v);                            \\\n"
         "            return ge::GRAPH_FAILED;                                     \\\n"
         "        }                                                               \\\n"
         "    } while (false)\n"

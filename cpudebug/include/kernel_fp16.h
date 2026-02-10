@@ -104,20 +104,20 @@ enum class Fp16BasicParam {
 
 // / @ingroup fp16 basic operator
 // / @brief   get sign of fp16
-inline uint16_t FP16_EXTRAC_SIGN(uint16_t x)
+inline uint16_t FP16_EXTRACT_SIGN(uint16_t x)
 {
     return (((x) >> static_cast<uint16_t>(Fp16BasicParam::K_FP16_SIGN_INDEX)) & 1);
 }
 // / @ingroup fp16 basic operator
 // / @brief   get exponent of fp16
-inline int16_t FP16_EXTRAC_EXP(uint16_t x)
+inline int16_t FP16_EXTRACT_EXP(uint16_t x)
 {
     return (((x) >> static_cast<uint16_t>(Fp16BasicParam::K_FP16_MAN_LEN)) &
         static_cast<uint16_t>(Fp16BasicParam::K_FP16_MAX_EXP));
 }
 // / @ingroup fp16 basic operator
 // / @brief   get mantissa of fp16
-inline uint16_t FP16_EXTRAC_MAN(uint16_t x)
+inline uint16_t FP16_EXTRACT_MAN(uint16_t x)
 {
     return ((((x) >> 0) & 0x3FF) |
         (((((x) >> static_cast<uint16_t>(Fp16BasicParam::K_FP16_MAN_LEN)) & 0x1F) > 0 ? 1 : 0) * 0x400));
@@ -551,7 +551,7 @@ public:
     /* *
      * @ingroup half judgment method
      * @param [in] fp half object to be judgement
-     * @brief   whether a half is inifinite
+     * @brief   whether a half is infinite
      * @return  Returns 1:+INF -1:-INF 0:not INF
      */
     int32_t IsInf() const;
@@ -618,7 +618,7 @@ void ExtractFp16(const uint16_t& val, uint16_t& s, int16_t& e, uint16_t& m);
  * @ingroup half public method
  * @param [in]     negative sign is negative
  * @param [in|out] man      mantissa to be reverse
- * @brief   Calculate a mantissa's complement (add ont to it's radix-minus-one
+ * @brief   Calculate a mantissa's complement (add one to it's radix-minus-one
  * complement)
  * @return  Return complement of man
  */
@@ -634,9 +634,9 @@ template <typename T> void ReverseMan(bool negative, T& man)
  * @param [in] ma mantissa of one half/float number
  * @param [in] eb exponent of another half/float number
  * @param [in] mb mantissa of another half/float number
- * @brief   choose mantissa to be shift right whoes exponent is less than another
+ * @brief   choose mantissa to be shift right whose exponent is less than another
  * one
- * @return  Return mantissawhoes exponent is less than another one
+ * @return  Return mantissa whose exponent is less than another one
  */
 template <typename T> T MinMan(const int16_t& ea, T& ma, const int16_t& eb, T& mb)
 {

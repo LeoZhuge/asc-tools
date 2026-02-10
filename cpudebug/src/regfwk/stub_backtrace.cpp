@@ -82,7 +82,7 @@ std::string ExecCmd(const char *cmd)
     if (fp) {
         char buffer[BT_MAX] = "";
         if (fgets(buffer, BT_MAX, fp) == nullptr) {
-            return std::string("addr2line excuted failed.");
+            return std::string("addr2line executed failed.");
         }
         (void)pclose(fp);
         return std::string(buffer);
@@ -92,7 +92,7 @@ std::string ExecCmd(const char *cmd)
 
 std::string GetExecPath();
 std::string StackTrace();
-bool IsValidBinary(const std::string& exceutePath);
+bool IsValidBinary(const std::string& executePath);
 
 namespace {
 // callback function to process each frame
@@ -193,11 +193,11 @@ int32_t DlCallback(struct dl_phdr_info *info, size_t size, void *data)
 }
 } // namespace
 // reduce the print content and avoid some mistakes
-bool IsValidBinary(const std::string& exceutePath)
+bool IsValidBinary(const std::string& executePath)
 {
     std::vector<std::string> skipPath = {"/lib", "/usr/lib", "/usr/local/lib"};
     for (const std::string& path : skipPath) {
-        size_t n = exceutePath.find(path);
+        size_t n = executePath.find(path);
         // remove system files debug info
         if (n == 0) {
             return false;
@@ -205,7 +205,7 @@ bool IsValidBinary(const std::string& exceutePath)
     }
 
     std::vector<std::string> skipFile = {"linux-vdso", "libcpudebug_stubreg.so"};
-    std::string objName = GetExecName(exceutePath);
+    std::string objName = GetExecName(executePath);
     for (const std::string& file : skipFile) {
         size_t n = objName.find(file);
         // remove system files debug info

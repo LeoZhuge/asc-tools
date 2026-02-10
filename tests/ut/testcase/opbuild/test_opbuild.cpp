@@ -158,7 +158,7 @@ TEST_F(TEST_OPBUILD, OpBuildRun)
     std::vector<std::string> files = { "/op_proto.cc", "/op_proto.h", "/aic-ascend310p-ops-info.ini",
         "/aic-ascend910-ops-info.ini" };
     std::string insConvert = "ABcd_Efg";
-    std::string covertStr;
+    std::string convertStr;
     auto convertString = ConvertToSnakeCase(insConvert);
     std::string emptyStringIn = "";
     std::string emptyStringOut = ConvertToSnakeCase(emptyStringIn);
@@ -932,7 +932,7 @@ TEST_F(TEST_OPBUILD, OpDefCommentUt)
                 .Comment(CommentSection::CONSTRAINTS, "Constraints cmt 1")
                 .Comment(CommentSection::CONSTRAINTS, "Constraints cmt 2");
             this->Comment(CommentSection::RESTRICTIONS, "Restrictions cmt")
-                .Comment(CommentSection::THIRDPARTYFWKCOMPAT, "ThirdPartyFwkCopat cmt")
+                .Comment(CommentSection::THIRDPARTYFWKCOMPAT, "ThirdPartyFwkCompat cmt")
                 .Comment(CommentSection::SEE, "See cmt")
                 .Comment(CommentSection::SEE, "See cmt");
             this->Input("x")
@@ -1298,7 +1298,7 @@ TEST_F(TEST_OPBUILD, AclnnGenVersionFailed01)
     AclnnOpGenerator opGen(opsvec);
     std::set<uint32_t> versions;
     uint32_t maxVersion = 0U;
-    opGen.GetConfigVerion(opDef, versions, maxVersion);
+    opGen.GetConfigVersion(opDef, versions, maxVersion);
 
     std::vector<std::string> errMessage = Generator::GetErrorMessage();
     bool hasErrorMessage = false;
@@ -1323,7 +1323,7 @@ TEST_F(TEST_OPBUILD, AclnnGenVersionFailed02)
     AclnnOpGenerator opGen(opsvec);
     std::set<uint32_t> versions;
     uint32_t maxVersion = 0U;
-    opGen.GetConfigVerion(opDef, versions, maxVersion);
+    opGen.GetConfigVersion(opDef, versions, maxVersion);
 
     std::vector<std::string> errMessage = Generator::GetErrorMessage();
     bool hasErrorMessage = false;
@@ -1347,7 +1347,7 @@ TEST_F(TEST_OPBUILD, AclnnGenVersionFailed03)
     AclnnOpGenerator opGen(opsvec);
     std::set<uint32_t> versions;
     uint32_t maxVersion = 0U;
-    opGen.GetConfigVerion(opDef, versions, maxVersion);
+    opGen.GetConfigVersion(opDef, versions, maxVersion);
 
     std::vector<std::string> errMessage = Generator::GetErrorMessage();
     bool hasErrorMessage = false;
@@ -1361,7 +1361,7 @@ TEST_F(TEST_OPBUILD, AclnnGenVersionFailed03)
     EXPECT_TRUE(hasErrorMessage);
 }
 
-bool AclnnGenValudeDependFailedByCase(const std::vector<ge::DataType>& inputDataTypes, const std::vector<ge::DataType>& ouputDataTypes, const std::string& err, bool isScalar)
+bool AclnnGenValueDependFailedByCase(const std::vector<ge::DataType>& inputDataTypes, const std::vector<ge::DataType>& outputDataTypes, const std::string& err, bool isScalar)
 {
     std::string fileName = "depend_failed_" + std::to_string(getpid()) + ".txt";
     std::ofstream outfile = std::ofstream(fileName);
@@ -1371,7 +1371,7 @@ bool AclnnGenValudeDependFailedByCase(const std::vector<ge::DataType>& inputData
     } else {
         opDef.Input("x1").DataType(inputDataTypes).ValueDepend(OPTIONAL);
     }
-    opDef.Output("x2").DataType(ouputDataTypes);
+    opDef.Output("x2").DataType(outputDataTypes);
     opDef.AICore().AddConfig("ascend910");
 
     std::vector<std::string> opsvec({"ValueDependFail"});
@@ -1440,10 +1440,10 @@ TEST_F(TEST_OPBUILD, AclnnGenValueDependFailed)
     };
     for(const auto& testCase : testCases) {
        const std::vector<ge::DataType> &inputDataTypes = std::get<0>(testCase);
-       const std::vector<ge::DataType> &ouputDataTypes = std::get<1>(testCase);
+       const std::vector<ge::DataType> &outputDataTypes = std::get<1>(testCase);
        const std::string &err = std::get<2>(testCase);
        bool isScalar = std::get<3>(testCase);
-       EXPECT_TRUE(AclnnGenValudeDependFailedByCase(inputDataTypes, ouputDataTypes, err, isScalar));
+       EXPECT_TRUE(AclnnGenValueDependFailedByCase(inputDataTypes, outputDataTypes, err, isScalar));
     }
 }
 
@@ -1648,13 +1648,13 @@ TEST_F(TEST_OPBUILD, AclnnErrorAttrDtype)
 TEST_F(TEST_OPBUILD, CheckOpTypeName)
 {
     std::string optype;
-    bool ret = ops::IsVaildOpTypeName(optype);
+    bool ret = ops::IsValidOpTypeName(optype);
     EXPECT_EQ(ret, false);
     optype = "add";
-    ret = ops::IsVaildOpTypeName(optype);
+    ret = ops::IsValidOpTypeName(optype);
     EXPECT_EQ(ret, false);
     optype = "Add_custom";
-    ret = ops::IsVaildOpTypeName(optype);
+    ret = ops::IsValidOpTypeName(optype);
     EXPECT_EQ(ret, false);
 }
 

@@ -24,7 +24,7 @@ public:
     TikcppDataCopyPadCheck(const std::string& name, DataCopyPadApiParams& param)
         : TikcppBaseCheck(name), param_(param) {}
     ~TikcppDataCopyPadCheck() override = default;
-    bool CheckPadParamters();
+    bool CheckPadParameters();
     bool CheckAllHighLevel();
 
 private:

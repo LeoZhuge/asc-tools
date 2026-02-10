@@ -30,7 +30,7 @@ Generator::Generator(std::vector<std::string>& ops)
     this->opmodels_ = ops;
 }
 
-bool IsVaildOpTypeName(const std::string& opType) {
+bool IsValidOpTypeName(const std::string& opType) {
     if (opType.empty()) {
         return false;
     }

@@ -87,7 +87,7 @@ class CompileKernel:
         ascendc_bin_param_build.gen_bin_param_file(
             self.op_cfg_ini, bin_param_path, self.op_soc_ver, opc_config_file, [self.op_type]
         )
-        tiling_key_info, op_debug_config = ascendc_bin_param_build.parse_op_debug_confg(opc_config_file, self.op_type)
+        tiling_key_info, op_debug_config = ascendc_bin_param_build.parse_op_debug_config(opc_config_file, self.op_type)
         if self.op_type in op_debug_config:
             self.op_debug_config = op_debug_config[self.op_type]
         if "ALL" in op_debug_config:
