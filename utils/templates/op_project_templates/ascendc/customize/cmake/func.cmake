@@ -37,7 +37,7 @@ function(opbuild)
     set(ENV{OPS_DIRECT_ACCESS_PREFIX} ${OPBUILD_ACCESS_PREFIX})
   endif()
 
-  set(ENV{ENABLE_SOURCE_PACAKGE} ${OPBUILD_ENABLE_SOURCE})
+  set(ENV{ENABLE_SOURCE_PACKAGE} ${OPBUILD_ENABLE_SOURCE})
   if(${ASCEND_PACK_SHARED_LIBRARY})
     if (NOT vendor_name)
       message(FATAL_ERROR "ERROR: vendor_name is invalid!")
@@ -53,7 +53,7 @@ function(opbuild)
                   OUTPUT_VARIABLE EXEC_INFO
                   ERROR_VARIABLE  EXEC_ERROR
   )
-  unset(ENV{ENABLE_SOURCE_PACAKGE})
+  unset(ENV{ENABLE_SOURCE_PACKAGE})
   if(${ASCEND_PACK_SHARED_LIBRARY})
     unset(ENV{ASCEND_VENDOR_NAME})
     unset(ENV{OPS_PRODUCT_NAME})

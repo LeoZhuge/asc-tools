@@ -3,7 +3,7 @@ aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR} ops_srcs)
 
 opbuild(OPS_SRC ${ops_srcs}
         OUT_DIR ${ASCEND_AUTOGEN_PATH}
-        ENABLE_SOURCE ${ENABLE_SOURCE_PACAKGE}
+        ENABLE_SOURCE ${ENABLE_SOURCE_PACKAGE}
 )
 
 if(ENABLE_CROSS_COMPILE)

@@ -50,7 +50,7 @@ public:
         return instance;
     }
     const std::string socVersion = "Ascend910";
-    const std::unordered_set<std::string> supportInstrinsic {
+    const std::unordered_set<std::string> supportIntrinsic {
         "vrec",
         "vadd",
         "vadds",

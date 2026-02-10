@@ -251,7 +251,7 @@ inline std::string GetDstIDString(Hardware dstScope, BlockMode blockMode)
     return dstIDString;
 }
 
-// get unit of dst src busrt length, unit is byte
+// get unit of dst src burst length, unit is byte
 inline uint16_t GetBurstLenUnit(std::string srcDstId, bool isConv, bool isSrc)
 {
     uint16_t burstLenUnit = 0;

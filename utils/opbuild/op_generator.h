@@ -13,8 +13,8 @@
  * \brief
  */
 
-#ifndef GENERATER_H
-#define GENERATER_H
+#ifndef GENERATOR_H
+#define GENERATOR_H
 #include <vector>
 #include <string>
 #include <iostream>
@@ -40,6 +40,6 @@ private:
 
 std::string GenerateMacros(const std::string& str);
 std::string ConvertToSnakeCase(const std::string& ins);
-bool IsVaildOpTypeName(const std::string& opType);
+bool IsValidOpTypeName(const std::string& opType);
 }
 #endif

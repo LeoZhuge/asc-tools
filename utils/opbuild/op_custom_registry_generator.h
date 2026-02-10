@@ -36,14 +36,14 @@ private:
     void OpCustomGenMacro(std::ofstream& outfile) const;
     void OpCustomGenUtilsFunc(std::ofstream& outfile) const;
     void OpCustomGenGetBasePathFunc(std::ofstream& outfile) const;
-    void OpCustomGenWirteFileFunc(std::ofstream& outfile) const;
+    void OpCustomGenWriteFileFunc(std::ofstream& outfile) const;
     void OpCustomGenSymlinkFunc(std::ofstream& outfile) const;
     void OpCustomGenSymArchFunc(std::ofstream& outfile) const;
     void OpCustomGenRegistryfirstFunc(std::ofstream& outfile) const;
     void OpCustomGenRegistrylastFunc(std::ofstream& outfile) const;
     void OpCustomGenRemoveDirFunc(std::ofstream& outfile) const;
     void OpCustomGen(std::ofstream& outfile, const char* vendorName) const;
-    void OpCustomGenDestryFunc(std::ofstream& outfile) const;
+    void OpCustomGenDestoryFunc(std::ofstream& outfile) const;
 };
 }
 #endif

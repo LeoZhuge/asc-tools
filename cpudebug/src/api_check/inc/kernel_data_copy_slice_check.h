@@ -24,8 +24,8 @@ public:
     TikcppDataCopySliceCheck(const std::string& name, DataCopySliceApiParams& param)
         : TikcppBaseCheck(name), param_(param) {}
     ~TikcppDataCopySliceCheck() override = default;
-    bool CheckSliceInfoParamters(const std::string &errMsg);
-    bool CheckDataCopyIntrsParamters(const std::string &errMsg);
+    bool CheckSliceInfoParameters(const std::string &errMsg);
+    bool CheckDataCopyIntrsParameters(const std::string &errMsg);
     uint32_t DataCopyGetTotalInstrsNum(const SliceInfo sliceInfo[], const uint32_t shapeIn[]);
     bool CheckDataCopyInstrsNum(const std::string &errMsg);
 

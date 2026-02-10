@@ -117,10 +117,10 @@ extern bool __attribute__((weak)) NnopbaseMatchArgs(void *executor, uint64_t *wo
 
 #define NNOPBASE_ASSERT_OK_RETVAL(v)                                    \
     do {                                                                \
-        const aclnnStatus _chk_stutus = (v);                            \
-        if (_chk_stutus != ACLNN_SUCCESS) {                             \
-            NnopbaseOpLogE(_chk_stutus, #v);                            \
-            return _chk_stutus;                                         \
+        const aclnnStatus _chk_status = (v);                            \
+        if (_chk_status != ACLNN_SUCCESS) {                             \
+            NnopbaseOpLogE(_chk_status, #v);                            \
+            return _chk_status;                                         \
         }                                                               \
     } while (false)
 

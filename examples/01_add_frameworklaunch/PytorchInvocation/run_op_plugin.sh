@@ -36,8 +36,8 @@ if [ "$PYTHON_VERSION" != "3.9" ]; then
     exit 1
 fi
 # 当前示例使用Pytorch-2.1.0版本
-PYTORCH_VESION=$(pip3 show torch | grep "Version:" | awk '{print $2}' | awk -F '.' '{print $1"."$2"."$3}' | awk -F '+' '{print $1}')
-if [ "$PYTORCH_VESION" != "2.1.0" ]; then
+PYTORCH_VERSION=$(pip3 show torch | grep "Version:" | awk '{print $2}' | awk -F '.' '{print $1"."$2"."$3}' | awk -F '+' '{print $1}')
+if [ "$PYTORCH_VERSION" != "2.1.0" ]; then
     echo "[ERROR]: Pytorch version is not 2.1.0"
     exit 1
 fi

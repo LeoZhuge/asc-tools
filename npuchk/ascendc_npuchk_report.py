@@ -126,7 +126,7 @@ if __name__ == "__main__":
         'ErrorBuffer2': 'VECIN/VECOUT/VECCALC的操作不合规',
         'ErrorBuffer0': 'tensor内存未使用Ascendc框架的bufInit',
         'ErrorBuffer3': 'tensor的操作内存不合法, 可能原因: 内存未alloc/内存越界',
-        'ErrorBuffer4': 'ButPool资源池未使用Ascendc框架的InitBufPool接口初始化'
+        'ErrorBuffer4': 'BufPool资源池未使用Ascendc框架的InitBufPool接口初始化'
     }
     stats = {}
     cpu_bin_path = None

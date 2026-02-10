@@ -83,7 +83,7 @@ inline bool Fp32IsZero(const uint32_t x)
  * @ingroup fp32 basic operator
  * @brief   get sign of fp32
  */
-inline uint16_t Fp32ExtracSign(uint32_t x)
+inline uint16_t Fp32ExtractSign(uint32_t x)
 {
     return (((x) >> FP32_SIGN_INDEX) & 1);
 }
@@ -91,7 +91,7 @@ inline uint16_t Fp32ExtracSign(uint32_t x)
  * @ingroup fp32 basic operator
  * @brief   get exponent of fp32
  */
-inline uint32_t Fp32ExtracExp(uint32_t x)
+inline uint32_t Fp32ExtractExp(uint32_t x)
 {
     return (((x) & FP32_EXP_MASK) >> FP32_MAN_LEN);
 }
@@ -100,7 +100,7 @@ inline uint32_t Fp32ExtracExp(uint32_t x)
  * @ingroup fp32 basic operator
  * @brief   get mantissa of fp16
  */
-inline uint32_t Fp32ExtracMan(uint32_t x)
+inline uint32_t Fp32ExtractMan(uint32_t x)
 {
     return (((x) & FP32_MAN_MASK) | (((((x) >> FP32_MAN_LEN) & FP32_MAX_EXP) > 0 ? 1 : 0) * FP32_MAN_HIDE_BIT));
 }

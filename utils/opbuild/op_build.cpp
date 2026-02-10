@@ -58,7 +58,7 @@ int opbuild_main(int argc, std::vector<std::string> args)
     std::vector<std::string> stdOps = {};
     for (auto& op : allOps) {
         const std::string opType = op.GetString();
-        if (!ops::IsVaildOpTypeName(opType)) {
+        if (!ops::IsValidOpTypeName(opType)) {
             ASCENDLOGW("Optype: [%s] does not comply with the naming convention; it is recommended to \
 use the PascalCase format.", opType.c_str());
         }
@@ -86,7 +86,7 @@ use the PascalCase format.", opType.c_str());
         opbuild::Status resultOut = ops::GeneratorFactory::SetGenPath(outputFile);
         if (resultOut == opbuild::OPBUILD_FAILED) {
             dlclose(handle);
-            ASCENDLOGE("set output file path faield!");
+            ASCENDLOGE("set output file path failed!");
             return 1;
         }
     }

@@ -291,13 +291,13 @@ rstrip_path() {
 is_package_under_tools() {
     local _outvar="$1"
     local _package="$2"
-    local _result_iput="false"
+    local _result_input="false"
 
     if [ "${_package}" = "aoe" ] || [ "${_package}" = "nca" ] || [ "${_package}" = "amct_acl" ] || [ "${_package}" = "ncs" ]; then
-        _result_iput="true"
+        _result_input="true"
     fi
 
-    eval "${_outvar}=\"${_result_iput}\""
+    eval "${_outvar}=\"${_result_input}\""
 }
 
 # 获取包目录名
@@ -589,9 +589,9 @@ extract_2nd() {
 path_to_regex() {
     local _outvar="$1"
     local _path="$2"
-    local _reslut_ptr="$(echo "${_path}" | sed "s#\/#\\\/#g")"
+    local _result_ptr="$(echo "${_path}" | sed "s#\/#\\\/#g")"
 
-    eval "${_outvar}=\"${_reslut_ptr}\""
+    eval "${_outvar}=\"${_result_ptr}\""
 }
 
 # 设置默认值

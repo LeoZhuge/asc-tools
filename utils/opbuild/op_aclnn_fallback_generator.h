@@ -41,8 +41,8 @@ private:
     void AclnnGenGetAttrs(std::vector<OpAttrDef> &attrs, std::ofstream &outfile) const;
     void AclnnGenGetAttrsImpl(std::string &name, int32_t type, std::ofstream &outfile) const;
     void AclnnGenGetOpApiFuncHandle(OpDef &opDef, std::ofstream &outfile) const;
-    void AclnnGenCovertAttr(std::vector<OpAttrDef> &attrs, std::ofstream &outfile) const;
-    void AclnnGenCovertTensor(std::vector<OpParamDef> &param, std::ofstream &outfile, std::vector<size_t> &hostInputs,
+    void AclnnGenConvertAttr(std::vector<OpAttrDef> &attrs, std::ofstream &outfile) const;
+    void AclnnGenConvertTensor(std::vector<OpParamDef> &param, std::ofstream &outfile, std::vector<size_t> &hostInputs,
         const std::vector<size_t> refIndex, bool isInput) const;
     void GetHostInputs(std::vector<size_t> &hostInputs, bool isInput, size_t index) const;
     void AclnnGenHostInputs(std::vector<size_t> hostInputs, std::ofstream &outfile) const;

@@ -233,7 +233,7 @@ uint64_t GmGetUserSize(uint64_t addr)
     return size - DOUBLE * pageSize - offset;
 }
 
-void CheckEmptyGmValied(void *ptr)
+void CheckEmptyGmValid(void *ptr)
 {
     int pageSize = getpagesize();
     void *headerTail = (void *)((uint64_t)ptr & (~(pageSize - 1)));
@@ -251,7 +251,7 @@ void CheckEmptyGmValied(void *ptr)
 void GmFree(void* ptr)
 {
     int pageSize = getpagesize();
-    CheckEmptyGmValied(ptr);
+    CheckEmptyGmValid(ptr);
     int fd;
     size_t size;
     char file[256];
@@ -270,7 +270,7 @@ void GmFree(void* ptr)
     (void)mprotect(reinterpret_cast<uint8_t *>(mem) + size - pageSize, pageSize, PROT_READ | PROT_WRITE | PROT_EXEC);
 }
 
-void CheckGmValied(int argn, uint64_t* argv)
+void CheckGmValid(int argn, uint64_t* argv)
 {
     for (int i = 0; i < argn; i++) {
         int ret = mprotect(reinterpret_cast<void*>(argv[i] & 0xfff), 0x1000, PROT_READ | PROT_WRITE);

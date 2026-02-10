@@ -18,7 +18,7 @@
 
 namespace AscendC {
 namespace check {
-bool TikcppDataCopyPadCheck::CheckPadParamters()
+bool TikcppDataCopyPadCheck::CheckPadParameters()
 {
     static constexpr uint32_t dataCopyPadPaddingSizeLimit = 32;     // pad element * sizeof(dtype) <= 32
     uint64_t paddingLimit = dataCopyPadPaddingSizeLimit / param_.srcDtypeBytes;
@@ -43,7 +43,7 @@ bool TikcppDataCopyPadCheck::CheckPadParamters()
 
 bool TikcppDataCopyPadCheck::CheckAllHighLevel()
 {
-    ASCENDC_CHECK(CheckPadParamters());
+    ASCENDC_CHECK(CheckPadParameters());
     return true;
 }
 } // namespace check

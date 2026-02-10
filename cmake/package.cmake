@@ -104,7 +104,7 @@ function(pack_built_in)
       ${COMMON_FILES}
       ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/multi_version.inc
   )
-  set(LATEST_MANGER_FILES
+  set(LATEST_MANAGER_FILES
       ${COMMON_FILES}
       ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/common_func.inc
       ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/version_compatiable.inc
@@ -129,7 +129,7 @@ function(pack_built_in)
       GROUP_READ GROUP_EXECUTE
       WORLD_READ WORLD_EXECUTE
   )
-  install(FILES ${LATEST_MANGER_FILES}
+  install(FILES ${LATEST_MANAGER_FILES}
       DESTINATION latest_manager
       PERMISSIONS
       OWNER_READ OWNER_WRITE OWNER_EXECUTE  # 文件权限

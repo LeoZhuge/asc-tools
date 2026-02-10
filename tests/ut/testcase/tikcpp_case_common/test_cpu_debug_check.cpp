@@ -39,7 +39,7 @@ TEST_F(TestCpuDebugApiCheckSuite, CpuDebugApiCheckSharedMem)
     uint8_t* y = (uint8_t*)AscendC::get_workspace(4);
     uint64_t kargs[1];
     kargs[0] = (uint64_t)x;
-    AscendC::CheckGmValied(1, kargs);
+    AscendC::CheckGmValid(1, kargs);
     AscendC::GmFree((void*)x);
     g_workspaceSharedPtr = 0;
     g_fullSizeOfWorkspace = 0;

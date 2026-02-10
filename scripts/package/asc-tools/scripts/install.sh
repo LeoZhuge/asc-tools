@@ -164,7 +164,7 @@ getUserInfo() {
 checkUserInfo() {
     checkGroup "${usergroup}" "${username}"
     if [ $? -ne 0 ];then
-        log_and_print $LEVEL_ERROR "usergroup=${usergroup} not right! Please check the relatianship of ${username} and ${usergroup}"
+        log_and_print $LEVEL_ERROR "usergroup=${usergroup} not right! Please check the relationship of ${username} and ${usergroup}"
         exitLog 1
     fi
 }
@@ -320,7 +320,7 @@ check_chmod_length() {
     fi
 }
 
-parent_dirs_permision_check(){
+parent_dirs_permission_check(){
     local current_dir="$1" parent_dir="" short_install_dir=""
     local owner="" mod_num=""
 
@@ -328,17 +328,17 @@ parent_dirs_permision_check(){
     short_install_dir=$(basename "${current_dir}")
 
     if [ ! -d "${current_dir}" ]; then
-        parent_dirs_permision_check "${parent_dir}"
+        parent_dirs_permission_check "${parent_dir}"
         return $?
     fi
 
     if [ "${current_dir}"x = "/"x ]; then
-        log $LEVEL_INFO "parent_dirs_permision check successfully"
+        log $LEVEL_INFO "parent_dirs_permission check successfully"
         return 0
     else
         owner=$(stat -c %U "${parent_dir}"/"${short_install_dir}")
         if [ "${owner}" != "root" ]; then
-            log_and_print $LEVEL_WARN "The dir [${short_install_dir}] permision not right, it should belong to root."
+            log_and_print $LEVEL_WARN "The dir [${short_install_dir}] permission not right, it should belong to root."
             return 1
         fi
 
@@ -354,7 +354,7 @@ parent_dirs_permision_check(){
             fi
         fi
 
-        parent_dirs_permision_check "${parent_dir}"
+        parent_dirs_permission_check "${parent_dir}"
     fi
 }
 
@@ -369,7 +369,7 @@ install_path_should_belong_to_root() {
         return 0
     fi
 
-    parent_dirs_permision_check "${install_dir}" && ret=$? || ret=$?
+    parent_dirs_permission_check "${install_dir}" && ret=$? || ret=$?
 
     # --quiet
     if [ ${quiet} = y ] && [ ${ret} -ne 0 ]; then
@@ -411,7 +411,7 @@ getInstallRealPath() {
     if [ x"${_install_path}" = "x" ]; then
         _install_path="/"
     fi
-    # covert relative path to absolute path
+    # convert relative path to absolute path
     _prefix=`echo "${_install_path}" | cut -d"/" -f1 | cut -d"~" -f1`
     if [ x"${_prefix}" = "x" ]; then
         _install_dir="${_install_path}"
@@ -429,7 +429,7 @@ getInstallRealPath() {
     if [ x"${_install_dir}" = "x" ]; then
         _install_dir="/"
     fi
-    # covert '~' to home path
+    # convert '~' to home path
     _home=`echo "${_install_dir}" | cut -d"~" -f1`
     if [ "x${_home}" = "x" ]; then
         _install_path=`echo "${_install_dir}" | cut -d"~" -f2`
@@ -664,7 +664,7 @@ uninstallLatest() {
 
     get_package_upgrade_version_dir "upgrade_version_dir" "${_install_path}" "asc-tools"
     if [ -z "$upgrade_version_dir" ]; then
-        log_and_print $LEVEL_ERROR "AscTools has not bean installed, upgrade failed."
+        log_and_print $LEVEL_ERROR "AscTools has not been installed, upgrade failed."
         return 1
     fi
 
