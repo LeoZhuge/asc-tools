@@ -546,6 +546,45 @@ class BlockInfo:
 
 
 @dataclass
+class FifoBlockInfo:
+    length: int = 0
+    core_id: int = 0
+    block_num: int = 0
+    remain_len: int = 0
+    magic: int = 0
+    flag: int = 0
+    rsv: int = 0
+    dump_addr: int = 0
+    resv: List[int] = field(default_factory=lambda: [0] * 6)
+
+    @classmethod
+    def get_format(cls):
+        # length(u32), coreId(u32), blockNum(u32), remainLen(u32),
+        # magic(u16), flag(u16), rsv(u32), dumpAddr(u64), resv[6](u32)
+        return 'IIIIHHIQ6I'
+
+    @classmethod
+    def get_size(cls):
+        fmt = cls.get_format()
+        return struct.calcsize(fmt)
+
+    def unpack(self, buffer):
+        fmt = self.get_format()
+        unpacked = struct.unpack(fmt, buffer)
+        self.length = unpacked[0]
+        self.core_id = unpacked[1]
+        self.block_num = unpacked[2]
+        self.remain_len = unpacked[3]
+        self.magic = unpacked[4]
+        self.flag = unpacked[5]
+        self.rsv = unpacked[6]
+        self.dump_addr = unpacked[7]
+        self.resv = list(unpacked[8:14])
+
+    def is_valid(self):
+        return self.magic == 0xAE86
+
+@dataclass
 class DumpCoreContent:
     block_info: BlockInfo = None
     dump_tensor_map: Dict[int, List[DumpTensor]] = field(default_factory=dict)
@@ -771,6 +810,7 @@ class DumpBinFile:
 
     def parse(self):
         file_size = os.path.getsize(self.dump_bin)
+        print(f'legacy parse: file_size={file_size}')
         with open(self.dump_bin, 'rb') as bin_file:
             self.get_dump_core_contents(bin_file, file_size)
 
@@ -872,13 +912,18 @@ class FifoDumpBinFile:
         core_content = FifoDumpCoreContent()
 
         with open(self.dump_bin, 'rb') as bin_file:
-            block_info_size = BlockInfo.get_size()
+            block_info_size = FifoBlockInfo.get_size()
             block_info_buffer = bin_file.read(block_info_size)
             if len(block_info_buffer) < block_info_size:
                 raise RuntimeError('FifoDumpBinFile: incomplete BlockInfo header')
-            block_info = BlockInfo()
+            block_info = FifoBlockInfo()
             block_info.unpack(block_info_buffer)
+            if not block_info.is_valid():
+                raise RuntimeError('FifoDumpBinFile: invalid BlockInfo magic')
             core_content.block_info = block_info
+            print(f'fifo block info: length={block_info.length}, core_id={block_info.core_id}, '
+                  f'block_num={block_info.block_num}, remain_len={block_info.remain_len}, '
+                  f'magic=0x{block_info.magic:04X}, flag={block_info.flag}, dump_addr=0x{block_info.dump_addr:X}')
             while True:
                 tl_head = bin_file.read(TLV.get_tl_size())
                 if not tl_head:
@@ -951,6 +996,9 @@ def parse_dump_bin(bin_file_path, output_path):
     from datetime import datetime, timezone
     cur_time_str = datetime.now(tz=timezone.utc).strftime('%Y%m%d%H%M%S%f')
     output_dir = os.path.join(output_dir, f"PARSER_{cur_time_str}")
+    os.makedirs(output_dir, exist_ok=True)
+    print(f'parse dump bin: {dump_bin}')
+    print(f'output dir: {output_dir}')
     DUMP_PARSER_LOG.set_log_file(os.path.join(output_dir, "parser.log"))
     DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
     try:
@@ -964,20 +1012,41 @@ def parse_dump_bin(bin_file_path, output_path):
             and parts[1] == 'kernel'
             and parts[2] == 'data'
         )
-        if is_asc_kernel_data:
-            core_type = parts[3]
-            core_id = parts[4]
+        raw_magic32 = None
+        fifo_core_id = None
+        with open(dump_bin, 'rb') as bin_file:
+            header = bin_file.read(FifoBlockInfo.get_size())
+            if len(header) >= 20:
+                raw_magic32 = struct.unpack('I', header[16:20])[0]
+                unpacked = struct.unpack(FifoBlockInfo.get_format(), header)
+                fifo_core_id = unpacked[1]
+        if raw_magic32 is not None:
+            print(f'block magic32: 0x{raw_magic32:08X}')
+        is_fifo_magic = (raw_magic32 is not None and (raw_magic32 & 0xFFFF) == 0xAE86)
+        is_legacy_magic = (raw_magic32 == 0x5aa5bccd)
+
+        if is_fifo_magic:
+            print('select flow: FIFO')
+            if is_asc_kernel_data:
+                core_type = parts[3]
+                core_id = parts[4]
+            else:
+                core_type = 'fifo'
+                core_id = str(fifo_core_id) if fifo_core_id is not None else 'unknown'
             fifo_dump = FifoDumpBinFile(dump_bin, core_type, core_id)
             fifo_dump.parse()
             fifo_dump.write_result(output_dir)
             fifo_dump.write_index_dtype(output_dir)
             fifo_dump.show_print()
-        else:
+        elif is_legacy_magic or raw_magic32 is None:
+            print('select flow: LEGACY')
             dump_file = DumpBinFile(dump_bin)
             dump_file.parse()
             dump_file.write_result(output_dir)
             dump_file.write_index_dtype(output_dir)
             dump_file.show_print()
+        else:
+            raise RuntimeError(f'unknown block magic: 0x{raw_magic32:08X}')
     except Exception:
         print(f"parse dump workspace bin occur exception.")
         import traceback
