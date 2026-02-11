@@ -21,9 +21,6 @@ if (NOT CMAKE_BUILD_TYPE)
     FORCE)
 endif ()
 
-set(PVMODEL_PATH ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/simulator)
-message(STATUS "the PVMODEL_PATH is :${PVMODEL_PATH}")
-
 find_package(unified_dlog MODULE REQUIRED)
 find_package(securec MODULE REQUIRED)
 find_package(mmpa MODULE REQUIRED)

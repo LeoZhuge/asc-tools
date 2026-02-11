@@ -35,6 +35,8 @@ if(BUILD_OPEN_PROJECT)
     find_package(Python3 COMPONENTS Interpreter)
     set(HI_PYTHON ${Python3_EXECUTABLE})
     set(PYTHON ${Python3_EXECUTABLE})
+    set(PVMODEL_PATH ${ASCEND_CANN_PACKAGE_PATH}/${CMAKE_SYSTEM_PROCESSOR}-linux/simulator)
+    message(STATUS "the PVMODEL_PATH is :${PVMODEL_PATH}")
 
     include(cmake/dependencies.cmake) # 其中会根据PVMODEL_PATH作为pvmodel相关依赖路径
     include(cmake/intf_pub_linux.cmake)
