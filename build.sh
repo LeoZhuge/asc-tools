@@ -316,6 +316,13 @@ check_param_cov() {
   fi
 }
 
+check_param_test_part() {
+  if [[ "$TEST" == "all" && -n "$TEST_PART" ]]; then
+    log "[ERROR] --$TEST_PART cannot be used with test(-t, --test)."
+    exit 1
+  fi
+}
+
 set_options() {
   while [[ $# -gt 0 ]]; do
     case $1 in
@@ -339,6 +346,16 @@ set_options() {
     -t|--test)
       TEST="all"
       check_param_test_pkg
+      shift
+      ;;
+    --cpp_utest)
+      TEST_PART="cpp_utest"
+      check_param_test_part
+      shift
+      ;;
+    --python_utest)
+      TEST_PART="python_utest"
+      check_param_test_part
       shift
       ;;
     --asan)
