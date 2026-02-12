@@ -34,10 +34,13 @@
 #include "kernel_print_lock.h"
 #include "kernel_raise_signal.h"
 
+#define __host__
 #define __global__
 #define __WORKGROUP_LOCAL__
 #define __BLOCK_LOCAL__
 #define __VEC_SCOPE__
+#define __cube__
+#define __vector__
 #define __aicore__
 #define __host_aicore__
 #define __gm__

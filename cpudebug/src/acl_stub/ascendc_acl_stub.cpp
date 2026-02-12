@@ -20,6 +20,7 @@
 #include "acl/acl_prof.h"
 #include "stub_def.h"
 #include "kernel_fp16.h"
+#include "kernel_elf_parser.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -293,6 +294,19 @@ aclError aclrtCreateContext(aclrtContext *context, int32_t deviceId)
 aclError aclrtDestroyContext(aclrtContext context)
 {
     (void)context;
+    return ACL_SUCCESS;
+}
+
+aclError aclrtBinaryLoadFromData(const void *data, size_t length, const aclrtBinaryLoadOptions *options, aclrtBinHandle *binHandle)
+{
+    (void)options;
+    (void)binHandle;
+    try{
+        AscendC::RegisterKernelElf(reinterpret_cast<const uint8_t*>(data), length);
+    } catch(std::invalid_argument &e){
+        printf("[ERROR] Failed to register kernel elf data: %s\n", e.what());
+        return ACL_ERROR_INVALID_PARAM;
+    }
     return ACL_SUCCESS;
 }
 
