@@ -341,6 +341,16 @@ set_options() {
       check_param_test_pkg
       shift
       ;;
+    --cpp_utest)
+      TEST_PART="cpp_utest"
+      check_param_test_part
+      shift
+      ;;
+    --python_utest)
+      TEST_PART="python_utest"
+      check_param_test_part
+      shift
+      ;;
     --asan)
       ASAN="true"
       shift
