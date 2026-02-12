@@ -306,13 +306,6 @@ get_absolute_path() {
   CANN_3RD_LIB_PATH=$(cd ${CANN_3RD_LIB_PATH} && pwd -P)
 }
 
-check_param_cov() {
-  if [[ "$COV" == "true" && "$TEST" != "all" ]]; then
-    log "[ERROR] --cov must be used with test(-t, --test)."
-    exit 1
-  fi
-}
-
 check_param_test_part() {
   if [[ "$TEST" == "all" && -n "$TEST_PART" ]]; then
     log "[ERROR] --$TEST_PART cannot be used with test(-t, --test)."
@@ -361,7 +354,6 @@ set_options() {
       ;;
     --cov)
       COV="true"
-      check_param_cov
       shift
       ;;
     --pkg)
