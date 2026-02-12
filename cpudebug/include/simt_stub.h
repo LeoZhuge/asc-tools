@@ -445,6 +445,14 @@ bfloat16_t __cvt_bfloat16_t(half x) {
     return __cvt_bfloat16_t<rnd, rst>(temp);
 }
 
+template<ROUND rnd = ROUND::A, RoundingSaturation rst = RoundingSaturation::RS_DISABLE_VALUE>
+float2 __cvt_float2(hifloat8x2_t src) {
+    static_assert((rnd == ROUND::R) || (rnd == ROUND::A) || (rnd == ROUND::F) || (rnd == ROUND::C) || (rnd == ROUND::Z),
+                  "rnd type can only be: ROUND_R, ROUND_A, ROUND_F, ROUND_C,ROUND_Z");
+    float2 res{src.x.ToFloat(), src.y.ToFloat()};
+    return res;
+}
+
 template<ROUND rnd = ROUND::R, RoundingSaturation rst = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
 float2 __cvt_float2(SRC_TYPE src) {
     static_assert(std::is_same_v<SRC_TYPE, half2> || std::is_same_v<SRC_TYPE, bfloat16x2_t> ||
