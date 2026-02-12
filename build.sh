@@ -172,10 +172,7 @@ check_help_combinations() {
     log "[ERROR] --pkg cannot be used with test(-t, --test)."
     return 1
   fi
-  if [[ "$has_cov" == "true" && ("$has_test" == "true") ]]; then
-    log "[ERROR] --cov must be used with test(-t, --test)."
-    return 1
-  fi
+
   return 0
 }
 
