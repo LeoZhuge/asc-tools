@@ -6,6 +6,7 @@ Ascend C Tools是[CANN](https://hiascend.com/software/cann) （Compute Architect
 
 - **cpu debug**
 
+
     cpu debug工具本质上是提供了CPU调试库文件，使得Ascend C源码可以通过通用GCC编译器编译得到在CPU上运行、调测的算子二进制文件。该工具辅助开发者在CPU上完成功能和精度的基本验证，并提供了gdb调试、printf打印等调试手段。
 
 - **npu check**
