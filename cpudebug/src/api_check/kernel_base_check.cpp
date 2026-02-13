@@ -170,7 +170,7 @@ bool TikcppBaseCheck::CheckMaskImm(const uint64_t mask) const
         return true;
     }
     // normal mode
-#if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 1001 || __NPU_ARCH__ == 2002)
+#if defined (__NPU_ARCH__) && (__NPU_ARCH__ == 2002 || __NPU_ARCH__ == 1001)
     ASCENDC_CHECK_AND_LOG(mask != 0ULL, {CHECK_LOG_ERROR("During calculation in normal mode in Ascend910 / Ascend310p "
         "/ Ascend610, mask %lu cannot be 0.", mask);});
 #endif

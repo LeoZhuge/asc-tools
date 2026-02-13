@@ -132,7 +132,7 @@ if __name__ == "__main__":
     cpu_bin_path = None
     if len(sys.argv) == 2:
         all_npuchk_files = [sys.argv[1]]
-    elif len(sys.argv) > 2:
+    elif len(sys.argv) >= 3:
         all_npuchk_files = glob.glob(sys.argv[1] + '/*_npuchk.log', recursive=True)
         cpu_bin_path = os.path.realpath(sys.argv[2])
     else:
@@ -155,7 +155,7 @@ if __name__ == "__main__":
         if len(cur_err_info) <= 1:
             continue
         stack_info.append(cur_err_info[1])
-        if len(cur_err_info) <= 2:
+        if len(cur_err_info) < 3:
             continue
         for frame in cur_err_info[2:]:
             info = frame.split(':')
