@@ -303,10 +303,25 @@ bfloat16_t __cvt_bfloat16_t(float x) {
     return *reinterpret_cast<bfloat16_t*>(&res);
 }
 
-template <ROUND rnd = ROUND::R, RoundingSaturation sat = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
+template <ROUND rnd = ROUND::R, RoundingSaturation rst = RoundingSaturation::RS_DISABLE_VALUE, typename SRC_TYPE>
 half __cvt_half(SRC_TYPE src) {
-    if (std::is_same<SRC_TYPE, float>::value) {
-        return half(src);
+    if (__isnan(src)) {
+        if constexpr (rst == RoundingSaturation::RS_DISABLE_VALUE) {
+            return src;
+        } else {
+            return half(0);
+        }
+    }
+
+    if constexpr (std::is_same_v<SRC_TYPE, bfloat16_t>) {
+        float temp = __cvt_float<rnd, rst>(src);
+        return __cvt_half<rnd, rst>(temp);
+    }
+
+    if constexpr (std::is_same_v<SRC_TYPE, half>) {
+        float tmp = __cvt_float<rnd, rst>(src);
+        tmp = __cvt_float<rnd, rst>(tmp);
+        return __cvt_half<rnd, rst>(tmp);
     }
     return half(0);
 }
@@ -422,12 +437,6 @@ half __cvt_half(uint32_t x) {
 }
 
 template<ROUND rnd, RoundingSaturation rst>
-half __cvt_half(bfloat16_t x) {
-    float temp = __cvt_float<rnd, rst>(x);
-    return __cvt_half<rnd, rst>(temp);
-}
-
-template<ROUND rnd, RoundingSaturation rst>
 bfloat16_t __cvt_bfloat16_t(int32_t x) {
     float temp = __cvt_float<rnd, rst>(x);
     return __cvt_bfloat16_t<rnd, rst>(temp);
@@ -516,6 +525,13 @@ float8_e5m2x2_t __cvt_float8_e5m2x2_t(SRC_TYPE src) {
     static_assert(std::is_same_v<SRC_TYPE, float2>, "stc type can only be float2");
     static_assert(rnd == ROUND::R, "rnd type can only be: ROUND_R");
     float8_e5m2x2_t res{fp8_e5m2_t(src.x), fp8_e5m2_t(src.y)};
+    return res;
+}
+
+inline half2 __float22half2_rz(float2 const x) {
+    half2 res;
+    res.x = __cvt_half<ROUND::CAST_TRUNC, RoundingSaturation::RS_ENABLE_VALUE>(x.x);
+    res.y = __cvt_half<ROUND::CAST_TRUNC, RoundingSaturation::RS_ENABLE_VALUE>(x.y);
     return res;
 }
 
