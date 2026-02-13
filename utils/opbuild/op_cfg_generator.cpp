@@ -498,7 +498,7 @@ opbuild::Status CfgGenerator::GenerateCode(void)
         for (uint32_t i = 0; i < computeUnits.size(); ++i) {
             auto socVer = computeUnits[i];
             if (validSocVer.find(socVer) == validSocVer.end()) {
-                ASCENDLOGW("Invalid soc version %s\n of ASCEND_COMPUTE_UNIT", socVer.c_str());
+                ASCENDLOGW("Invalid soc version %s of ASCEND_COMPUTE_UNIT\n", socVer.c_str());
                 continue;
             }
             ge::AscendString curCompUnit(socVer.c_str());
