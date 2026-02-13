@@ -134,7 +134,7 @@ bool TikcppLoaddata3dv1Check::CheckAllHighLevel() const
         return false;
     }
     if (param_.repeatMode == 0) {
-        dstLenElement = param_.repeatTime * BYTE_PER_FRACTAL / param_.dstDtypeBytes;
+        dstLenElement = param_.repeatTime * 512 / param_.dstDtypeBytes;
     } else {
         dstLenElement =
             ((param_.repeatTime - 1) * param_.jumpStride * BYTE_PER_FRACTAL + BYTE_PER_FRACTAL) / param_.dstDtypeBytes;
