@@ -46,6 +46,43 @@ class TestAscendump(unittest.TestCase):
         if os.path.exists(out_dir):
             shutil.rmtree(out_dir)
 
+    def _write_dump_file(self, out_dir, file_name, content):
+        dump_file = os.path.join(out_dir, file_name)
+        with open(dump_file, "wb+") as f:
+            f.write(content)
+        return dump_file
+
+    @staticmethod
+    def _build_fifo_block_info(core_id=0, length=64, block_num=1, remain_len=0):
+        return dump_parser.struct.pack(
+            dump_parser.FifoBlockInfo.get_format(),
+            length, core_id, block_num, remain_len, 0xAE86, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        )
+
+    @staticmethod
+    def _build_tlv(tag, value):
+        return dump_parser.struct.pack(dump_parser.TLV.get_tl_format(), tag, len(value)) + value
+
+    @staticmethod
+    def _build_fifo_tensor_tlv(desc=1, data_type=3, values=(7, 9)):
+        tensor_bytes = b"".join(dump_parser.struct.pack("i", v) for v in values)
+        tensor_header = dump_parser.struct.pack(
+            "IIIIHHI8III",
+            0, data_type, desc, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0, len(tensor_bytes)
+        )
+        return TestAscendump._build_tlv(dump_parser.DumpType.TENSOR_TYPE.value, tensor_header + tensor_bytes)
+
+    @staticmethod
+    def _build_fifo_print_tlv(fmt="v=%d\n", value=42, tag=None):
+        if tag is None:
+            tag = dump_parser.DumpType.SCALAR_TYPE.value
+        fmt_bytes = fmt.encode("utf-8") + b"\x00"
+        # fifo buffer layout after first 8 bytes: [fmt_offset(Q)][args...][fmt_str...]
+        fifo_payload = dump_parser.struct.pack("IIQ", 0, 0, 16) + dump_parser.struct.pack("q", value) + fmt_bytes
+        return TestAscendump._build_tlv(tag, fifo_payload)
+
     def test_ascendump_log_file(self):
         output_path = self._make_out_dir("test_ascendump_log_file")
         asd_logger = dump_logger.DumpParserLog()
@@ -138,6 +175,108 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(os.path.basename(dump_file.dump_bin), "test_dump_file.bin")
         run_mock.assert_called_once()
         self._clean_out_dir(data_path)
+
+    def test_parse_dump_bin_selects_fifo_by_magic(self):
+        out_dir_name = "test_parse_dump_bin_selects_fifo_by_magic"
+        data_path = self._make_out_dir(out_dir_name)
+        try:
+            content = self._build_fifo_block_info(core_id=5, length=dump_parser.FifoBlockInfo.get_size())
+            dump_file = self._write_dump_file(data_path, "asc_kernel_data_vec_5.bin", content)
+            with patch("show_kernel_debug_data.dump_parser.FifoDumpBinFile") as fifo_cls, \
+                    patch("show_kernel_debug_data.dump_parser.DumpBinFile") as legacy_cls:
+                fifo_inst = fifo_cls.return_value
+                dump_parser.parse_dump_bin(dump_file, data_path)
+                fifo_cls.assert_called_once_with(os.path.abspath(dump_file), "vec", "5")
+                fifo_inst.parse.assert_called_once()
+                fifo_inst.write_result.assert_called_once()
+                fifo_inst.write_index_dtype.assert_called_once()
+                fifo_inst.show_print.assert_called_once()
+                legacy_cls.assert_not_called()
+        finally:
+            self._clean_out_dir(out_dir_name)
+
+    def test_fifo_dump_bin_file_parse_minimal_header_only(self):
+        out_dir_name = "test_fifo_dump_bin_file_parse_minimal_header_only"
+        data_path = self._make_out_dir(out_dir_name)
+        try:
+            content = self._build_fifo_block_info(core_id=9, length=dump_parser.FifoBlockInfo.get_size())
+            dump_file = self._write_dump_file(data_path, "fifo_header_only.bin", content)
+            fifo_dump = dump_parser.FifoDumpBinFile(dump_file, "fifo", "9")
+            fifo_dump.parse()
+            self.assertEqual(len(fifo_dump.dump_core_contents), 1)
+            self.assertEqual(fifo_dump.dump_core_contents[0].block_info.core_id, 9)
+        finally:
+            self._clean_out_dir(out_dir_name)
+
+    def test_fifo_dump_bin_file_parse_timestamp_tlv(self):
+        out_dir_name = "test_fifo_dump_bin_file_parse_timestamp_tlv"
+        data_path = self._make_out_dir(out_dir_name)
+        try:
+            header = self._build_fifo_block_info(core_id=3, length=128)
+            ts_value = dump_parser.struct.pack(
+                dump_parser.FifoTimeStampInfo.get_format(),
+                0x31, 3, 0, 1000, 0xABC, 1, 0, 0
+            )
+            content = header + self._build_tlv(dump_parser.DumpType.TIME_STAMP.value, ts_value)
+            dump_file = self._write_dump_file(data_path, "fifo_timestamp.bin", content)
+            fifo_dump = dump_parser.FifoDumpBinFile(dump_file, "fifo", "3")
+            fifo_dump.parse()
+            self.assertEqual(len(fifo_dump.dump_core_contents[0].time_stamp_list), 1)
+            self.assertEqual(fifo_dump.dump_core_contents[0].time_stamp_list[0].desc_id, 0x31)
+        finally:
+            self._clean_out_dir(out_dir_name)
+
+    def test_fifo_dump_bin_file_parse_tensor_tlv(self):
+        out_dir_name = "test_fifo_dump_bin_file_parse_tensor_tlv"
+        data_path = self._make_out_dir(out_dir_name)
+        try:
+            content = self._build_fifo_block_info(core_id=1, length=256) + self._build_fifo_tensor_tlv(
+                desc=11, data_type=3, values=(7, 9)
+            )
+            dump_file = self._write_dump_file(data_path, "fifo_tensor.bin", content)
+            fifo_dump = dump_parser.FifoDumpBinFile(dump_file, "fifo", "1")
+            fifo_dump.parse()
+
+            core = fifo_dump.dump_core_contents[0]
+            self.assertIn(11, core.dump_tensor_map)
+            self.assertEqual(core.dump_tensor_map[11][0].dump_value, [7, 9])
+            self.assertEqual(fifo_dump.index_dtype_dt[11], "int32")
+        finally:
+            self._clean_out_dir(out_dir_name)
+
+    def test_fifo_dump_bin_file_parse_printf_tlv(self):
+        out_dir_name = "test_fifo_dump_bin_file_parse_printf_tlv"
+        data_path = self._make_out_dir(out_dir_name)
+        try:
+            content = self._build_fifo_block_info(core_id=2, length=256) + self._build_fifo_print_tlv(
+                fmt="print=%d\n", value=123
+            )
+            dump_file = self._write_dump_file(data_path, "fifo_printf.bin", content)
+            fifo_dump = dump_parser.FifoDumpBinFile(dump_file, "fifo", "2")
+            fifo_dump.parse()
+
+            core = fifo_dump.dump_core_contents[0]
+            self.assertEqual(len(core.print_list), 1)
+            self.assertEqual(core.print_list[0], "print=123\n")
+        finally:
+            self._clean_out_dir(out_dir_name)
+
+    def test_fifo_dump_bin_file_parse_assert_tlv(self):
+        out_dir_name = "test_fifo_dump_bin_file_parse_assert_tlv"
+        data_path = self._make_out_dir(out_dir_name)
+        try:
+            content = self._build_fifo_block_info(core_id=4, length=256) + self._build_fifo_print_tlv(
+                fmt="assert=%d\n", value=1, tag=dump_parser.DumpType.ASSERT_TYPE.value
+            )
+            dump_file = self._write_dump_file(data_path, "fifo_assert.bin", content)
+            fifo_dump = dump_parser.FifoDumpBinFile(dump_file, "fifo", "4")
+            fifo_dump.parse()
+
+            core = fifo_dump.dump_core_contents[0]
+            self.assertEqual(len(core.print_list), 1)
+            self.assertEqual(core.print_list[0], "assert=1\n")
+        finally:
+            self._clean_out_dir(out_dir_name)
 
 
     def test_data_converter_bf16(self):

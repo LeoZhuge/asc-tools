@@ -230,7 +230,6 @@ class FifoTimeStampInfo:
     @classmethod
     def get_format(cls):
         # value format of ringbuf TimeStampTlvInfo:
-        # descId(u32), blockIdx(u16), resv(u16), cycle(u64), pc(u64), entry(u64), resvMem0(u32), resvMem1(u32)
         return 'IHHQQQII'
 
     @classmethod
@@ -563,8 +562,6 @@ class FifoBlockInfo:
 
     @classmethod
     def get_format(cls):
-        # length(u32), coreId(u32), blockNum(u32), remainLen(u32),
-        # magic(u16), flag(u16), rsv(u32), dumpAddr(u64), resv[6](u32)
         return 'IIIIHHIQ6I'
 
     @classmethod
@@ -594,6 +591,7 @@ class FifoBlockInfo:
             f'remain_len={self.remain_len}, magic=0x{self.magic:04X}, flag={self.flag}, rsv={self.rsv}, '
             f'dump_addr=0x{self.dump_addr:X}, resv={self.resv})'
         )
+
 
 @dataclass
 class DumpCoreContent:
