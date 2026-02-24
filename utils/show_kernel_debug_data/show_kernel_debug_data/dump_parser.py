@@ -230,7 +230,6 @@ class FifoTimeStampInfo:
     @classmethod
     def get_format(cls):
         # value format of ringbuf TimeStampTlvInfo:
-        # descId(u32), blockIdx(u16), resv(u16), cycle(u64), pc(u64), entry(u64), resvMem0(u32), resvMem1(u32)
         return 'IHHQQQII'
 
     @classmethod
@@ -561,10 +560,15 @@ class FifoBlockInfo:
     dump_addr: int = 0
     resv: List[int] = field(default_factory=lambda: [0] * 6)
 
+    def __repr__(self):
+        return (
+            f'FifoBlockInfo(length={self.length}, core_id={self.core_id}, block_num={self.block_num}, '
+            f'remain_len={self.remain_len}, magic=0x{self.magic:04X}, flag={self.flag}, rsv={self.rsv}, '
+            f'dump_addr=0x{self.dump_addr:X}, resv={self.resv})'
+        )
+
     @classmethod
     def get_format(cls):
-        # length(u32), coreId(u32), blockNum(u32), remainLen(u32),
-        # magic(u16), flag(u16), rsv(u32), dumpAddr(u64), resv[6](u32)
         return 'IIIIHHIQ6I'
 
     @classmethod
@@ -588,12 +592,6 @@ class FifoBlockInfo:
     def is_valid(self):
         return self.magic == 0xAE86
 
-    def __repr__(self):
-        return (
-            f'FifoBlockInfo(length={self.length}, core_id={self.core_id}, block_num={self.block_num}, '
-            f'remain_len={self.remain_len}, magic=0x{self.magic:04X}, flag={self.flag}, rsv={self.rsv}, '
-            f'dump_addr=0x{self.dump_addr:X}, resv={self.resv})'
-        )
 
 @dataclass
 class DumpCoreContent:
@@ -604,30 +602,42 @@ class DumpCoreContent:
     index_dtype_dt = {}
     shape: List[int] = field(default_factory=list)
 
+    def _flow_name(self):
+        return 'legacy'
+
+    def _create_dump_tensor(self):
+        return DumpTensor()
+
+    def _create_print_struct(self):
+        return PrintStruct()
+
+    def _create_time_stamp_info(self):
+        return TimeStampInfo()
+
     def add_tlv_data(self, tlv):
         if tlv.tag == DumpType.TENSOR_TYPE.value:
-            dump_tensor = DumpTensor()
+            dump_tensor = self._create_dump_tensor()
             dump_tensor.parse_from(tlv)
             index = dump_tensor.dump_header.desc
             data_type = dump_tensor.dump_header.data_type
             if self.shape:
-                print(f'[shape-debug][legacy] bind shape {self.shape} to tensor index {index}')
+                print(f'[shape-debug][{self._flow_name()}] bind shape {self.shape} to tensor index {index}')
                 dump_tensor.dump_shape = self.shape.copy()
             self.shape.clear()
-            print(f'[shape-debug][legacy] clear cached shape, current={self.shape}')
+            print(f'[shape-debug][{self._flow_name()}] clear cached shape, current={self.shape}')
             self.index_dtype_dt[index] = dtype_to_data_type.get(data_type, '')
             self._add_dump_tensor(dump_tensor)
         elif tlv.tag == DumpType.SCALAR_TYPE.value or tlv.tag == DumpType.ASSERT_TYPE.value:
-            print_struct = PrintStruct()
+            print_struct = self._create_print_struct()
             print_struct.parse_from(tlv)
             self.print_list.append(print_struct.content)
         elif tlv.tag == DumpType.SHAPE_TYPE.value:
             shape_info = ShapeInfo()
             shape_info.parse_from(tlv)
             self.shape = shape_info.shape
-            print(f'[shape-debug][legacy] recv shape tlv dim={shape_info.dim}, shape={self.shape}')
+            print(f'[shape-debug][{self._flow_name()}] recv shape tlv dim={shape_info.dim}, shape={self.shape}')
         elif tlv.tag == DumpType.TIME_STAMP.value:
-            time_stamp_info = TimeStampInfo()
+            time_stamp_info = self._create_time_stamp_info()
             time_stamp_info.parse_from(tlv)
             self.time_stamp_list.append(time_stamp_info)
         elif tlv.tag == DumpType.META_TYPE.value:
@@ -644,59 +654,33 @@ class DumpCoreContent:
         DUMP_PARSER_LOG.debug(f'Tensor[{index}][{len(self.dump_tensor_map[index])}] = {dump_tensor}')
         self.dump_tensor_map[index].append(dump_tensor)
 
-
-@dataclass
-class FifoDumpCoreContent(DumpCoreContent):
-    def add_tlv_data(self, tlv):
-        if tlv.tag == DumpType.TENSOR_TYPE.value:
-            dump_tensor = FifoDumpTensor()
-            dump_tensor.parse_from(tlv)
-            index = dump_tensor.dump_header.desc
-            data_type = dump_tensor.dump_header.data_type
-            if self.shape:
-                print(f'[shape-debug][fifo] bind shape {self.shape} to tensor index {index}')
-                dump_tensor.dump_shape = self.shape.copy()
-            self.shape.clear()
-            print(f'[shape-debug][fifo] clear cached shape, current={self.shape}')
-            self.index_dtype_dt[index] = dtype_to_data_type.get(data_type, '')
-            self._add_dump_tensor(dump_tensor)
-        elif tlv.tag == DumpType.SCALAR_TYPE.value or tlv.tag == DumpType.ASSERT_TYPE.value:
-            print_struct = FifoPrintStruct()
-            print_struct.parse_from(tlv)
-            self.print_list.append(print_struct.content)
-        elif tlv.tag == DumpType.SHAPE_TYPE.value:
-            shape_info = ShapeInfo()
-            shape_info.parse_from(tlv)
-            self.shape = shape_info.shape
-            print(f'[shape-debug][fifo] recv shape tlv dim={shape_info.dim}, shape={self.shape}')
-        elif tlv.tag == DumpType.TIME_STAMP.value:
-            time_stamp_info = FifoTimeStampInfo()
-            time_stamp_info.parse_from(tlv)
-            self.time_stamp_list.append(time_stamp_info)
-        elif tlv.tag == DumpType.META_TYPE.value:
-            meta_info = MetaInfo()
-            meta_info.parse_from(tlv)
-            self.print_list.append(meta_info.content)
-        else:
-            DUMP_PARSER_LOG.error(f'Invalid dump Type: {tlv.tag}')
+    def _get_core_id(self):
+        if self.block_info is None:
+            return 'unknown'
+        if hasattr(self.block_info, 'core_id'):
+            return self.block_info.core_id
+        return self.block_info.block_id
 
     def _write_dump_tensor_by_loop(self, index, index_output_dir):
         loop_cnt = len(self.dump_tensor_map[index])
+        core_id = self._get_core_id()
         for loop in range(0, loop_cnt):
             dump_tensor = self.dump_tensor_map[index][loop]
-            dump_file_name = f'core_{self.block_info.core_id}_index_{index}_loop_{loop}.bin'
+            dump_file_name = f'core_{core_id}_index_{index}_loop_{loop}.bin'
             dump_file_path = os.path.join(index_output_dir, dump_file_name)
             self._write_dump_tensor_data(dump_tensor, dump_file_path)
 
-            parsed_dump_file_name = f'core_{self.block_info.core_id}_index_{index}_loop_{loop}.txt'
-            parsed_dump_file_path = os.path.join(
-                index_output_dir, parsed_dump_file_name)
+            parsed_dump_file_name = f'core_{core_id}_index_{index}_loop_{loop}.txt'
+            parsed_dump_file_path = os.path.join(index_output_dir, parsed_dump_file_name)
             self._write_dump_tensor_value(dump_tensor, parsed_dump_file_path)
 
     @staticmethod
     def _write_dump_tensor_data(dump_tensor, dump_data_path):
         with open(dump_data_path, 'wb+') as f:
             f.write(dump_tensor.dump_data)
+
+    def write_dump_tensor_data(self, dump_tensor, dump_data_path):
+        self._write_dump_tensor_data(dump_tensor, dump_data_path)
 
     @staticmethod
     def _write_dump_tensor_value(dump_tensor, dump_value_path):
@@ -709,19 +693,35 @@ class FifoDumpCoreContent(DumpCoreContent):
             for ele in dump_tensor.dump_shape:
                 total_ele_num = total_ele_num * ele
             print(f'[shape-debug][write] shape_total_elements={total_ele_num}')
-        if total_ele_num != 0 and \
-                total_ele_num == len(dump_tensor.dump_value):
+        if total_ele_num != 0:
+            value_len = len(dump_tensor.dump_value)
             print('[shape-debug][write] use shape-aware format')
-            shape = dump_tensor.dump_shape
+            if total_ele_num > value_len:
+                print(f'[shape-debug][write] shape/value mismatch: shape_total={total_ele_num}, '
+                      f'value_len={value_len}, fill_missing_with=-')
+                DUMP_PARSER_LOG.warning(
+                    f'tensor shape {dump_tensor.dump_shape} needs {total_ele_num} elements but only '
+                    f'{value_len} dumped, missing values will be shown as "-"')
+            elif total_ele_num < value_len:
+                print(f'[shape-debug][write] shape/value mismatch: shape_total={total_ele_num}, '
+                      f'value_len={value_len}, truncate_extra_values')
+                DUMP_PARSER_LOG.warning(
+                    f'tensor shape {dump_tensor.dump_shape} needs {total_ele_num} elements but '
+                    f'{value_len} dumped, extra dumped values will be ignored')
+
+            shape = dump_tensor.dump_shape.copy()
             write_content = "[" * len(shape)
-            for i in range(len(shape)-2, -1, -1):
+            for i in range(len(shape) - 2, -1, -1):
                 shape[i] *= shape[i + 1]
             for i in range(total_ele_num):
                 cnt = 0
                 for s in shape:
                     if (i + 1) % s == 0:
                         cnt += 1
-                write_content += str(dump_tensor.dump_value[i])
+                if i < value_len:
+                    write_content += str(dump_tensor.dump_value[i])
+                else:
+                    write_content += "-"
                 if cnt:
                     write_content += "]" * cnt
                     if i != total_ele_num - 1:
@@ -729,12 +729,6 @@ class FifoDumpCoreContent(DumpCoreContent):
                         write_content += "[" * cnt
                 elif i != total_ele_num - 1:
                     write_content += ","
-        if total_ele_num != 0 and \
-                total_ele_num != len(dump_tensor.dump_value):
-            print(f'[shape-debug][write] shape/value mismatch: shape_total={total_ele_num}, '
-                  f'value_len={len(dump_tensor.dump_value)}, fallback=flat')
-            DUMP_PARSER_LOG.warning(f'tensor shape {dump_tensor.dump_shape}'
-                'does not match with total length of {len(dump_tensor.dump_value)} will print data in default format.')
         if not write_content:
             line_count = 0
             for value in dump_tensor.dump_value:
@@ -745,6 +739,9 @@ class FifoDumpCoreContent(DumpCoreContent):
                     line_count = 0
         with open(dump_value_path, 'w+') as f:
             f.write(write_content)
+
+    def write_dump_tensor_value(self, dump_tensor, dump_value_path):
+        self._write_dump_tensor_value(dump_tensor, dump_value_path)
 
     def _write_dump_tensor_by_index(self, core_output_dir):
         for index in self.dump_tensor_map.keys():
@@ -757,7 +754,8 @@ class FifoDumpCoreContent(DumpCoreContent):
         import csv
         os.makedirs(core_output_dir, exist_ok=True)
         DUMP_PARSER_LOG.info(f'write time_stamp data to dir: {core_output_dir}')
-        dump_file_name = f'time_stamp_core_{self.block_info.core_id}.csv'
+        core_id = self._get_core_id()
+        dump_file_name = f'time_stamp_core_{core_id}.csv'
         parsed_dump_file_path = os.path.join(core_output_dir, dump_file_name)
         with open(parsed_dump_file_path, 'w', encoding='utf-8-sig', newline="") as f:
             csv_write = csv.writer(f)
@@ -770,11 +768,14 @@ class FifoDumpCoreContent(DumpCoreContent):
                                     )
                 last_cycle = int(time_stamp.sys_cycle)
 
+    def write_time_stamp(self, core_output_dir):
+        self._write_time_stamp(core_output_dir)
+
     def write_to_dir(self, output_dir):
-        core_output_dir = os.path.join(
-            output_dir, str(self.block_info.core_id))
+        core_id = self._get_core_id()
+        core_output_dir = os.path.join(output_dir, str(core_id))
         os.makedirs(core_output_dir, exist_ok=True)
-        DUMP_PARSER_LOG.info(f'write core {self.block_info.core_id} dump data to dir: {core_output_dir}')
+        DUMP_PARSER_LOG.info(f'write core {core_id} dump data to dir: {core_output_dir}')
         if self.dump_tensor_map:
             self._write_dump_tensor_by_index(core_output_dir)
         if self.time_stamp_list:
@@ -782,12 +783,28 @@ class FifoDumpCoreContent(DumpCoreContent):
 
     def show_print(self):
         if len(self.print_list) > 0:
-            print(f"================ block.{self.block_info.core_id} begin ==============")
+            core_id = self._get_core_id()
+            print(f"================ block.{core_id} begin ==============")
             print(''.join(self.print_list), end='', flush=True)
-            print(f"================ block.{self.block_info.core_id} end ================")
-            DUMP_PARSER_LOG.info(f"================ block.{self.block_info.core_id} begin ==============")
+            print(f"================ block.{core_id} end ================")
+            DUMP_PARSER_LOG.info(f"================ block.{core_id} begin ==============")
             DUMP_PARSER_LOG.info(''.join(self.print_list))
-            DUMP_PARSER_LOG.info(f"================ block.{self.block_info.core_id} end ================")
+            DUMP_PARSER_LOG.info(f"================ block.{core_id} end ================")
+
+
+@dataclass
+class FifoDumpCoreContent(DumpCoreContent):
+    def _flow_name(self):
+        return 'fifo'
+
+    def _create_dump_tensor(self):
+        return FifoDumpTensor()
+
+    def _create_print_struct(self):
+        return FifoPrintStruct()
+
+    def _create_time_stamp_info(self):
+        return FifoTimeStampInfo()
 
 
 class DumpType(Enum):
@@ -970,6 +987,12 @@ class FifoDumpBinFile:
                     self.index_dtype_dt.update(core_content.index_dtype_dt)
         self.dump_core_contents.append(core_content)
 
+    @staticmethod
+    def _iter_core_tensors(core_content):
+        for index, tensors in core_content.dump_tensor_map.items():
+            for loop, dump_tensor in enumerate(tensors):
+                yield index, loop, dump_tensor
+
     def write_result(self, output_dir):
         if len(self.dump_core_contents) == 0:
             DUMP_PARSER_LOG.debug('no dump data, exit...')
@@ -983,19 +1006,15 @@ class FifoDumpBinFile:
         print(f'write dump workspace result: {parse_output_dir}')
         os.makedirs(parse_output_dir, exist_ok=True)
         for core_content in self.dump_core_contents:
-            if core_content.dump_tensor_map:
-                for index in core_content.dump_tensor_map.keys():
-                    loop_cnt = len(core_content.dump_tensor_map[index])
-                    for loop in range(0, loop_cnt):
-                        dump_tensor = core_content.dump_tensor_map[index][loop]
-                        name_prefix = f'asc_kernel_data_{self.core_type}_{self.core_id}_index_{index}_loop_{loop}'
-                        dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.bin')
-                        core_content._write_dump_tensor_data(dump_tensor, dump_file_path)
+            for index, loop, dump_tensor in self._iter_core_tensors(core_content):
+                name_prefix = f'asc_kernel_data_{self.core_type}_{self.core_id}_index_{index}_loop_{loop}'
+                dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.bin')
+                core_content.write_dump_tensor_data(dump_tensor, dump_file_path)
 
-                        parsed_dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.txt')
-                        core_content._write_dump_tensor_value(dump_tensor, parsed_dump_file_path)
+                parsed_dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.txt')
+                core_content.write_dump_tensor_value(dump_tensor, parsed_dump_file_path)
             if core_content.time_stamp_list:
-                core_content._write_time_stamp(parse_output_dir)
+                core_content.write_time_stamp(parse_output_dir)
         return parse_output_dir
 
     def write_index_dtype(self, output_dir):
@@ -1011,20 +1030,36 @@ class FifoDumpBinFile:
             core_content.show_print()
 
 
-def parse_dump_bin(bin_file_path, output_path):
-    dump_bin = os.path.abspath(bin_file_path)
-    output_dir = os.path.abspath(output_path)
+def _make_parser_output_dir(output_path):
     from datetime import datetime, timezone
+    output_dir = os.path.abspath(output_path)
     cur_time_str = datetime.now(tz=timezone.utc).strftime('%Y%m%d%H%M%S%f')
     output_dir = os.path.join(output_dir, f"PARSER_{cur_time_str}")
     os.makedirs(output_dir, exist_ok=True)
+    return output_dir
+
+
+def _read_block_magic_and_core_id(dump_bin):
+    raw_magic32 = None
+    fifo_core_id = None
+    with open(dump_bin, 'rb') as bin_file:
+        header = bin_file.read(FifoBlockInfo.get_size())
+        if len(header) >= 20:
+            raw_magic32 = struct.unpack('I', header[16:20])[0]
+            unpacked = struct.unpack(FifoBlockInfo.get_format(), header)
+            fifo_core_id = unpacked[1]
+    return raw_magic32, fifo_core_id
+
+
+def parse_dump_bin(bin_file_path, output_path):
+    dump_bin = os.path.abspath(bin_file_path)
+    output_dir = _make_parser_output_dir(output_path)
     print(f'parse dump bin: {dump_bin}')
     print(f'output dir: {output_dir}')
     DUMP_PARSER_LOG.set_log_file(os.path.join(output_dir, "parser.log"))
     DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
     try:
-        basename = os.path.basename(dump_bin)
-        name_no_ext, ext = os.path.splitext(basename)
+        name_no_ext, ext = os.path.splitext(os.path.basename(dump_bin))
         parts = name_no_ext.split('_')
         is_asc_kernel_data = (
             ext == '.bin'
@@ -1033,20 +1068,11 @@ def parse_dump_bin(bin_file_path, output_path):
             and parts[1] == 'kernel'
             and parts[2] == 'data'
         )
-        raw_magic32 = None
-        fifo_core_id = None
-        with open(dump_bin, 'rb') as bin_file:
-            header = bin_file.read(FifoBlockInfo.get_size())
-            if len(header) >= 20:
-                raw_magic32 = struct.unpack('I', header[16:20])[0]
-                unpacked = struct.unpack(FifoBlockInfo.get_format(), header)
-                fifo_core_id = unpacked[1]
+        raw_magic32, fifo_core_id = _read_block_magic_and_core_id(dump_bin)
         if raw_magic32 is not None:
             print(f'block magic32: 0x{raw_magic32:08X}')
-        is_fifo_magic = (raw_magic32 is not None and (raw_magic32 & 0xFFFF) == 0xAE86)
-        is_legacy_magic = (raw_magic32 == 0x5aa5bccd)
 
-        if is_fifo_magic:
+        if raw_magic32 is not None and (raw_magic32 & 0xFFFF) == 0xAE86:
             print('select flow: FIFO')
             if is_asc_kernel_data:
                 core_type = parts[3]
@@ -1054,20 +1080,17 @@ def parse_dump_bin(bin_file_path, output_path):
             else:
                 core_type = 'fifo'
                 core_id = str(fifo_core_id) if fifo_core_id is not None else 'unknown'
-            fifo_dump = FifoDumpBinFile(dump_bin, core_type, core_id)
-            fifo_dump.parse()
-            fifo_dump.write_result(output_dir)
-            fifo_dump.write_index_dtype(output_dir)
-            fifo_dump.show_print()
-        elif is_legacy_magic or raw_magic32 is None:
+            dump_file = FifoDumpBinFile(dump_bin, core_type, core_id)
+        elif raw_magic32 is None or raw_magic32 == 0x5aa5bccd:
             print('select flow: LEGACY')
             dump_file = DumpBinFile(dump_bin)
-            dump_file.parse()
-            dump_file.write_result(output_dir)
-            dump_file.write_index_dtype(output_dir)
-            dump_file.show_print()
         else:
             raise RuntimeError(f'unknown block magic: 0x{raw_magic32:08X}')
+
+        dump_file.parse()
+        dump_file.write_result(output_dir)
+        dump_file.write_index_dtype(output_dir)
+        dump_file.show_print()
     except Exception:
         print(f"parse dump workspace bin occur exception.")
         import traceback
