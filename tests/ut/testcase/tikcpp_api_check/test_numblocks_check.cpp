@@ -35,6 +35,8 @@ TEST_F(TestNumBlocksForFftsCheckSuite, NumBlocksForFftsCheck)
 
 TEST_F(TestNumBlocksForFftsCheckSuite, NumBlocksForFftsCheckDeathTest)
 {
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
     EXPECT_DEATH({AscendC::CheckNumBlocksForFfts(32);}, "The input numBlocks 32 exceed max core num of ascend910B1!");
     EXPECT_DEATH({AscendC::CheckBlockdimForFfts(32);}, "The input numBlocks 32 exceed max core num of ascend910B1!");
+#endif
 }
