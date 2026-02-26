@@ -36,6 +36,7 @@ TEST_F(TestNumBlocksForFftsCheckSuite, NumBlocksForFftsCheck)
 TEST_F(TestNumBlocksForFftsCheckSuite, NumBlocksForFftsCheckDeathTest)
 {
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
+    g_kernelMode = KernelMode::MIX_MODE;
     EXPECT_DEATH({AscendC::CheckNumBlocksForFfts(32);}, "");
     EXPECT_DEATH({AscendC::CheckBlockdimForFfts(32);}, "");
 #endif
