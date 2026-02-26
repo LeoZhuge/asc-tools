@@ -385,8 +385,6 @@ class PrintStruct:
         self._read_args(tlv.value, args_start, args_end)    # args
 
         self.fmt = self.fmt.replace('%p', '0x%x')    # python not support %p
-        print("fmt raw:", repr(self.fmt))
-        print("args:", self.args)
         self.content = self.fmt % tuple(self.args)
 
     def _read_fmt(self, buffer):
@@ -507,8 +505,6 @@ class FifoPrintStruct(PrintStruct):
         self._read_args(fifo_buffer, args_start, args_end)    # args
 
         self.fmt = self.fmt.replace('%p', '0x%x')    # python not support %p
-        print("fmt raw:", repr(self.fmt))
-        print("args:", self.args)
         self.content = self.fmt % tuple(self.args)
 
 
@@ -611,25 +607,17 @@ class DumpCoreContent:
     def _write_dump_tensor_value(dump_tensor, dump_value_path):
         write_content = ""
         total_ele_num = 0
-        print(f'[shape-debug][write] path={dump_value_path}, shape={dump_tensor.dump_shape}, '
-              f'value_len={len(dump_tensor.dump_value)}')
         if dump_tensor.dump_shape:
             total_ele_num = 1
             for ele in dump_tensor.dump_shape:
                 total_ele_num = total_ele_num * ele
-            print(f'[shape-debug][write] shape_total_elements={total_ele_num}')
         if total_ele_num != 0:
             value_len = len(dump_tensor.dump_value)
-            print('[shape-debug][write] use shape-aware format')
             if total_ele_num > value_len:
-                print(f'[shape-debug][write] shape/value mismatch: shape_total={total_ele_num}, '
-                      f'value_len={value_len}, fill_missing_with=-')
                 DUMP_PARSER_LOG.warning(
                     f'tensor shape {dump_tensor.dump_shape} needs {total_ele_num} elements but only '
                     f'{value_len} dumped, missing values will be shown as "-"')
             elif total_ele_num < value_len:
-                print(f'[shape-debug][write] shape/value mismatch: shape_total={total_ele_num}, '
-                      f'value_len={value_len}, truncate_extra_values')
                 DUMP_PARSER_LOG.warning(
                     f'tensor shape {dump_tensor.dump_shape} needs {total_ele_num} elements but '
                     f'{value_len} dumped, extra dumped values will be ignored')
@@ -688,10 +676,8 @@ class DumpCoreContent:
             index = dump_tensor.dump_header.desc
             data_type = dump_tensor.dump_header.data_type
             if self.shape:
-                print(f'[shape-debug][{self._flow_name()}] bind shape {self.shape} to tensor index {index}')
                 dump_tensor.dump_shape = self.shape.copy()
             self.shape.clear()
-            print(f'[shape-debug][{self._flow_name()}] clear cached shape, current={self.shape}')
             self.index_dtype_dt[index] = dtype_to_data_type.get(data_type, '')
             self._add_dump_tensor(dump_tensor)
         elif tlv.tag == DumpType.SCALAR_TYPE.value or tlv.tag == DumpType.ASSERT_TYPE.value:
@@ -702,7 +688,6 @@ class DumpCoreContent:
             shape_info = ShapeInfo()
             shape_info.parse_from(tlv)
             self.shape = shape_info.shape
-            print(f'[shape-debug][{self._flow_name()}] recv shape tlv dim={shape_info.dim}, shape={self.shape}')
         elif tlv.tag == DumpType.TIME_STAMP.value:
             time_stamp_info = self._create_time_stamp_info()
             time_stamp_info.parse_from(tlv)
@@ -854,7 +839,6 @@ class DumpBinFile:
 
     def parse(self):
         file_size = os.path.getsize(self.dump_bin)
-        print(f'legacy parse: file_size={file_size}')
         with open(self.dump_bin, 'rb') as bin_file:
             self.get_dump_core_contents(bin_file, file_size)
 
@@ -916,7 +900,6 @@ class DumpBinFile:
             import shutil
             shutil.rmtree(parse_output_dir)
         DUMP_PARSER_LOG.info(f'write dump workspace result: {parse_output_dir}')
-        print(f'write dump workspace result: {parse_output_dir}')
         os.makedirs(parse_output_dir, exist_ok=True)
         for core_content in self.dump_core_contents:
             core_content.write_to_dir(parse_output_dir)
@@ -971,7 +954,6 @@ class FifoDumpBinFile:
             if not block_info.is_valid():
                 raise RuntimeError('FifoDumpBinFile: invalid BlockInfo magic')
             core_content.block_info = block_info
-            print(f'fifo block info: {block_info}')
             while True:
                 tl_head = bin_file.read(TLV.get_tl_size())
                 if not tl_head:
@@ -1007,7 +989,6 @@ class FifoDumpBinFile:
             import shutil
             shutil.rmtree(parse_output_dir)
         DUMP_PARSER_LOG.info(f'write dump workspace result: {parse_output_dir}')
-        print(f'write dump workspace result: {parse_output_dir}')
         os.makedirs(parse_output_dir, exist_ok=True)
         for core_content in self.dump_core_contents:
             for index, loop, dump_tensor in self._iter_core_tensors(core_content):
@@ -1055,13 +1036,24 @@ def _read_block_magic_and_core_id(dump_bin):
     return raw_magic32, fifo_core_id
 
 
-def parse_dump_bin(bin_file_path, output_path):
+def _collect_bin_files(input_path):
+    input_path = os.path.abspath(input_path)
+    if os.path.isfile(input_path):
+        return [input_path]
+    if os.path.isdir(input_path):
+        search_re = os.path.join(input_path, '**', '*.bin')
+        return sorted([bin_file for bin_file in glob.glob(search_re, recursive=True) if os.path.isfile(bin_file)])
+    return []
+
+
+def parse_dump_bin(bin_file_path, output_path, parse_output_dir=None, init_logger=True):
     dump_bin = os.path.abspath(bin_file_path)
-    output_dir = _make_parser_output_dir(output_path)
-    print(f'parse dump bin: {dump_bin}')
-    print(f'output dir: {output_dir}')
-    DUMP_PARSER_LOG.set_log_file(os.path.join(output_dir, "parser.log"))
-    DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
+    output_dir = parse_output_dir if parse_output_dir else _make_parser_output_dir(output_path)
+    output_dir = os.path.abspath(output_dir)
+    os.makedirs(output_dir, exist_ok=True)
+    if init_logger:
+        DUMP_PARSER_LOG.set_log_file(os.path.join(output_dir, "parser.log"))
+        DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
     try:
         name_no_ext, ext = os.path.splitext(os.path.basename(dump_bin))
         parts = name_no_ext.split('_')
@@ -1073,11 +1065,8 @@ def parse_dump_bin(bin_file_path, output_path):
             and parts[2] == 'data'
         )
         raw_magic32, fifo_core_id = _read_block_magic_and_core_id(dump_bin)
-        if raw_magic32 is not None:
-            print(f'block magic32: 0x{raw_magic32:08X}')
 
         if raw_magic32 is not None and (raw_magic32 & 0xFFFF) == 0xAE86:
-            print('select flow: FIFO')
             if is_asc_kernel_data:
                 core_type = parts[3]
                 core_id = parts[4]
@@ -1086,7 +1075,6 @@ def parse_dump_bin(bin_file_path, output_path):
                 core_id = str(fifo_core_id) if fifo_core_id is not None else 'unknown'
             dump_file = FifoDumpBinFile(dump_bin, core_type, core_id)
         elif raw_magic32 is None or raw_magic32 == 0x5aa5bccd:
-            print('select flow: LEGACY')
             dump_file = DumpBinFile(dump_bin)
         else:
             raise RuntimeError(f'unknown block magic: 0x{raw_magic32:08X}')
@@ -1107,7 +1095,7 @@ def execute_parse():
     bin_file_path = ''
     output_path = os.getcwd()
     help_info = "show_kernel_debug_data is a tool that parses dump binary data from AscendC debug API.\n"\
-            "It takes two inputs:\n   First mandatory param is binary file\n"\
+            "It takes two inputs:\n   First mandatory param is binary file or directory\n"\
             "   Second optional param is output path that stores result file," \
             " by default saving path is current directory.\n"\
             "   ex: show_kernel_debug_data ./dump.bin ./output_dir"
@@ -1121,9 +1109,24 @@ def execute_parse():
     else:
         print(help_info)
         raise RuntimeError("parameters invalid, please check tool introduction.")
-    if not bin_file_path or not os.path.isfile(bin_file_path) or not os.path.exists(bin_file_path):
+    if not bin_file_path or not os.path.exists(bin_file_path):
         raise RuntimeError(f'({bin_file_path}) file does not exist or permission denied!!!')
 
     if not output_path or not os.path.isdir(output_path) or not os.path.exists(output_path):
         raise RuntimeError(f'({output_path}) directory does not exist or permission denied!!!')
-    parse_dump_bin(bin_file_path, output_path)
+
+    if not os.path.isfile(bin_file_path) and not os.path.isdir(bin_file_path):
+        raise RuntimeError(f'({bin_file_path}) is neither a file nor a directory!!!')
+
+    dump_bins = _collect_bin_files(bin_file_path)
+    if not dump_bins:
+        raise RuntimeError(f'({bin_file_path}) does not contain any .bin file!!!')
+
+    if os.path.isdir(bin_file_path):
+        parser_output_dir = _make_parser_output_dir(output_path)
+        DUMP_PARSER_LOG.set_log_file(os.path.join(parser_output_dir, "parser.log"))
+        DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
+        for dump_bin in dump_bins:
+            parse_dump_bin(dump_bin, output_path, parse_output_dir=parser_output_dir, init_logger=False)
+    else:
+        parse_dump_bin(dump_bins[0], output_path)
