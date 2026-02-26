@@ -33,17 +33,8 @@ TEST_F(TestNumBlocksForFftsCheckSuite, NumBlocksForFftsCheck)
     EXPECT_NO_THROW(AscendC::CheckNumBlocksForFfts(24));
 }
 
-TEST_F(TestNumBlocksForFftsCheckSuite, BlockdimForFftsCheckValid)
+TEST_F(TestNumBlocksForFftsCheckSuite, BlockdimForFftsCheckDeathTest)
 {
-    EXPECT_EXIT(
-        AscendC::CheckBlockdimForFfts(32),
-        testing::ExitedWithCode(1),
-        ""
-    );
-
-    EXPECT_EXIT(
-        AscendC::CheckNumBlocksForFfts(32),
-        testing::ExitedWithCode(1),
-        ""
-    );   
+    EXPECT_DEATH({AscendC::CheckNumBlocksForFfts(32);}, "Error: exceed max core num.");
+    EXPECT_DEATH({AscendC::CheckBlockdimForFfts(32);}, "Error: exceed max core num.");
 }
