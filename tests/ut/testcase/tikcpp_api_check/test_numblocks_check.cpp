@@ -34,7 +34,10 @@ protected:
 
 TEST_F(TestNumBlocksForFftsCheckSuite, NumBlocksForFftsCheck)
 {
-    g_kernelMode == KernelMode::MIX_MODE;
     EXPECT_NO_THROW(AscendC::CheckBlockdimForFfts(24));
     EXPECT_NO_THROW(AscendC::CheckNumBlocksForFfts(24));
+
+    g_kernelMode == KernelMode::MIX_MODE;
+    EXPECT_DEATH(AscendC::CheckBlockdimForFfts(32));
+    EXPECT_DEATH(AscendC::CheckNumBlocksForFfts(32));
 }
