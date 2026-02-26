@@ -22,11 +22,6 @@ protected:
     void SetUp() {}
     void TearDown()
     {
-        block_idx = 0;
-        block_num = 8;
-        g_coreType = 0;
-        g_taskRation = 2;
-        sub_block_idx = 0;
         g_kernelMode = KernelMode::MIX_MODE;
         GlobalMockObject::verify();
     }
@@ -36,8 +31,19 @@ TEST_F(TestNumBlocksForFftsCheckSuite, NumBlocksForFftsCheck)
 {
     EXPECT_NO_THROW(AscendC::CheckBlockdimForFfts(24));
     EXPECT_NO_THROW(AscendC::CheckNumBlocksForFfts(24));
+}
 
-    g_kernelMode = KernelMode::MIX_MODE;
-    AscendC::CheckBlockdimForFfts(32);
-    AscendC::CheckNumBlocksForFfts(32);
+TEST_F(TestNumBlocksForFftsCheckSuite, BlockdimForFftsCheckValid)
+{
+    EXPECT_EXIT(
+        AscendC::CheckBlockdimForFfts(32),
+        testing::ExitedWithCode(1),
+        ""
+    );
+
+    EXPECT_EXIT(
+        AscendC::CheckNumBlocksForFfts(32),
+        testing::ExitedWithCode(1),
+        ""
+    );   
 }
