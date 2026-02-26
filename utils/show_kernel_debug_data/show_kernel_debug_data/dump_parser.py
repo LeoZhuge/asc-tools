@@ -1055,13 +1055,26 @@ def _read_block_magic_and_core_id(dump_bin):
     return raw_magic32, fifo_core_id
 
 
-def parse_dump_bin(bin_file_path, output_path):
+def _collect_bin_files(input_path):
+    input_path = os.path.abspath(input_path)
+    if os.path.isfile(input_path):
+        return [input_path]
+    if os.path.isdir(input_path):
+        search_re = os.path.join(input_path, '**', '*.bin')
+        return sorted([bin_file for bin_file in glob.glob(search_re, recursive=True) if os.path.isfile(bin_file)])
+    return []
+
+
+def parse_dump_bin(bin_file_path, output_path, parse_output_dir=None, init_logger=True):
     dump_bin = os.path.abspath(bin_file_path)
-    output_dir = _make_parser_output_dir(output_path)
+    output_dir = parse_output_dir if parse_output_dir else _make_parser_output_dir(output_path)
+    output_dir = os.path.abspath(output_dir)
+    os.makedirs(output_dir, exist_ok=True)
     print(f'parse dump bin: {dump_bin}')
     print(f'output dir: {output_dir}')
-    DUMP_PARSER_LOG.set_log_file(os.path.join(output_dir, "parser.log"))
-    DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
+    if init_logger:
+        DUMP_PARSER_LOG.set_log_file(os.path.join(output_dir, "parser.log"))
+        DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
     try:
         name_no_ext, ext = os.path.splitext(os.path.basename(dump_bin))
         parts = name_no_ext.split('_')
@@ -1107,7 +1120,7 @@ def execute_parse():
     bin_file_path = ''
     output_path = os.getcwd()
     help_info = "show_kernel_debug_data is a tool that parses dump binary data from AscendC debug API.\n"\
-            "It takes two inputs:\n   First mandatory param is binary file\n"\
+            "It takes two inputs:\n   First mandatory param is binary file or directory\n"\
             "   Second optional param is output path that stores result file," \
             " by default saving path is current directory.\n"\
             "   ex: show_kernel_debug_data ./dump.bin ./output_dir"
@@ -1121,9 +1134,27 @@ def execute_parse():
     else:
         print(help_info)
         raise RuntimeError("parameters invalid, please check tool introduction.")
-    if not bin_file_path or not os.path.isfile(bin_file_path) or not os.path.exists(bin_file_path):
+    if not bin_file_path or not os.path.exists(bin_file_path):
         raise RuntimeError(f'({bin_file_path}) file does not exist or permission denied!!!')
 
     if not output_path or not os.path.isdir(output_path) or not os.path.exists(output_path):
         raise RuntimeError(f'({output_path}) directory does not exist or permission denied!!!')
-    parse_dump_bin(bin_file_path, output_path)
+
+    if not os.path.isfile(bin_file_path) and not os.path.isdir(bin_file_path):
+        raise RuntimeError(f'({bin_file_path}) is neither a file nor a directory!!!')
+
+    dump_bins = _collect_bin_files(bin_file_path)
+    if not dump_bins:
+        raise RuntimeError(f'({bin_file_path}) does not contain any .bin file!!!')
+
+    if os.path.isdir(bin_file_path):
+        parser_output_dir = _make_parser_output_dir(output_path)
+        DUMP_PARSER_LOG.set_log_file(os.path.join(parser_output_dir, "parser.log"))
+        DUMP_PARSER_LOG.set_log_level(os.environ.get('ASCEND_GLOBAL_LOG_LEVEL', '3'))
+        if len(dump_bins) > 1:
+            print(f'directory mode: find {len(dump_bins)} bin files')
+        print(f'directory mode output dir: {parser_output_dir}')
+        for dump_bin in dump_bins:
+            parse_dump_bin(dump_bin, output_path, parse_output_dir=parser_output_dir, init_logger=False)
+    else:
+        parse_dump_bin(dump_bins[0], output_path)

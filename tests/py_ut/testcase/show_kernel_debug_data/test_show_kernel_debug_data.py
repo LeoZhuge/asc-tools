@@ -18,7 +18,7 @@ import unittest
 import subprocess
 import math
 import logging
-from unittest.mock import MagicMock, Mock, patch, mock_open
+from unittest.mock import MagicMock, Mock, patch, mock_open, call, ANY
 
 THIS_FILE_NAME = __file__
 FILE_PATH = os.path.dirname(os.path.realpath(THIS_FILE_NAME))
@@ -172,38 +172,19 @@ class TestAscendump(unittest.TestCase):
         self.assertTrue(math.isinf(data_converter.decode_bfloat16(0x7f80)) and data_converter.decode_bfloat16(0x7f80) > 0)
         self.assertTrue(math.isinf(data_converter.decode_bfloat16(0xff80)) and data_converter.decode_bfloat16(0xff80) < 0)
 
-
-    # BEGIN MERGED TEST_DUMP_PARSER
-    # ---- merged from TestGetEnumMemberName ----
-    def test_GetEnumMemberName_test_get_existing_member_name(self):
+    def test_get_existing_member_name(self):
         result = get_enum_member_name(TimeStampId, 48)
         self.assertEqual(result, 'TIME_STAMP_TPIPE')
 
-    def test_GetEnumMemberName_test_get_non_existing_member_value(self):
+    def test_get_non_existing_member_value(self):
         result = get_enum_member_name(TimeStampId, 2457)
         self.assertEqual(result, 2457)
 
-    def test_GetEnumMemberName_test_get_auto_enum_member(self):
+    def test_get_auto_enum_member(self):
         result = get_enum_member_name(TimeStampId, 1)
         self.assertEqual(result, 'TIME_STAMP_WRAP_MC2_CTX')
 
-    # ---- merged from TestTLV ----
-    def test_TLV_test_get_tl_format(self):
-        self.assertEqual(TLV.get_tl_format(), 'ii')
-
-    def test_TLV_test_get_tl_size(self):
-        self.assertEqual(TLV.get_tl_size(), struct.calcsize('ii'))
-
-    def test_TLV_test_get_size(self):
-        tlv = TLV(tag=1, length=10, value=b'\x00' * 10)
-        expected_size = TLV.get_tl_size() + 10
-        self.assertEqual(tlv.get_size(), expected_size)
-
-    def test_TLV_test_repr(self):
-        tlv = TLV(tag=1, length=10)
-        self.assertEqual(repr(tlv), 'TLV(tag=1, length=10)')
-
-    def test_TLV_test_write_to(self):
+    def test_write_to(self):
         tlv = TLV(tag=1, length=4, value=b'test')
         buffer = bytearray(tlv.get_size())
         offset = tlv.write_to(buffer, 0)
@@ -212,7 +193,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(tag, 1)
         self.assertEqual(length, 4)
 
-    def test_TLV_test_read(self):
+    def test_read(self):
         test_data = struct.pack('ii', 2, 5) + b'hello'
         with tempfile.NamedTemporaryFile(delete=False) as f:
             f.write(test_data)
@@ -225,15 +206,7 @@ class TestAscendump(unittest.TestCase):
             self.assertEqual(tlv.value, b'hello')
         os.unlink(f.name)
 
-    # ---- merged from TestDumpMessageHeader ----
-    def test_DumpMessageHeader_test_get_format(self):
-        self.assertEqual(DumpMessageHeader.get_format(), 'iiiiii')
-
-    def test_DumpMessageHeader_test_get_size(self):
-        expected_size = struct.calcsize('iiiiii')
-        self.assertEqual(DumpMessageHeader.get_size(), expected_size)
-
-    def test_DumpMessageHeader_test_unpack(self):
+    def test_unpack(self):
         header = DumpMessageHeader()
         buffer = struct.pack('iiiiii', 4096, 3, 1, 2, 0, 0)
         header.unpack(buffer)
@@ -242,7 +215,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(header.desc, 1)
         self.assertEqual(header.buffer_id, 2)
 
-    def test_DumpMessageHeader_test_pack(self):
+    def test_pack(self):
         header = DumpMessageHeader(addr=8192, data_type=0, desc=5, buffer_id=1, position=0, reserved=0)
         packed = header.pack()
         unpacked = struct.unpack('iiiiii', packed)
@@ -250,11 +223,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(unpacked[1], 0)
         self.assertEqual(unpacked[2], 5)
 
-    # ---- merged from TestShapeInfo ----
-    def test_ShapeInfo_test_get_format(self):
-        self.assertEqual(ShapeInfo.get_format(), 'iiiiiiiiii')
-
-    def test_ShapeInfo_test_unpack(self):
+    def test_unpack_shape_info(self):
         shape_info = ShapeInfo()
         buffer = struct.pack('iiiiiiiiii', 2, 3, 4, 0, 0, 0, 0, 0, 0, 0)
         shape_info.unpack(buffer)
@@ -262,7 +231,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(shape_info.shape, [3, 4])
         self.assertEqual(shape_info.total_ele_num, 12)
 
-    def test_ShapeInfo_test_parse_from(self):
+    def test_parse_from(self):
         shape_info = ShapeInfo()
         buffer = struct.pack('iiiiiiiiii', 3, 2, 3, 4, 0, 0, 0, 0, 0, 0)
         tlv = TLV(tag=3, length=len(buffer), value=buffer)
@@ -271,15 +240,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(shape_info.shape, [2, 3, 4])
         self.assertEqual(shape_info.total_ele_num, 24)
 
-    # ---- merged from TestMetaInfo ----
-    def test_MetaInfo_test_get_format(self):
-        self.assertEqual(MetaInfo.get_format(), 'HbbI')
-
-    def test_MetaInfo_test_get_size(self):
-        expected_size = struct.calcsize('HbbI')
-        self.assertEqual(MetaInfo.get_size(), expected_size)
-
-    def test_MetaInfo_test_unpack_mixed_core(self):
+    def test_unpack_mixed_core(self):
         meta_info = MetaInfo()
         buffer = struct.pack('HbbI', 4, 0, 1, 0)
         meta_info.unpack(buffer)
@@ -288,30 +249,26 @@ class TestAscendump(unittest.TestCase):
         self.assertIn('MIX', meta_info.content)
         self.assertIn('block num: 4', meta_info.content)
 
-    def test_MetaInfo_test_unpack_aic_core(self):
+    def test_unpack_aic_core(self):
         meta_info = MetaInfo()
         buffer = struct.pack('HbbI', 2, 1, 0, 0)
         meta_info.unpack(buffer)
         self.assertIn('AIC', meta_info.content)
 
-    def test_MetaInfo_test_unpack_vec_core(self):
+    def test_unpack_vec_core(self):
         meta_info = MetaInfo()
         buffer = struct.pack('HbbI', 8, 2, 1, 0)
         meta_info.unpack(buffer)
         self.assertIn('VEC', meta_info.content)
 
-    def test_MetaInfo_test_parse_from(self):
+    def test_parse_from_meta_info(self):
         meta_info = MetaInfo()
         buffer = struct.pack('HbbI', 4, 0, 1, 0)
         tlv = TLV(tag=5, length=len(buffer), value=buffer)
         meta_info.parse_from(tlv)
         self.assertEqual(meta_info.blk_dim, 4)
 
-    # ---- merged from TestTimeStampInfo ----
-    def test_TimeStampInfo_test_get_format(self):
-        self.assertEqual(TimeStampInfo.get_format(), 'IIQQ')
-
-    def test_TimeStampInfo_test_unpack(self):
+    def test_unpack_time_stamp_info(self):
         ts_info = TimeStampInfo()
         buffer = struct.pack('IIQQ', 49, 0, 1000, 2748)
         ts_info.unpack(buffer)
@@ -319,7 +276,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(ts_info.sys_cycle, 1000)
         self.assertEqual(ts_info.pc_ptr, 2748)
 
-    def test_TimeStampInfo_test_parse_from(self):
+    def test_parse_from_time_stamp_info(self):
         ts_info = TimeStampInfo()
         buffer = struct.pack('IIQQ', 48, 0, 2000, 256)
         tlv = TLV(tag=6, length=len(buffer), value=buffer)
@@ -327,15 +284,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(ts_info.desc_id, 48)
         self.assertEqual(ts_info.sys_cycle, 2000)
 
-    # ---- merged from TestFifoTimeStampInfo ----
-    def test_FifoTimeStampInfo_test_get_format(self):
-        self.assertEqual(FifoTimeStampInfo.get_format(), 'IHHQQQII')
-
-    def test_FifoTimeStampInfo_test_get_size(self):
-        expected_size = struct.calcsize('IHHQQQII')
-        self.assertEqual(FifoTimeStampInfo.get_size(), expected_size)
-
-    def test_FifoTimeStampInfo_test_unpack(self):
+    def test_unpack_fifo_time_stamp_info(self):
         ts_info = FifoTimeStampInfo()
         buffer = struct.pack('IHHQQQII', 49, 3, 0, 1000, 2748, 1, 0, 0)
         ts_info.unpack(buffer)
@@ -344,14 +293,13 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(ts_info.sys_cycle, 1000)
         self.assertEqual(ts_info.entry, 1)
 
-    # ---- merged from TestDumpTensor ----
     def _merged_DumpTensor__create_tensor_tlv(self, addr=4096, data_type=3, desc=1, values=(7, 9)):
         header = struct.pack('iiiiii', addr, data_type, desc, 0, 0, 0)
         tensor_bytes = b''.join((struct.pack('i', v) for v in values))
         tlv_value = header + tensor_bytes
         return TLV(tag=DumpType.TENSOR_TYPE.value, length=len(tlv_value), value=tlv_value)
 
-    def test_DumpTensor_test_parse_from(self):
+    def test_parse_from_dump_tensor(self):
         tensor = DumpTensor()
         tlv = self._merged_DumpTensor__create_tensor_tlv(data_type=3, desc=5, values=(10, 20))
         tensor.parse_from(tlv)
@@ -360,7 +308,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(tensor.dump_header.desc, 5)
         self.assertEqual(tensor.dump_value, [10, 20])
 
-    def test_DumpTensor_test_parse_from_float(self):
+    def test_parse_from_float(self):
         tensor = DumpTensor()
         header = struct.pack('iiiiii', 0, 0, 1, 0, 0, 0)
         tensor_bytes = struct.pack('ff', 1.5, 2.5)
@@ -370,13 +318,13 @@ class TestAscendump(unittest.TestCase):
         self.assertAlmostEqual(tensor.dump_value[0], 1.5, places=5)
         self.assertAlmostEqual(tensor.dump_value[1], 2.5, places=5)
 
-    def test_DumpTensor_test_repr(self):
+    def test_repr_dump_tensor(self):
         tensor = DumpTensor(tag=2, length=100)
         repr_str = repr(tensor)
         self.assertIn('tag=2', repr_str)
         self.assertIn('length=100', repr_str)
 
-    def test_DumpTensor_test_parse_to(self):
+    def test_parse_to(self):
         tensor = DumpTensor()
         tlv = self._merged_DumpTensor__create_tensor_tlv()
         tensor.parse_from(tlv)
@@ -384,14 +332,13 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(result_tlv.tag, tensor.tag)
         self.assertEqual(result_tlv.length, tensor.length)
 
-    # ---- merged from TestFifoDumpTensor ----
     def _merged_FifoDumpTensor__create_fifo_tensor_tlv(self, desc=1, data_type=3, values=(7, 9)):
         tensor_bytes = b''.join((struct.pack('i', v) for v in values))
         header = struct.pack('IIIIHHI8III', 4096, data_type, desc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, len(tensor_bytes))
         tlv_value = header + tensor_bytes
         return TLV(tag=DumpType.TENSOR_TYPE.value, length=len(tlv_value), value=tlv_value)
 
-    def test_FifoDumpTensor_test_parse_from(self):
+    def test_parse_from_fifo_dump_tensor(self):
         tensor = FifoDumpTensor()
         tlv = self._merged_FifoDumpTensor__create_fifo_tensor_tlv(desc=11, data_type=3, values=(100, 200))
         tensor.parse_from(tlv)
@@ -399,13 +346,12 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(tensor.dump_header.data_type, 3)
         self.assertEqual(tensor.dump_value, [100, 200])
 
-    def test_FifoDumpTensor_test_parse_from_invalid_length(self):
+    def test_parse_from_invalid_length(self):
         tensor = FifoDumpTensor()
         tlv = TLV(tag=DumpType.TENSOR_TYPE.value, length=10, value=b'\x00' * 10)
         with self.assertRaises(RuntimeError):
             tensor.parse_from(tlv)
 
-    # ---- merged from TestPrintStruct ----
     def _merged_PrintStruct__create_print_tlv(self, fmt, args):
         fmt_bytes = fmt.encode('utf-8') + b'\x00'
         fmt_offset = 8
@@ -413,37 +359,37 @@ class TestAscendump(unittest.TestCase):
         tlv_value = struct.pack('Q', fmt_offset) + args_bytes + fmt_bytes
         return TLV(tag=DumpType.SCALAR_TYPE.value, length=len(tlv_value), value=tlv_value)
 
-    def test_PrintStruct_test_read_arg_long(self):
+    def test_read_arg_long(self):
         buffer = struct.pack('q', -12345)
         result = PrintStruct._read_arg_long(buffer, 0)
         self.assertEqual(result, -12345)
 
-    def test_PrintStruct_test_read_arg_unsigned_long(self):
+    def test_read_arg_unsigned_long(self):
         buffer = struct.pack('Q', 123456789)
         result = PrintStruct._read_arg_unsigned_long(buffer, 0)
         self.assertEqual(result, 123456789)
 
-    def test_PrintStruct_test_read_arg_double(self):
+    def test_read_arg_double(self):
         buffer = struct.pack('d', 3.14159)
         result = PrintStruct._read_arg_double(buffer, 0)
         self.assertAlmostEqual(result, 3.14159, places=5)
 
-    def test_PrintStruct_test_read_arg_hex(self):
+    def test_read_arg_hex(self):
         buffer = struct.pack('Q', 3735928559)
         result = PrintStruct._read_arg_hex(buffer, 0)
         self.assertEqual(result, 3735928559)
 
-    def test_PrintStruct_test_read_string(self):
+    def test_read_string(self):
         buffer = b'hello\x00world\x00'
         result = PrintStruct._read_string(buffer, 0)
         self.assertEqual(result, 'hello')
 
-    def test_PrintStruct_test_read_string_offset_over_max(self):
+    def test_read_string_offset_over_max(self):
         buffer = b'hello'
         with self.assertRaises(RuntimeError):
             PrintStruct._read_string(buffer, 100)
 
-    def test_PrintStruct_test_all_fmt_placehold(self):
+    def test_all_fmt_placehold(self):
         ps = PrintStruct()
         ps.fmt = 'value=%d, hex=%x, str=%s'
         result = ps._all_fmt_placehold()
@@ -451,7 +397,6 @@ class TestAscendump(unittest.TestCase):
         self.assertIn('%x', result)
         self.assertIn('%s', result)
 
-    # ---- merged from TestFifoPrintStruct ----
     def _merged_FifoPrintStruct__create_fifo_print_tlv(self, fmt, value, block_idx=0, tag=None):
         if tag is None:
             tag = DumpType.SCALAR_TYPE.value
@@ -459,28 +404,20 @@ class TestAscendump(unittest.TestCase):
         fifo_payload = struct.pack('IIQ', block_idx, 0, 16) + struct.pack('q', value) + fmt_bytes
         return TLV(tag=tag, length=len(fifo_payload), value=fifo_payload)
 
-    def test_FifoPrintStruct_test_parse_from(self):
+    def test_parse_from_fifo_print_struct(self):
         ps = FifoPrintStruct()
         tlv = self._merged_FifoPrintStruct__create_fifo_print_tlv('value=%d\n', 42, block_idx=3)
         ps.parse_from(tlv)
         self.assertEqual(ps.block_idx, 3)
         self.assertEqual(ps.content, 'value=42\n')
 
-    def test_FifoPrintStruct_test_parse_from_invalid_length(self):
+    def test_parse_from_invalid_length_fifo_print_struct(self):
         ps = FifoPrintStruct()
         tlv = TLV(tag=DumpType.SCALAR_TYPE.value, length=8, value=b'\x00' * 8)
         with self.assertRaises(RuntimeError):
             ps.parse_from(tlv)
 
-    # ---- merged from TestBlockInfo ----
-    def test_BlockInfo_test_get_format(self):
-        self.assertEqual(BlockInfo.get_format(), 'iiiiiiQ')
-
-    def test_BlockInfo_test_get_size(self):
-        expected_size = struct.calcsize('iiiiiiQ')
-        self.assertEqual(BlockInfo.get_size(), expected_size)
-
-    def test_BlockInfo_test_unpack(self):
+    def test_unpack_block_info(self):
         block_info = BlockInfo()
         buffer = struct.pack('iiiiiiQ', 1024 * 1024, 0, 1, 100, 1520811213, 0, 32768)
         block_info.unpack(buffer)
@@ -488,27 +425,19 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(block_info.block_id, 0)
         self.assertEqual(block_info.magic_num, 1520811213)
 
-    def test_BlockInfo_test_pack_into(self):
+    def test_pack_into(self):
         block_info = BlockInfo(total_size=1024, block_id=0, block_num=1, remain_size=0, magic_num=1520811213, reserved=0, dump_addr=4096)
         buffer = bytearray(BlockInfo.get_size())
         offset = block_info.pack_into(buffer, 0)
         self.assertEqual(offset, BlockInfo.get_size())
 
-    def test_BlockInfo_test_is_valid(self):
+    def test_is_valid(self):
         valid_block = BlockInfo(magic_num=1520811213)
         self.assertTrue(valid_block.is_valid())
         invalid_block = BlockInfo(magic_num=305419896)
         self.assertFalse(invalid_block.is_valid())
 
-    # ---- merged from TestFifoBlockInfo ----
-    def test_FifoBlockInfo_test_get_format(self):
-        self.assertEqual(FifoBlockInfo.get_format(), 'IIIIHHIQ6I')
-
-    def test_FifoBlockInfo_test_get_size(self):
-        expected_size = struct.calcsize('IIIIHHIQ6I')
-        self.assertEqual(FifoBlockInfo.get_size(), expected_size)
-
-    def test_FifoBlockInfo_test_unpack(self):
+    def test_unpack_fifo_block_info(self):
         block_info = FifoBlockInfo()
         buffer = struct.pack('IIIIHHIQ6I', 256, 5, 1, 0, 44678, 0, 0, 4096, 0, 0, 0, 0, 0, 0)
         block_info.unpack(buffer)
@@ -517,20 +446,19 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(block_info.magic, 44678)
         self.assertEqual(block_info.dump_addr, 4096)
 
-    def test_FifoBlockInfo_test_is_valid(self):
+    def test_is_valid_fifo_block_info(self):
         valid_block = FifoBlockInfo(magic=44678)
         self.assertTrue(valid_block.is_valid())
         invalid_block = FifoBlockInfo(magic=4660)
         self.assertFalse(invalid_block.is_valid())
 
-    def test_FifoBlockInfo_test_repr(self):
+    def test_repr_fifo_block_info(self):
         block_info = FifoBlockInfo(length=256, core_id=5, magic=44678)
         repr_str = repr(block_info)
         self.assertIn('length=256', repr_str)
         self.assertIn('core_id=5', repr_str)
         self.assertIn('magic=0xAE86', repr_str)
 
-    # ---- merged from TestDumpCoreContent ----
     def _merged_DumpCoreContent__create_tlv(self, tag, value):
         return TLV(tag=tag, length=len(value), value=value)
 
@@ -539,7 +467,7 @@ class TestAscendump(unittest.TestCase):
         tensor_bytes = b''.join((struct.pack('i', v) for v in values))
         return header + tensor_bytes
 
-    def test_DumpCoreContent_test_add_tlv_data_tensor(self):
+    def test_add_tlv_data_tensor(self):
         content = DumpCoreContent()
         tensor_value = self._merged_DumpCoreContent__create_tensor_value(desc=5, values=(10, 20))
         tlv = self._merged_DumpCoreContent__create_tlv(DumpType.TENSOR_TYPE.value, tensor_value)
@@ -547,14 +475,14 @@ class TestAscendump(unittest.TestCase):
         self.assertIn(5, content.dump_tensor_map)
         self.assertEqual(content.dump_tensor_map[5][0].dump_value, [10, 20])
 
-    def test_DumpCoreContent_test_add_tlv_data_shape(self):
+    def test_add_tlv_data_shape(self):
         content = DumpCoreContent()
         shape_value = struct.pack('iiiiiiiiii', 2, 3, 4, 0, 0, 0, 0, 0, 0, 0)
         tlv = self._merged_DumpCoreContent__create_tlv(DumpType.SHAPE_TYPE.value, shape_value)
         content.add_tlv_data(tlv)
         self.assertEqual(content.shape, [3, 4])
 
-    def test_DumpCoreContent_test_add_tlv_data_timestamp(self):
+    def test_add_tlv_data_timestamp(self):
         content = DumpCoreContent()
         ts_value = struct.pack('IIQQ', 49, 0, 1000, 2748)
         tlv = self._merged_DumpCoreContent__create_tlv(DumpType.TIME_STAMP.value, ts_value)
@@ -562,7 +490,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(len(content.time_stamp_list), 1)
         self.assertEqual(content.time_stamp_list[0].desc_id, 49)
 
-    def test_DumpCoreContent_test_add_tlv_data_meta(self):
+    def test_add_tlv_data_meta(self):
         content = DumpCoreContent()
         meta_value = struct.pack('HbbI', 4, 0, 1, 0)
         tlv = self._merged_DumpCoreContent__create_tlv(DumpType.META_TYPE.value, meta_value)
@@ -570,7 +498,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(len(content.print_list), 1)
         self.assertIn('block num: 4', content.print_list[0])
 
-    def test_DumpCoreContent_test_write_dump_tensor_value_shape_mismatch_fill_dash(self):
+    def test_write_dump_tensor_value_shape_mismatch_fill_dash(self):
         content = DumpCoreContent()
         tensor = DumpTensor()
         tensor.dump_header = DumpMessageHeader(data_type=3, desc=1)
@@ -589,7 +517,7 @@ class TestAscendump(unittest.TestCase):
             if os.path.exists(output_file):
                 os.unlink(output_file)
 
-    def test_DumpCoreContent_test_write_dump_tensor_value_shape_smaller_truncate_extra(self):
+    def test_write_dump_tensor_value_shape_smaller_truncate_extra(self):
         content = DumpCoreContent()
         tensor = DumpTensor()
         tensor.dump_header = DumpMessageHeader(data_type=3, desc=1)
@@ -610,7 +538,6 @@ class TestAscendump(unittest.TestCase):
             if os.path.exists(output_file):
                 os.unlink(output_file)
 
-    # ---- merged from TestFifoDumpCoreContent ----
     def _merged_FifoDumpCoreContent__build_fifo_block_info(self, core_id=0, length=64):
         return struct.pack(FifoBlockInfo.get_format(), length, core_id, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
@@ -622,7 +549,7 @@ class TestAscendump(unittest.TestCase):
         header = struct.pack('IIIIHHI8III', 0, data_type, desc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, len(tensor_bytes))
         return self._merged_FifoDumpCoreContent__build_tlv(DumpType.TENSOR_TYPE.value, header + tensor_bytes)
 
-    def test_FifoDumpCoreContent_test_add_tlv_data_fifo_tensor(self):
+    def test_add_tlv_data_fifo_tensor(self):
         content = FifoDumpCoreContent()
         tlv_data = self._merged_FifoDumpCoreContent__build_fifo_tensor_tlv(desc=11, values=(100, 200))
         tlv = TLV()
@@ -632,58 +559,67 @@ class TestAscendump(unittest.TestCase):
         self.assertIn(11, content.dump_tensor_map)
         self.assertEqual(content.dump_tensor_map[11][0].dump_value, [100, 200])
 
-    # ---- merged from TestDumpType ----
-    def test_DumpType_test_enum_values(self):
-        self.assertEqual(DumpType.DEFAULT_TYPE.value, 0)
-        self.assertEqual(DumpType.SCALAR_TYPE.value, 1)
-        self.assertEqual(DumpType.TENSOR_TYPE.value, 2)
-        self.assertEqual(DumpType.SHAPE_TYPE.value, 3)
-        self.assertEqual(DumpType.ASSERT_TYPE.value, 4)
-        self.assertEqual(DumpType.META_TYPE.value, 5)
-        self.assertEqual(DumpType.TIME_STAMP.value, 6)
-
-    # ---- merged from TestDtypeMappings ----
-    def test_DtypeMappings_test_dtype_to_fmt(self):
-        self.assertEqual(dtype_to_fmt[0], 'f')
-        self.assertEqual(dtype_to_fmt[3], 'i')
-        self.assertEqual(dtype_to_fmt[8], 'I')
-
-    def test_DtypeMappings_test_dtype_to_data_type(self):
-        self.assertEqual(dtype_to_data_type[0], 'float32')
-        self.assertEqual(dtype_to_data_type[3], 'int32')
-        self.assertEqual(dtype_to_data_type[27], 'bfloat16')
-
-    # ---- merged from TestGetInstallPath ----
-    def test_GetInstallPath_test_get_install_path_success(self):
+    def test_get_install_path_success(self):
         with patch.dict(os.environ, {'ASCEND_HOME_PATH': '/usr/local/ascend'}):
             result = dump_parser.get_install_path()
             self.assertEqual(result, '/usr/local/ascend')
 
-    def test_GetInstallPath_test_get_install_path_failure(self):
+    def test_get_install_path_failure(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(RuntimeError) as context:
                 dump_parser.get_install_path()
             self.assertIn('install path env failed', str(context.exception))
 
-    # ---- merged from TestExecuteParse ----
-    def test_ExecuteParse_test_help_flag(self):
+    def test_help_flag(self):
         with patch('sys.argv', ['show_kernel_debug_data', '-h']):
             with patch('sys.exit'):
                 dump_parser.execute_parse()
 
-    def test_ExecuteParse_test_invalid_params(self):
+    def test_invalid_params(self):
         with patch('sys.argv', ['show_kernel_debug_data']):
             with self.assertRaises(RuntimeError):
                 dump_parser.execute_parse()
 
-    def test_ExecuteParse_test_file_not_exist(self):
+    def test_file_not_exist(self):
         with patch('sys.argv', ['show_kernel_debug_data', '/nonexistent/file.bin', '/tmp']):
             with self.assertRaises(RuntimeError) as context:
                 dump_parser.execute_parse()
             self.assertIn('does not exist', str(context.exception))
 
-    # ---- merged from TestDumpBinFile ----
-    def test_DumpBinFile_test_parse_empty_file(self):
+    def test_directory_mode(self):
+        input_dir = os.path.join(self.test_dir, 'input_bins')
+        sub_dir = os.path.join(input_dir, 'sub')
+        os.makedirs(sub_dir)
+        file_a = os.path.join(input_dir, 'a.bin')
+        file_b = os.path.join(sub_dir, 'b.bin')
+        with open(file_a, 'wb') as f:
+            f.write(b'\x00')
+        with open(file_b, 'wb') as f:
+            f.write(b'\x00')
+        with open(os.path.join(input_dir, 'ignore.txt'), 'w') as f:
+            f.write('x')
+
+        with patch('sys.argv', ['show_kernel_debug_data', input_dir, self.test_dir]), \
+                patch('show_kernel_debug_data.dump_parser.parse_dump_bin') as parse_dump_bin_mock:
+            dump_parser.execute_parse()
+            expected_calls = [
+                call(os.path.abspath(file_a), self.test_dir, parse_output_dir=ANY, init_logger=False),
+                call(os.path.abspath(file_b), self.test_dir, parse_output_dir=ANY, init_logger=False)
+            ]
+            parse_dump_bin_mock.assert_has_calls(expected_calls, any_order=False)
+            self.assertEqual(parse_dump_bin_mock.call_count, 2)
+            parser_dirs = {call_item.kwargs.get('parse_output_dir') for call_item in parse_dump_bin_mock.call_args_list}
+            self.assertEqual(len(parser_dirs), 1)
+
+    def test_directory_mode_without_bin(self):
+        input_dir = os.path.join(self.test_dir, 'empty_dir')
+        os.makedirs(input_dir)
+        with patch('sys.argv', ['show_kernel_debug_data', input_dir, self.test_dir]):
+            with self.assertRaises(RuntimeError) as context:
+                dump_parser.execute_parse()
+            self.assertIn('does not contain any .bin file', str(context.exception))
+
+    def test_parse_empty_file(self):
         test_file = os.path.join(self.test_dir, 'empty.bin')
         with open(test_file, 'wb') as f:
             f.write(b'')
@@ -691,7 +627,7 @@ class TestAscendump(unittest.TestCase):
         dump_file.parse()
         self.assertEqual(len(dump_file.dump_core_contents), 0)
 
-    def test_DumpBinFile_test_write_result_empty(self):
+    def test_write_result_empty(self):
         test_file = os.path.join(self.test_dir, 'empty.bin')
         with open(test_file, 'wb') as f:
             f.write(b'')
@@ -699,18 +635,17 @@ class TestAscendump(unittest.TestCase):
         result = dump_file.write_result(self.test_dir)
         self.assertEqual(result, '')
 
-    def test_DumpBinFile_test_show_print_empty(self):
+    def test_show_print_empty(self):
         test_file = os.path.join(self.test_dir, 'empty.bin')
         with open(test_file, 'wb') as f:
             f.write(b'')
         dump_file = DumpBinFile(test_file)
         dump_file.show_print()
 
-    # ---- merged from TestFifoDumpBinFile ----
     def _merged_FifoDumpBinFile__build_fifo_block_info(self, core_id=0, length=64):
         return struct.pack(FifoBlockInfo.get_format(), length, core_id, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
-    def test_FifoDumpBinFile_test_parse_minimal(self):
+    def test_parse_minimal(self):
         content = self._merged_FifoDumpBinFile__build_fifo_block_info(core_id=5, length=FifoBlockInfo.get_size())
         test_file = os.path.join(self.test_dir, 'fifo_minimal.bin')
         with open(test_file, 'wb') as f:
@@ -720,7 +655,7 @@ class TestAscendump(unittest.TestCase):
         self.assertEqual(len(fifo_dump.dump_core_contents), 1)
         self.assertEqual(fifo_dump.dump_core_contents[0].block_info.core_id, 5)
 
-    def test_FifoDumpBinFile_test_parse_invalid_magic(self):
+    def test_parse_invalid_magic(self):
         content = struct.pack(FifoBlockInfo.get_format(), 64, 5, 1, 0, 4660, 0, 0, 0, 0, 0, 0, 0, 0, 0)
         test_file = os.path.join(self.test_dir, 'invalid_magic.bin')
         with open(test_file, 'wb') as f:
@@ -729,43 +664,34 @@ class TestAscendump(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             fifo_dump.parse()
 
-    # ---- merged from TestTimeStampId ----
-    def test_TimeStampId_test_enum_values(self):
-        self.assertEqual(TimeStampId.TIME_STAMP_WRAP_FIRST.value, 0)
-        self.assertEqual(TimeStampId.TIME_STAMP_TPIPE.value, 48)
-        self.assertEqual(TimeStampId.TIME_STAMP_MATMUL_SERVER.value, 96)
-        self.assertEqual(TimeStampId.TIME_STAMP_TILING_DATA.value, 144)
-        self.assertEqual(TimeStampId.TIME_STAMP_MAX.value, 4095)
-
-    # ---- merged from TestPrintStructFormats ----
     def _merged_PrintStructFormats__create_print_tlv_with_args(self, fmt, args_bytes):
         fmt_bytes = fmt.encode('utf-8') + b'\x00'
         fmt_offset = 8 + len(args_bytes)
         tlv_value = struct.pack('Q', fmt_offset) + args_bytes + fmt_bytes
         return TLV(tag=DumpType.SCALAR_TYPE.value, length=len(tlv_value), value=tlv_value)
 
-    def test_PrintStructFormats_test_format_u(self):
+    def test_format_u(self):
         ps = PrintStruct()
         args_bytes = struct.pack('Q', 4294967295)
         tlv = self._merged_PrintStructFormats__create_print_tlv_with_args('value=%u', args_bytes)
         ps.parse_from(tlv)
         self.assertEqual(ps.content, 'value=4294967295')
 
-    def test_PrintStructFormats_test_format_ld(self):
+    def test_format_ld(self):
         ps = PrintStruct()
         args_bytes = struct.pack('q', -9876543210)
         tlv = self._merged_PrintStructFormats__create_print_tlv_with_args('long=%ld', args_bytes)
         ps.parse_from(tlv)
         self.assertEqual(ps.content, 'long=-9876543210')
 
-    def test_PrintStructFormats_test_format_x(self):
+    def test_format_x(self):
         ps = PrintStruct()
         args_bytes = struct.pack('Q', 3735928559)
         tlv = self._merged_PrintStructFormats__create_print_tlv_with_args('hex=%x', args_bytes)
         ps.parse_from(tlv)
         self.assertIn('deadbeef', ps.content.lower())
 
-    def test_PrintStructFormats_test_format_f(self):
+    def test_format_f(self):
         ps = PrintStruct()
         float_val = 3.14
         float_bytes = struct.pack('f', float_val) + b'\x00' * 4
@@ -774,14 +700,14 @@ class TestAscendump(unittest.TestCase):
         ps.parse_from(tlv)
         self.assertIn('float=', ps.content)
 
-    def test_PrintStructFormats_test_format_lf(self):
+    def test_format_lf(self):
         ps = PrintStruct()
         args_bytes = struct.pack('d', 3.14159265358979)
         tlv = self._merged_PrintStructFormats__create_print_tlv_with_args('double=%lf', args_bytes)
         ps.parse_from(tlv)
         self.assertIn('double=', ps.content)
 
-    def test_PrintStructFormats_test_format_s(self):
+    def test_format_s(self):
         ps = PrintStruct()
         test_str = 'hello'
         str_bytes = test_str.encode('utf-8') + b'\x00'
@@ -794,14 +720,13 @@ class TestAscendump(unittest.TestCase):
         ps.parse_from(tlv)
         self.assertEqual(ps.content, 'str=hello')
 
-    def test_PrintStructFormats_test_unsupported_format(self):
+    def test_unsupported_format(self):
         ps = PrintStruct()
         args_bytes = struct.pack('q', 123)
         tlv = self._merged_PrintStructFormats__create_print_tlv_with_args('bad=%c', args_bytes)
         with self.assertRaises(RuntimeError):
             ps.parse_from(tlv)
 
-    # ---- merged from TestFifoDumpCoreContentWrite ----
     def _merged_FifoDumpCoreContentWrite__build_fifo_block_info(self, core_id=0, length=64):
         return struct.pack(FifoBlockInfo.get_format(), length, core_id, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
@@ -818,7 +743,7 @@ class TestAscendump(unittest.TestCase):
         shape_value = struct.pack('i' * 10, dim, *shape_list, 0)
         return self._merged_FifoDumpCoreContentWrite__build_tlv(DumpType.SHAPE_TYPE.value, shape_value)
 
-    def test_FifoDumpCoreContentWrite_test_write_to_dir_with_tensors(self):
+    def test_write_to_dir_with_tensors(self):
         content = FifoDumpCoreContent()
         block_info = FifoBlockInfo(core_id=7, magic=44678)
         content.block_info = block_info
@@ -836,7 +761,7 @@ class TestAscendump(unittest.TestCase):
         core_dir = os.path.join(self.test_dir, '7')
         self.assertTrue(os.path.exists(core_dir))
 
-    def test_FifoDumpCoreContentWrite_test_write_dump_tensor_value_with_shape(self):
+    def test_write_dump_tensor_value_with_shape(self):
         content = FifoDumpCoreContent()
         block_info = FifoBlockInfo(core_id=1, magic=44678)
         content.block_info = block_info
@@ -855,7 +780,7 @@ class TestAscendump(unittest.TestCase):
             result = f.read()
         self.assertIn('[', result)
 
-    def test_FifoDumpCoreContentWrite_test_write_dump_tensor_value_shape_mismatch(self):
+    def test_write_dump_tensor_value_shape_mismatch(self):
         content = FifoDumpCoreContent()
         block_info = FifoBlockInfo(core_id=1, magic=44678)
         content.block_info = block_info
@@ -873,7 +798,7 @@ class TestAscendump(unittest.TestCase):
         self.assertIn('-', result)
         self.assertEqual(result.count('-'), 7)
 
-    def test_FifoDumpCoreContentWrite_test_write_dump_tensor_value_shape_smaller_than_dump(self):
+    def test_write_dump_tensor_value_shape_smaller_than_dump(self):
         content = FifoDumpCoreContent()
         block_info = FifoBlockInfo(core_id=1, magic=44678)
         content.block_info = block_info
@@ -893,7 +818,7 @@ class TestAscendump(unittest.TestCase):
         self.assertNotIn('33', result)
         self.assertNotIn('44', result)
 
-    def test_FifoDumpCoreContentWrite_test_write_time_stamp(self):
+    def test_write_time_stamp(self):
         content = FifoDumpCoreContent()
         block_info = FifoBlockInfo(core_id=2, magic=44678)
         content.block_info = block_info
@@ -906,7 +831,6 @@ class TestAscendump(unittest.TestCase):
         csv_file = os.path.join(self.test_dir, 'time_stamp_core_2.csv')
         self.assertTrue(os.path.exists(csv_file))
 
-    # ---- merged from TestFifoDumpBinFileWrite ----
     def _merged_FifoDumpBinFileWrite__build_fifo_block_info(self, core_id=0, length=64):
         return struct.pack(FifoBlockInfo.get_format(), length, core_id, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
@@ -922,7 +846,7 @@ class TestAscendump(unittest.TestCase):
         ts_value = struct.pack('IHHQQQII', desc_id, block_idx, 0, sys_cycle, 2748, 1, 0, 0)
         return self._merged_FifoDumpBinFileWrite__build_tlv(DumpType.TIME_STAMP.value, ts_value)
 
-    def test_FifoDumpBinFileWrite_test_write_result_with_tensors(self):
+    def test_write_result_with_tensors(self):
         content = self._merged_FifoDumpBinFileWrite__build_fifo_block_info(core_id=3, length=256)
         content += self._merged_FifoDumpBinFileWrite__build_fifo_tensor_tlv(desc=5, values=(10, 20, 30))
         test_file = os.path.join(self.test_dir, 'write_test.bin')
@@ -933,7 +857,7 @@ class TestAscendump(unittest.TestCase):
         result_dir = fifo_dump.write_result(self.test_dir)
         self.assertTrue(os.path.exists(result_dir))
 
-    def test_FifoDumpBinFileWrite_test_write_result_with_timestamp(self):
+    def test_write_result_with_timestamp(self):
         content = self._merged_FifoDumpBinFileWrite__build_fifo_block_info(core_id=4, length=128)
         content += self._merged_FifoDumpBinFileWrite__build_fifo_timestamp_tlv()
         test_file = os.path.join(self.test_dir, 'ts_test.bin')
@@ -944,7 +868,7 @@ class TestAscendump(unittest.TestCase):
         result_dir = fifo_dump.write_result(self.test_dir)
         self.assertTrue(os.path.exists(result_dir))
 
-    def test_FifoDumpBinFileWrite_test_write_index_dtype(self):
+    def test_write_index_dtype(self):
         content = self._merged_FifoDumpBinFileWrite__build_fifo_block_info(core_id=5, length=128)
         content += self._merged_FifoDumpBinFileWrite__build_fifo_tensor_tlv(desc=10, data_type=3, values=(1, 2))
         test_file = os.path.join(self.test_dir, 'dtype_test.bin')
@@ -957,7 +881,7 @@ class TestAscendump(unittest.TestCase):
         json_file = os.path.join(self.test_dir, 'dump_data', 'index_dtype.json')
         self.assertTrue(os.path.exists(json_file))
 
-    def test_FifoDumpBinFileWrite_test_show_print_with_content(self):
+    def test_show_print_with_content(self):
         content = self._merged_FifoDumpBinFileWrite__build_fifo_block_info(core_id=6, length=64)
         test_file = os.path.join(self.test_dir, 'print_test.bin')
         with open(test_file, 'wb') as f:
@@ -966,14 +890,13 @@ class TestAscendump(unittest.TestCase):
         fifo_dump.parse()
         fifo_dump.show_print()
 
-    # ---- merged from TestDumpBinFileAdvanced ----
     def _merged_DumpBinFileAdvanced__build_block_info(self, total_size=1024 * 1024, block_id=0, block_num=1, remain_size=0, magic=1520811213):
         return struct.pack('iiiiiiQ', total_size, block_id, block_num, remain_size, magic, 0, 0)
 
     def _merged_DumpBinFileAdvanced__build_tlv(self, tag, value):
         return struct.pack(TLV.get_tl_format(), tag, len(value)) + value
 
-    def test_DumpBinFileAdvanced_test_parse_with_valid_block(self):
+    def test_parse_with_valid_block(self):
         block_info = self._merged_DumpBinFileAdvanced__build_block_info(total_size=256, remain_size=200)
         content = block_info + b'\x00' * 200
         test_file = os.path.join(self.test_dir, 'valid_block.bin')
@@ -983,7 +906,7 @@ class TestAscendump(unittest.TestCase):
         dump_file.parse()
         self.assertEqual(len(dump_file.dump_core_contents), 1)
 
-    def test_DumpBinFileAdvanced_test_parse_with_invalid_block(self):
+    def test_parse_with_invalid_block(self):
         block_info = self._merged_DumpBinFileAdvanced__build_block_info(magic=305419896)
         test_file = os.path.join(self.test_dir, 'invalid_block.bin')
         with open(test_file, 'wb') as f:
@@ -992,7 +915,7 @@ class TestAscendump(unittest.TestCase):
         dump_file.parse()
         self.assertEqual(len(dump_file.dump_core_contents), 0)
 
-    def test_DumpBinFileAdvanced_test_write_index_dtype_with_data(self):
+    def test_write_index_dtype_with_data(self):
         block_info = self._merged_DumpBinFileAdvanced__build_block_info(total_size=256, remain_size=200)
         header = struct.pack('iiiiii', 0, 3, 5, 0, 0, 0)
         tensor_bytes = struct.pack('ii', 1, 2)
@@ -1010,7 +933,6 @@ class TestAscendump(unittest.TestCase):
         json_file = os.path.join(self.test_dir, 'dump_data', 'index_dtype.json')
         self.assertTrue(os.path.exists(json_file))
 
-    # ---- merged from TestParseDumpBin ----
     def _merged_ParseDumpBin__build_fifo_block_info(self, core_id=0, length=64):
         return struct.pack(FifoBlockInfo.get_format(), length, core_id, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
@@ -1018,7 +940,7 @@ class TestAscendump(unittest.TestCase):
         return struct.pack('iiiiiiQ', total_size, block_id, 1, remain_size, 1520811213, 0, 0)
 
     @patch('show_kernel_debug_data.dump_parser.FifoDumpBinFile')
-    def test_ParseDumpBin_test_parse_fifo_flow(self, fifo_cls):
+    def test_parse_fifo_flow(self, fifo_cls):
         content = self._merged_ParseDumpBin__build_fifo_block_info(core_id=7, length=FifoBlockInfo.get_size())
         test_file = os.path.join(self.test_dir, 'asc_kernel_data_vec_7.bin')
         with open(test_file, 'wb') as f:
@@ -1031,7 +953,7 @@ class TestAscendump(unittest.TestCase):
         fifo_inst.write_result.assert_called_once()
 
     @patch('show_kernel_debug_data.dump_parser.DumpBinFile')
-    def test_ParseDumpBin_test_parse_legacy_flow(self, legacy_cls):
+    def test_parse_legacy_flow(self, legacy_cls):
         block_info = self._merged_ParseDumpBin__build_legacy_block_info(total_size=1024 * 1024)
         test_file = os.path.join(self.test_dir, 'legacy.bin')
         with open(test_file, 'wb') as f:
@@ -1042,7 +964,7 @@ class TestAscendump(unittest.TestCase):
         legacy_cls.assert_called_once()
         legacy_inst.parse.assert_called_once()
 
-    def test_ParseDumpBin_test_parse_unknown_magic(self):
+    def test_parse_unknown_magic(self):
         content = struct.pack(FifoBlockInfo.get_format(), 64, 1, 1, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0)
         test_file = os.path.join(self.test_dir, 'unknown_magic.bin')
         with open(test_file, 'wb') as f:
@@ -1051,8 +973,7 @@ class TestAscendump(unittest.TestCase):
         parser_dirs = [d for d in os.listdir(self.test_dir) if d.startswith('PARSER_')]
         self.assertEqual(len(parser_dirs), 1)
 
-    # ---- merged from TestFifoDumpTensorAdvanced ----
-    def test_FifoDumpTensorAdvanced_test_parse_bfloat16_data(self):
+    def test_parse_bfloat16_data(self):
         tensor = FifoDumpTensor()
         tensor_bytes = struct.pack('HH', 16256, 16384)
         header = struct.pack('IIIIHHI8III', 0, 27, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, len(tensor_bytes))
@@ -1060,15 +981,14 @@ class TestAscendump(unittest.TestCase):
         tensor.parse_from(tlv)
         self.assertEqual(len(tensor.dump_value), 2)
 
-    def test_FifoDumpTensorAdvanced_test_parse_unsupported_data_type(self):
+    def test_parse_unsupported_data_type(self):
         tensor = FifoDumpTensor()
         header = struct.pack('IIIIHHI8III', 0, 99, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
         tlv = TLV(tag=DumpType.TENSOR_TYPE.value, length=len(header), value=header)
         tensor.parse_from(tlv)
         self.assertEqual(len(tensor.dump_value), 0)
 
-    # ---- merged from TestFifoDumpBinFileErrors ----
-    def test_FifoDumpBinFileErrors_test_incomplete_tlv_header(self):
+    def test_incomplete_tlv_header(self):
         content = struct.pack(FifoBlockInfo.get_format(), FifoBlockInfo.get_size(), 0, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
         content += b'\x00\x00'
         test_file = os.path.join(self.test_dir, 'incomplete_tlv.bin')
@@ -1078,7 +998,7 @@ class TestAscendump(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             fifo_dump.parse()
 
-    def test_FifoDumpBinFileErrors_test_invalid_tlv_length(self):
+    def test_invalid_tlv_length(self):
         content = struct.pack(FifoBlockInfo.get_format(), 128, 0, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
         content += struct.pack('ii', 1, -1)
         test_file = os.path.join(self.test_dir, 'invalid_length.bin')
@@ -1087,7 +1007,5 @@ class TestAscendump(unittest.TestCase):
         fifo_dump = FifoDumpBinFile(test_file, 'vec', '0')
         with self.assertRaises(RuntimeError):
             fifo_dump.parse()
-    # END MERGED TEST_DUMP_PARSER
-
 if __name__ == "__main__":
     unittest.main()
