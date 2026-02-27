@@ -1070,9 +1070,6 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
             ASCENDLOGW("%s\n", soc.c_str());
  	        continue;
         }
-        if ((it->first).find("kirin") == 0) {
-            continue;
-        }
         socSupportSet.insert(it->second);
         if (!str.empty()) {
             str.append(",");
@@ -1094,7 +1091,7 @@ void AclnnOpGenerator::AclnnOpGenSocSupportList(OpDef& opDef, ofstream& outfile)
                 ASCENDLOGW("%s\n", soc.c_str());
                 continue;
             }
-            if ((socSupportSet.find(it->second) == socSupportSet.end()) && ((it->first).find("kirin") != 0)) {
+            if ((socSupportSet.find(it->second) == socSupportSet.end())) {
                 if (!str.empty()) {
                     str.append(",");
                 }
