@@ -86,7 +86,8 @@ class TLV:
 
     @classmethod
     def get_tl_format(cls):
-        return 'ii'
+        # TLV header uses uint32_t type/length.
+        return 'II'
 
     @classmethod
     def get_tl_size(cls):
@@ -508,6 +509,34 @@ class FifoPrintStruct(PrintStruct):
         self.content = self.fmt % tuple(self.args)
 
 
+@dataclass(repr=False)
+class FifoSimtPrintStruct(PrintStruct):
+    block_idx: List[int] = field(default_factory=lambda: [0, 0, 0])
+    thread_idx: List[int] = field(default_factory=lambda: [0, 0, 0])
+    resv: List[int] = field(default_factory=lambda: [0, 0, 0, 0])
+
+    def parse_from(self, tlv):
+        self.tag = tlv.tag
+        self.length = tlv.length
+
+        header_size = struct.calcsize('3I3I4IQ')
+        if len(tlv.value) < header_size:
+            raise RuntimeError('FifoSimtPrintStruct: invalid TLV value length')
+
+        unpacked = struct.unpack('3I3I4IQ', tlv.value[:header_size])
+        self.block_idx = list(unpacked[0:3])
+        self.thread_idx = list(unpacked[3:6])
+        self.resv = list(unpacked[6:10])
+
+        # Buffer starts from fmtOffset field.
+        simt_buffer = tlv.value[40:]
+        args_start, args_end = self._read_fmt(simt_buffer)    # fmt
+        self._read_args(simt_buffer, args_start, args_end)    # args
+
+        self.fmt = self.fmt.replace('%p', '0x%x')    # python not support %p
+        self.content = self.fmt % tuple(self.args)
+
+
 @dataclass
 class BlockInfo:
     total_size: int = 0
@@ -662,7 +691,7 @@ class DumpCoreContent:
         return DumpTensor()
 
     @classmethod
-    def _create_print_struct(self):
+    def _create_print_struct(self, _tlv_tag=None):
         return PrintStruct()
 
     @classmethod
@@ -680,8 +709,13 @@ class DumpCoreContent:
             self.shape.clear()
             self.index_dtype_dt[index] = dtype_to_data_type.get(data_type, '')
             self._add_dump_tensor(dump_tensor)
-        elif tlv.tag == DumpType.SCALAR_TYPE.value or tlv.tag == DumpType.ASSERT_TYPE.value:
-            print_struct = self._create_print_struct()
+        elif tlv.tag in (
+            DumpType.SCALAR_TYPE.value,
+            DumpType.ASSERT_TYPE.value,
+            DumpType.SIMT_PRINTF_TYPE.value,
+            DumpType.SIMT_ASSERT_TYPE.value
+        ):
+            print_struct = self._create_print_struct(tlv.tag)
             print_struct.parse_from(tlv)
             self.print_list.append(print_struct.content)
         elif tlv.tag == DumpType.SHAPE_TYPE.value:
@@ -789,7 +823,9 @@ class FifoDumpCoreContent(DumpCoreContent):
     def _create_dump_tensor(self):
         return FifoDumpTensor()
 
-    def _create_print_struct(self):
+    def _create_print_struct(self, tlv_tag=None):
+        if tlv_tag in (DumpType.SIMT_PRINTF_TYPE.value, DumpType.SIMT_ASSERT_TYPE.value):
+            return FifoSimtPrintStruct()
         return FifoPrintStruct()
 
     def _create_time_stamp_info(self):
@@ -804,6 +840,8 @@ class DumpType(Enum):
     ASSERT_TYPE = 4
     META_TYPE = 5
     TIME_STAMP = 6
+    SIMT_PRINTF_TYPE = 0xF0E00F0E
+    SIMT_ASSERT_TYPE = 0xF0F00F0F
 
 
 class DumpBinFile:
@@ -972,6 +1010,8 @@ class FifoDumpBinFile:
                     DumpType.TENSOR_TYPE.value,
                     DumpType.SCALAR_TYPE.value,
                     DumpType.ASSERT_TYPE.value,
+                    DumpType.SIMT_PRINTF_TYPE.value,
+                    DumpType.SIMT_ASSERT_TYPE.value,
                     DumpType.TIME_STAMP.value,
                     DumpType.SHAPE_TYPE.value
                 ):
