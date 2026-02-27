@@ -34,7 +34,11 @@ std::map<std::string, uint64_t>& GetArgVal() {
     return instance;
 }
 
+#ifdef TASK_RATION
+int32_t g_taskRation = TASK_RATION;
+#else
 int32_t g_taskRation = 2;
+#endif
 uint32_t g_threadDimX = 1u;
 uint32_t g_threadDimY = 1u;
 uint32_t g_threadDimZ = 1u;
@@ -70,10 +74,6 @@ int32_t g_mainPid = 0;
 int32_t g_processNum = 0;
 uint64_t g_fixpipeNdNzParam = 0;
 
-#ifdef TASK_RATION
-int32_t g_taskRation = TASK_RATION;
-#endif
-
 namespace AscendC {
 const int MIX_TYPE = 0;
 const int AIC_TYPE = 1;
@@ -90,6 +90,12 @@ void SetKernelMode(KernelMode mode)
     g_kernelMode = mode;
     if (g_kernelMode == KernelMode::MIX_AIC_1_1) {
         g_taskRation = 1;
+    } else {
+#ifdef TASK_RATION
+        g_taskRation = TASK_RATION;
+#else
+        g_taskRation = 2;
+#endif
     }
 }
 
