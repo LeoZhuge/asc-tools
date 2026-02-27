@@ -70,7 +70,7 @@ private:
     std::unordered_map<std::string, KernelMode> kernelModeMap;
 };
 
-uint64_t ByteGetBigEndian(const uint8_t field[], const int32_t size)
+inline uint64_t ByteGetBigEndian(const uint8_t field[], const int32_t size)
 {
     uint64_t ret = 0UL;
 
@@ -119,7 +119,7 @@ uint64_t ByteGetBigEndian(const uint8_t field[], const int32_t size)
     return ret;
 }
 
-uint64_t ByteGetLittleEndian(const uint8_t field[], const int32_t size)
+inline uint64_t ByteGetLittleEndian(const uint8_t field[], const int32_t size)
 {
     uint64_t ret = 0UL;
 
@@ -170,7 +170,7 @@ uint64_t ByteGetLittleEndian(const uint8_t field[], const int32_t size)
 
 thread_local static uint64_t (*GetByte)(const uint8_t [], const int32_t) = nullptr;
 
-Elf64_Ehdr ParseElfHeader(const uint8_t* const elfData, size_t dataSize) {
+inline Elf64_Ehdr ParseElfHeader(const uint8_t* const elfData, size_t dataSize) {
     if (dataSize < sizeof(Elf64_Ehdr)) {
         throw std::invalid_argument("Input data size is too small for 64-bit ELF header, get input dataSize: " + std::to_string(dataSize) + 
             ", requires at least: " + std::to_string(sizeof(Elf64_Ehdr)));
@@ -216,7 +216,7 @@ Elf64_Ehdr ParseElfHeader(const uint8_t* const elfData, size_t dataSize) {
     return header;
 };
 
-Elf64_Shdr GetSectionHeader(const uint8_t* const elfData, size_t dataSize, Elf64_Ehdr header, uint16_t index) {
+inline Elf64_Shdr GetSectionHeader(const uint8_t* const elfData, size_t dataSize, Elf64_Ehdr header, uint16_t index) {
     if (index >= header.e_shnum) {
         throw std::invalid_argument("Invalid section index, get index: " + std::to_string(index) + 
             ", but section number is: " + std::to_string(header.e_shnum));
@@ -242,7 +242,7 @@ Elf64_Shdr GetSectionHeader(const uint8_t* const elfData, size_t dataSize, Elf64
     return shdr;
 };
 
-ElfKernelInfo GetKernelInfo(const uint8_t* const elfData, size_t dataSize, Elf64_Shdr kernelMetaSectionHead)
+inline ElfKernelInfo GetKernelInfo(const uint8_t* const elfData, size_t dataSize, Elf64_Shdr kernelMetaSectionHead)
 {
     uint64_t remainLen = kernelMetaSectionHead.sh_size;
     if (remainLen + kernelMetaSectionHead.sh_offset > dataSize) {
@@ -280,7 +280,7 @@ ElfKernelInfo GetKernelInfo(const uint8_t* const elfData, size_t dataSize, Elf64
     return kernelInfo;
 }
 
-KernelMode ToKernelMode(ElfKernelInfo kernelInfo) {
+inline KernelMode ToKernelMode(ElfKernelInfo kernelInfo) {
     if (kernelInfo.kernelType == K_TYPE_INVALID) {
         throw std::invalid_argument("get invalid kernel type");
     }
@@ -302,7 +302,7 @@ KernelMode ToKernelMode(ElfKernelInfo kernelInfo) {
     return KernelMode::AIV_MODE; // TODO 待确认
 }
 
-void ParseKernelSections(const uint8_t* const elfData, size_t dataSize, Elf64_Ehdr header, Elf64_Shdr shStrTabHdr) {
+inline void ParseKernelSections(const uint8_t* const elfData, size_t dataSize, Elf64_Ehdr header, Elf64_Shdr shStrTabHdr) {
     const uint8_t* shStrTab = elfData + shStrTabHdr.sh_offset;
     if (shStrTabHdr.sh_offset + shStrTabHdr.sh_size > dataSize) {
         throw std::invalid_argument("Data size is to small for parse section header string table");
@@ -324,7 +324,7 @@ void ParseKernelSections(const uint8_t* const elfData, size_t dataSize, Elf64_Eh
     }
 }
 
-void RegisterKernelElf(const uint8_t* const elfData, size_t dataSize) {
+inline void RegisterKernelElf(const uint8_t* const elfData, size_t dataSize) {
     Elf64_Ehdr header = ParseElfHeader(elfData, dataSize);
     Elf64_Shdr shStrTabHdr = GetSectionHeader(elfData, dataSize, header, header.e_shstrndx);
     ParseKernelSections(elfData, dataSize, header, shStrTabHdr);

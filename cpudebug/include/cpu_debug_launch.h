@@ -17,14 +17,18 @@
 #include "kern_fwk.h"
 #include "kernel_elf_parser.h"
 
-namespace AscendC{
+// namespace AscendC{
+extern "C" __attribute__ ((visibility("hidden"))) __attribute__((weak)) uint32_t __asc_LaunchAndProfiling(const char *kernelName,
+    uint32_t blockDim, void *stream, void **args, uint32_t size, const uint32_t ubufDynamicSize);
+
 
 template <typename T, typename... Args>
-void AscCPUKernelLaunch(unsigned numBlocks, uint32_t dynicsize, aclrtStream stream, const char *mangling, T kernelFunc, Args... args)
+inline void AscCPUKernelLaunch(unsigned numBlocks, void* dynicsize, aclrtStream stream, const char *mangling, T kernelFunc, Args... args)
 {
+    __asc_LaunchAndProfiling(mangling, numBlocks, stream, nullptr, 0, 0);
     AscendC::SetKernelMode(KernelModeRegister::GetInstance().GetKenelMode(mangling));
-    _ICPU_RUN_KF_(kernelFunc, mangling, numBlocks, args...);
+    AscendC::_ICPU_RUN_KF_(kernelFunc, mangling, numBlocks, args...);
 }
-}
+// }
 
 #endif // ASCENDC_CPU_KERNEL_LAUNCH
