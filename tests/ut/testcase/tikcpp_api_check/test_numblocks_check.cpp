@@ -19,7 +19,9 @@ using namespace std;
 
 class TestNumBlocksForFftsCheckSuite : public testing::Test {
 protected:
-    void SetUp() {}
+    void SetUp() {
+        g_kernelMode = KernelMode::MIX_MODE;
+    }
     void TearDown()
     {
         g_kernelMode = KernelMode::MIX_MODE;
