@@ -49,6 +49,7 @@ file(GLOB ASCENDC_TEST_COMMON_SRC_FILES
 
 # common test cases
 file(GLOB ASCENDC_TEST_COMMON_CASE_SRC_FILES
+    ${LOCAL_DIR}/testcase/common/*.cpp
     ${LOCAL_DIR}/testcase/tikcpp_case_common/*.cpp
 )
 
