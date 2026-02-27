@@ -105,6 +105,17 @@ static float Fp16ToFloat(const uint16_t& fpVal)
     uint32_t eRet;
     uint32_t mRet;
     uint32_t sRet = hfSign;
+
+    if (hfExp == 31) {
+        eRet = 255;
+        mRet = hfMan << (static_cast<uint32_t>(Fp32BasicParam::K_FP32_MAN_LEN) -
+                         static_cast<uint32_t>(Fp16BasicParam::K_FP16_MAN_LEN));
+        uint32_t fVal = FP32_CONSTRUCTOR(sRet, eRet, mRet);
+        auto pRetV = reinterpret_cast<float*>(&fVal);
+
+        return *pRetV;
+    }
+
     if (hfMan == 0) {
         eRet = 0;
         mRet = 0;
