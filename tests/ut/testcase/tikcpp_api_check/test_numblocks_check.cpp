@@ -40,11 +40,15 @@ TEST_F(TestNumBlocksForFftsCheckSuite, NumBlocksForFftsCheckDeathTest)
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 2201
     g_kernelMode = KernelMode::AIC_MODE;
     std::cout << "g_kernelMode = " << static_cast<int>(g_kernelMode) << std::endl;
+    volatile int dummy = 0;
+    dummy += 1;
     EXPECT_DEATH({AscendC::CheckNumBlocksForFfts(56);}, "");
     EXPECT_DEATH({AscendC::CheckBlockdimForFfts(56);}, "");
 
     g_kernelMode = KernelMode::MIX_MODE;
     std::cout << "g_kernelMode = " << static_cast<int>(g_kernelMode) << std::endl;
+    volatile int sum = 0;
+    sum += 1;
     EXPECT_DEATH({AscendC::CheckNumBlocksForFfts(64);}, "");
     EXPECT_DEATH({AscendC::CheckBlockdimForFfts(64);}, "");
 #endif
