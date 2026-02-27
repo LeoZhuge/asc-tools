@@ -310,17 +310,6 @@ aclError aclrtBinaryLoadFromData(const void *data, size_t length, const aclrtBin
     return ACL_SUCCESS;
 }
 
-int32_t AscendCpuBinaryRegister(const char* binBuf, size_t binSize)
-{
-    try{
-        AscendC::RegisterKernelElf(reinterpret_cast<const uint8_t*>(binBuf), binSize);
-    } catch(std::invalid_argument &e){
-        printf("[ERROR] Failed to register kernel elf data: %s\n", e.what());
-        return ACL_ERROR_INVALID_PARAM;
-    }
-    return ACL_SUCCESS;
-}
-
 #ifdef __cplusplus
 }
 #endif // __cplusplus
