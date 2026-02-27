@@ -86,7 +86,8 @@ class TLV:
 
     @classmethod
     def get_tl_format(cls):
-        return 'ii'
+        # TLV header uses uint32_t type/length.
+        return 'II'
 
     @classmethod
     def get_tl_size(cls):
@@ -508,6 +509,34 @@ class FifoPrintStruct(PrintStruct):
         self.content = self.fmt % tuple(self.args)
 
 
+@dataclass(repr=False)
+class FifoSimtPrintStruct(PrintStruct):
+    block_idx: List[int] = field(default_factory=lambda: [0, 0, 0])
+    thread_idx: List[int] = field(default_factory=lambda: [0, 0, 0])
+    resv: List[int] = field(default_factory=lambda: [0, 0, 0, 0])
+
+    def parse_from(self, tlv):
+        self.tag = tlv.tag
+        self.length = tlv.length
+
+        header_size = struct.calcsize('3I3I4IQ')
+        if len(tlv.value) < header_size:
+            raise RuntimeError('FifoSimtPrintStruct: invalid TLV value length')
+
+        unpacked = struct.unpack('3I3I4IQ', tlv.value[:header_size])
+        self.block_idx = list(unpacked[0:3])
+        self.thread_idx = list(unpacked[3:6])
+        self.resv = list(unpacked[6:10])
+
+        # Buffer starts from fmtOffset field.
+        simt_buffer = tlv.value[40:]
+        args_start, args_end = self._read_fmt(simt_buffer)    # fmt
+        self._read_args(simt_buffer, args_start, args_end)    # args
+
+        self.fmt = self.fmt.replace('%p', '0x%x')    # python not support %p
+        self.content = self.fmt % tuple(self.args)
+
+
 @dataclass
 class BlockInfo:
     total_size: int = 0
@@ -594,6 +623,7 @@ class DumpCoreContent:
     block_info: BlockInfo = None
     dump_tensor_map: Dict[int, List[DumpTensor]] = field(default_factory=dict)
     print_list: List[str] = field(default_factory=list)
+    simt_print_map: Dict[str, List[str]] = field(default_factory=dict)
     time_stamp_list: List[TimeStampInfo] = field(default_factory=list)
     index_dtype_dt = {}
     shape: List[int] = field(default_factory=list)
@@ -662,7 +692,7 @@ class DumpCoreContent:
         return DumpTensor()
 
     @classmethod
-    def _create_print_struct(self):
+    def _create_print_struct(self, _tlv_tag=None):
         return PrintStruct()
 
     @classmethod
@@ -680,10 +710,20 @@ class DumpCoreContent:
             self.shape.clear()
             self.index_dtype_dt[index] = dtype_to_data_type.get(data_type, '')
             self._add_dump_tensor(dump_tensor)
-        elif tlv.tag == DumpType.SCALAR_TYPE.value or tlv.tag == DumpType.ASSERT_TYPE.value:
-            print_struct = self._create_print_struct()
+        elif tlv.tag in (
+            DumpType.SCALAR_TYPE.value,
+            DumpType.ASSERT_TYPE.value,
+            DumpType.SIMT_PRINTF_TYPE.value,
+            DumpType.SIMT_ASSERT_TYPE.value
+        ):
+            print_struct = self._create_print_struct(tlv.tag)
             print_struct.parse_from(tlv)
             self.print_list.append(print_struct.content)
+            if isinstance(print_struct, FifoSimtPrintStruct):
+                thread_id = '_'.join([str(x) for x in print_struct.thread_idx])
+                if thread_id not in self.simt_print_map:
+                    self.simt_print_map[thread_id] = []
+                self.simt_print_map[thread_id].append(print_struct.content)
         elif tlv.tag == DumpType.SHAPE_TYPE.value:
             shape_info = ShapeInfo()
             shape_info.parse_from(tlv)
@@ -789,7 +829,9 @@ class FifoDumpCoreContent(DumpCoreContent):
     def _create_dump_tensor(self):
         return FifoDumpTensor()
 
-    def _create_print_struct(self):
+    def _create_print_struct(self, tlv_tag=None):
+        if tlv_tag in (DumpType.SIMT_PRINTF_TYPE.value, DumpType.SIMT_ASSERT_TYPE.value):
+            return FifoSimtPrintStruct()
         return FifoPrintStruct()
 
     def _create_time_stamp_info(self):
@@ -804,6 +846,8 @@ class DumpType(Enum):
     ASSERT_TYPE = 4
     META_TYPE = 5
     TIME_STAMP = 6
+    SIMT_PRINTF_TYPE = 0xF0E00F0E
+    SIMT_ASSERT_TYPE = 0xF0F00F0F
 
 
 class DumpBinFile:
@@ -896,9 +940,6 @@ class DumpBinFile:
             return ''
 
         parse_output_dir = os.path.join(output_dir, 'dump_data')
-        if os.path.isdir(parse_output_dir):
-            import shutil
-            shutil.rmtree(parse_output_dir)
         DUMP_PARSER_LOG.info(f'write dump workspace result: {parse_output_dir}')
         os.makedirs(parse_output_dir, exist_ok=True)
         for core_content in self.dump_core_contents:
@@ -940,6 +981,13 @@ class FifoDumpBinFile:
             for loop, dump_tensor in enumerate(tensors):
                 yield index, loop, dump_tensor
 
+    def _write_simt_print_by_thread(self, core_content, parse_output_dir):
+        for thread_id, print_list in core_content.simt_print_map.items():
+            name_prefix = f'asc_kernel_data_{self.core_type}_{self.core_id}_thread_{thread_id}'
+            parsed_dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.txt')
+            with open(parsed_dump_file_path, 'w+') as f:
+                f.write(''.join(print_list))
+
     def parse(self):
         file_size = os.path.getsize(self.dump_bin)
         core_content = FifoDumpCoreContent()
@@ -972,6 +1020,8 @@ class FifoDumpBinFile:
                     DumpType.TENSOR_TYPE.value,
                     DumpType.SCALAR_TYPE.value,
                     DumpType.ASSERT_TYPE.value,
+                    DumpType.SIMT_PRINTF_TYPE.value,
+                    DumpType.SIMT_ASSERT_TYPE.value,
                     DumpType.TIME_STAMP.value,
                     DumpType.SHAPE_TYPE.value
                 ):
@@ -985,21 +1035,22 @@ class FifoDumpBinFile:
             return ''
 
         parse_output_dir = os.path.join(output_dir, 'dump_data')
-        if os.path.isdir(parse_output_dir):
-            import shutil
-            shutil.rmtree(parse_output_dir)
         DUMP_PARSER_LOG.info(f'write dump workspace result: {parse_output_dir}')
         os.makedirs(parse_output_dir, exist_ok=True)
         for core_content in self.dump_core_contents:
+            core_output_dir = os.path.join(parse_output_dir, str(core_content._get_core_id()))
+            os.makedirs(core_output_dir, exist_ok=True)
             for index, loop, dump_tensor in self._iter_core_tensors(core_content):
                 name_prefix = f'asc_kernel_data_{self.core_type}_{self.core_id}_index_{index}_loop_{loop}'
-                dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.bin')
+                dump_file_path = os.path.join(core_output_dir, f'{name_prefix}.bin')
                 core_content.write_dump_tensor_data(dump_tensor, dump_file_path)
 
-                parsed_dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.txt')
+                parsed_dump_file_path = os.path.join(core_output_dir, f'{name_prefix}.txt')
                 core_content.write_dump_tensor_value(dump_tensor, parsed_dump_file_path)
+            if self.core_type == 'simt' and core_content.simt_print_map:
+                self._write_simt_print_by_thread(core_content, core_output_dir)
             if core_content.time_stamp_list:
-                core_content.write_time_stamp(parse_output_dir)
+                core_content.write_time_stamp(core_output_dir)
         return parse_output_dir
 
     def write_index_dtype(self, output_dir):
@@ -1025,15 +1076,15 @@ def _make_parser_output_dir(output_path):
 
 
 def _read_block_magic_and_core_id(dump_bin):
-    raw_magic32 = None
+    raw_magic = None
     fifo_core_id = None
     with open(dump_bin, 'rb') as bin_file:
         header = bin_file.read(FifoBlockInfo.get_size())
         if len(header) >= 20:
-            raw_magic32 = struct.unpack('I', header[16:20])[0]
+            raw_magic = struct.unpack('I', header[16:20])[0]
             unpacked = struct.unpack(FifoBlockInfo.get_format(), header)
             fifo_core_id = unpacked[1]
-    return raw_magic32, fifo_core_id
+    return raw_magic, fifo_core_id
 
 
 def _collect_bin_files(input_path):
@@ -1064,9 +1115,9 @@ def parse_dump_bin(bin_file_path, output_path, parse_output_dir=None, init_logge
             and parts[1] == 'kernel'
             and parts[2] == 'data'
         )
-        raw_magic32, fifo_core_id = _read_block_magic_and_core_id(dump_bin)
+        raw_magic, fifo_core_id = _read_block_magic_and_core_id(dump_bin)
 
-        if raw_magic32 is not None and (raw_magic32 & 0xFFFF) == 0xAE86:
+        if raw_magic is not None and (raw_magic & 0xFFFF) == 0xAE86:
             if is_asc_kernel_data:
                 core_type = parts[3]
                 core_id = parts[4]
@@ -1074,10 +1125,10 @@ def parse_dump_bin(bin_file_path, output_path, parse_output_dir=None, init_logge
                 core_type = 'fifo'
                 core_id = str(fifo_core_id) if fifo_core_id is not None else 'unknown'
             dump_file = FifoDumpBinFile(dump_bin, core_type, core_id)
-        elif raw_magic32 is None or raw_magic32 == 0x5aa5bccd:
+        elif raw_magic is None or raw_magic == 0x5aa5bccd:
             dump_file = DumpBinFile(dump_bin)
         else:
-            raise RuntimeError(f'unknown block magic: 0x{raw_magic32:08X}')
+            raise RuntimeError(f'unknown block magic: 0x{raw_magic:08X}')
 
         dump_file.parse()
         dump_file.write_result(output_dir)

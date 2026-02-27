@@ -29,7 +29,7 @@ from show_kernel_debug_data import dump_logger, dump_parser, data_converter
 from show_kernel_debug_data.dump_parser import (
     TLV, DumpMessageHeader, ShapeInfo, MetaInfo, TimeStampInfo,
     FifoTimeStampInfo, DumpTensor, FifoDumpTensor, PrintStruct,
-    FifoPrintStruct, BlockInfo, FifoBlockInfo, DumpCoreContent,
+    FifoPrintStruct, FifoSimtPrintStruct, BlockInfo, FifoBlockInfo, DumpCoreContent,
     FifoDumpCoreContent, DumpType, DumpBinFile, FifoDumpBinFile,
     get_enum_member_name, TimeStampId, dtype_to_fmt, dtype_to_data_type
 )
@@ -404,12 +404,34 @@ class TestAscendump(unittest.TestCase):
         fifo_payload = struct.pack('IIQ', block_idx, 0, 16) + struct.pack('q', value) + fmt_bytes
         return TLV(tag=tag, length=len(fifo_payload), value=fifo_payload)
 
+    def _merged_FifoPrintStruct__create_fifo_simt_print_tlv(self, fmt, value, tag=None):
+        if tag is None:
+            tag = DumpType.SIMT_PRINTF_TYPE.value
+        fmt_bytes = fmt.encode('utf-8') + b'\x00'
+        simt_header = struct.pack(
+            '3I3I4IQ',
+            1, 2, 3,
+            4, 5, 6,
+            0, 0, 0, 0,
+            16
+        )
+        simt_payload = simt_header + struct.pack('q', value) + fmt_bytes
+        return TLV(tag=tag, length=len(simt_payload), value=simt_payload)
+
     def test_parse_from_fifo_print_struct(self):
         ps = FifoPrintStruct()
         tlv = self._merged_FifoPrintStruct__create_fifo_print_tlv('value=%d\n', 42, block_idx=3)
         ps.parse_from(tlv)
         self.assertEqual(ps.block_idx, 3)
         self.assertEqual(ps.content, 'value=42\n')
+
+    def test_parse_from_fifo_simt_print_struct(self):
+        ps = FifoSimtPrintStruct()
+        tlv = self._merged_FifoPrintStruct__create_fifo_simt_print_tlv('simt=%d\n', 99)
+        ps.parse_from(tlv)
+        self.assertEqual(ps.block_idx, [1, 2, 3])
+        self.assertEqual(ps.thread_idx, [4, 5, 6])
+        self.assertEqual(ps.content, 'simt=99\n')
 
     def test_parse_from_invalid_length_fifo_print_struct(self):
         ps = FifoPrintStruct()
@@ -558,6 +580,20 @@ class TestAscendump(unittest.TestCase):
         content.add_tlv_data(tlv)
         self.assertIn(11, content.dump_tensor_map)
         self.assertEqual(content.dump_tensor_map[11][0].dump_value, [100, 200])
+
+    def test_add_tlv_data_fifo_simt_print_and_assert(self):
+        content = FifoDumpCoreContent()
+        simt_print_tlv = self._merged_FifoPrintStruct__create_fifo_simt_print_tlv('simt_print=%d\n', 7)
+        simt_assert_tlv = self._merged_FifoPrintStruct__create_fifo_simt_print_tlv(
+            'simt_assert=%d\n', 1, tag=DumpType.SIMT_ASSERT_TYPE.value
+        )
+        content.add_tlv_data(simt_print_tlv)
+        content.add_tlv_data(simt_assert_tlv)
+        self.assertEqual(len(content.print_list), 2)
+        self.assertEqual(content.print_list[0], 'simt_print=7\n')
+        self.assertEqual(content.print_list[1], 'simt_assert=1\n')
+        self.assertIn('4_5_6', content.simt_print_map)
+        self.assertEqual(content.simt_print_map['4_5_6'], ['simt_print=7\n', 'simt_assert=1\n'])
 
     def test_get_install_path_success(self):
         with patch.dict(os.environ, {'ASCEND_HOME_PATH': '/usr/local/ascend'}):
@@ -846,6 +882,20 @@ class TestAscendump(unittest.TestCase):
         ts_value = struct.pack('IHHQQQII', desc_id, block_idx, 0, sys_cycle, 2748, 1, 0, 0)
         return self._merged_FifoDumpBinFileWrite__build_tlv(DumpType.TIME_STAMP.value, ts_value)
 
+    def _merged_FifoDumpBinFileWrite__build_fifo_simt_print_tlv(self, fmt='simt=%d\n', value=11, tag=None):
+        if tag is None:
+            tag = DumpType.SIMT_PRINTF_TYPE.value
+        fmt_bytes = fmt.encode('utf-8') + b'\x00'
+        simt_header = struct.pack(
+            '3I3I4IQ',
+            1, 2, 3,
+            4, 5, 6,
+            0, 0, 0, 0,
+            16
+        )
+        simt_payload = simt_header + struct.pack('q', value) + fmt_bytes
+        return self._merged_FifoDumpBinFileWrite__build_tlv(tag, simt_payload)
+
     def test_write_result_with_tensors(self):
         content = self._merged_FifoDumpBinFileWrite__build_fifo_block_info(core_id=3, length=256)
         content += self._merged_FifoDumpBinFileWrite__build_fifo_tensor_tlv(desc=5, values=(10, 20, 30))
@@ -889,6 +939,39 @@ class TestAscendump(unittest.TestCase):
         fifo_dump = FifoDumpBinFile(test_file, 'vec', '6')
         fifo_dump.parse()
         fifo_dump.show_print()
+
+    def test_parse_fifo_file_with_simt_print_and_assert(self):
+        content = self._merged_FifoDumpBinFileWrite__build_fifo_block_info(core_id=6, length=256)
+        content += self._merged_FifoDumpBinFileWrite__build_fifo_simt_print_tlv('simt_print=%d\n', 21)
+        content += self._merged_FifoDumpBinFileWrite__build_fifo_simt_print_tlv(
+            'simt_assert=%d\n', 1, tag=DumpType.SIMT_ASSERT_TYPE.value
+        )
+        test_file = os.path.join(self.test_dir, 'simt_print_assert.bin')
+        with open(test_file, 'wb') as f:
+            f.write(content)
+        fifo_dump = FifoDumpBinFile(test_file, 'vec', '6')
+        fifo_dump.parse()
+        core_content = fifo_dump.dump_core_contents[0]
+        self.assertEqual(core_content.print_list, ['simt_print=21\n', 'simt_assert=1\n'])
+        self.assertIn('4_5_6', core_content.simt_print_map)
+
+    def test_write_result_simt_split_by_thread_id(self):
+        content = self._merged_FifoDumpBinFileWrite__build_fifo_block_info(core_id=6, length=256)
+        content += self._merged_FifoDumpBinFileWrite__build_fifo_simt_print_tlv('simt_print=%d\n', 21)
+        content += self._merged_FifoDumpBinFileWrite__build_fifo_simt_print_tlv(
+            'simt_assert=%d\n', 1, tag=DumpType.SIMT_ASSERT_TYPE.value
+        )
+        test_file = os.path.join(self.test_dir, 'asc_kernel_data_simt_6.bin')
+        with open(test_file, 'wb') as f:
+            f.write(content)
+        fifo_dump = FifoDumpBinFile(test_file, 'simt', '6')
+        fifo_dump.parse()
+        result_dir = fifo_dump.write_result(self.test_dir)
+        simt_txt = os.path.join(result_dir, '6', 'asc_kernel_data_simt_6_thread_4_5_6.txt')
+        self.assertTrue(os.path.exists(simt_txt))
+        with open(simt_txt, 'r') as f:
+            txt_content = f.read()
+        self.assertEqual(txt_content, 'simt_print=21\nsimt_assert=1\n')
 
     def _merged_DumpBinFileAdvanced__build_block_info(self, total_size=1024 * 1024, block_id=0, block_num=1, remain_size=0, magic=1520811213):
         return struct.pack('iiiiiiQ', total_size, block_id, block_num, remain_size, magic, 0, 0)
@@ -951,6 +1034,18 @@ class TestAscendump(unittest.TestCase):
         fifo_cls.assert_called_once()
         fifo_inst.parse.assert_called_once()
         fifo_inst.write_result.assert_called_once()
+
+    @patch('show_kernel_debug_data.dump_parser.FifoDumpBinFile')
+    def test_parse_fifo_flow_with_simt_filename(self, fifo_cls):
+        content = self._merged_ParseDumpBin__build_fifo_block_info(core_id=3, length=FifoBlockInfo.get_size())
+        test_file = os.path.join(self.test_dir, 'asc_kernel_data_simt_3.bin')
+        with open(test_file, 'wb') as f:
+            f.write(content)
+        fifo_inst = MagicMock()
+        fifo_cls.return_value = fifo_inst
+        dump_parser.parse_dump_bin(test_file, self.test_dir)
+        fifo_cls.assert_called_once_with(os.path.abspath(test_file), 'simt', '3')
+        fifo_inst.parse.assert_called_once()
 
     @patch('show_kernel_debug_data.dump_parser.DumpBinFile')
     def test_parse_legacy_flow(self, legacy_cls):
