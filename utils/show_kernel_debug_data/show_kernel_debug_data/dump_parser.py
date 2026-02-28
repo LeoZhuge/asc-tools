@@ -140,7 +140,7 @@ class ShapeInfo:
     @classmethod
     def get_size(cls):
         fmt = cls.get_format()
-        return struct.calsize(fmt)
+        return struct.calcsize(fmt)
 
     def unpack(self, buffer):
         fmt = self.get_format()
@@ -203,7 +203,7 @@ class TimeStampInfo:
     @classmethod
     def get_size(cls):
         fmt = cls.get_format()
-        return struct.calsize(fmt)
+        return struct.calcsize(fmt)
 
     def unpack(self, buffer):
         fmt = self.get_format()
@@ -366,6 +366,8 @@ class FifoDumpTensor(DumpTensor):
 
         data_start = head_size
         data_end = data_start + dump_size
+        if data_end > len(tlv.value):
+            raise RuntimeError('FifoDumpTensor: dump_size out of range')
         self.dump_data = tlv.value[data_start:data_end]
         self._parse_dump_data()
 
@@ -739,6 +741,42 @@ class DumpCoreContent:
         else:
             DUMP_PARSER_LOG.error(f'Invalid dump Type: {tlv.tag}')
 
+    def get_core_id(self):
+        if self.block_info is None:
+            return 'unknown'
+        if hasattr(self.block_info, 'core_id'):
+            return str(self.block_info.core_id)
+        return str(self.block_info.block_id)
+
+    def write_dump_tensor_data(self, dump_tensor, dump_data_path):
+        self._write_dump_tensor_data(dump_tensor, dump_data_path)
+
+    def write_dump_tensor_value(self, dump_tensor, dump_value_path):
+        self._write_dump_tensor_value(dump_tensor, dump_value_path)
+
+    def write_time_stamp(self, core_output_dir):
+        self._write_time_stamp(core_output_dir)
+
+    def write_to_dir(self, output_dir):
+        core_id = self.get_core_id()
+        core_output_dir = os.path.join(output_dir, str(core_id))
+        os.makedirs(core_output_dir, exist_ok=True)
+        DUMP_PARSER_LOG.info(f'write core {core_id} dump data to dir: {core_output_dir}')
+        if self.dump_tensor_map:
+            self._write_dump_tensor_by_index(core_output_dir)
+        if self.time_stamp_list:
+            self._write_time_stamp(core_output_dir)
+
+    def show_print(self):
+        if len(self.print_list) > 0:
+            core_id = self.get_core_id()
+            print(f"================ block.{core_id} begin ==============")
+            print(''.join(self.print_list), end='', flush=True)
+            print(f"================ block.{core_id} end ================")
+            DUMP_PARSER_LOG.info(f"================ block.{core_id} begin ==============")
+            DUMP_PARSER_LOG.info(''.join(self.print_list))
+            DUMP_PARSER_LOG.info(f"================ block.{core_id} end ================")
+
     def _add_dump_tensor(self, dump_tensor):
         index = dump_tensor.dump_header.desc
         if index not in self.dump_tensor_map:
@@ -746,16 +784,9 @@ class DumpCoreContent:
         DUMP_PARSER_LOG.debug(f'Tensor[{index}][{len(self.dump_tensor_map[index])}] = {dump_tensor}')
         self.dump_tensor_map[index].append(dump_tensor)
 
-    def _get_core_id(self):
-        if self.block_info is None:
-            return 'unknown'
-        if hasattr(self.block_info, 'core_id'):
-            return self.block_info.core_id
-        return self.block_info.block_id
-
     def _write_dump_tensor_by_loop(self, index, index_output_dir):
         loop_cnt = len(self.dump_tensor_map[index])
-        core_id = self._get_core_id()
+        core_id = self.get_core_id()
         for loop in range(0, loop_cnt):
             dump_tensor = self.dump_tensor_map[index][loop]
             dump_file_name = f'core_{core_id}_index_{index}_loop_{loop}.bin'
@@ -765,12 +796,6 @@ class DumpCoreContent:
             parsed_dump_file_name = f'core_{core_id}_index_{index}_loop_{loop}.txt'
             parsed_dump_file_path = os.path.join(index_output_dir, parsed_dump_file_name)
             self._write_dump_tensor_value(dump_tensor, parsed_dump_file_path)
-
-    def write_dump_tensor_data(self, dump_tensor, dump_data_path):
-        self._write_dump_tensor_data(dump_tensor, dump_data_path)
-
-    def write_dump_tensor_value(self, dump_tensor, dump_value_path):
-        self._write_dump_tensor_value(dump_tensor, dump_value_path)
 
     def _write_dump_tensor_by_index(self, core_output_dir):
         for index in self.dump_tensor_map.keys():
@@ -783,7 +808,7 @@ class DumpCoreContent:
         import csv
         os.makedirs(core_output_dir, exist_ok=True)
         DUMP_PARSER_LOG.info(f'write time_stamp data to dir: {core_output_dir}')
-        core_id = self._get_core_id()
+        core_id = self.get_core_id()
         dump_file_name = f'time_stamp_core_{core_id}.csv'
         parsed_dump_file_path = os.path.join(core_output_dir, dump_file_name)
         with open(parsed_dump_file_path, 'w', encoding='utf-8-sig', newline="") as f:
@@ -796,29 +821,6 @@ class DumpCoreContent:
                                     int(time_stamp.sys_cycle) - last_cycle, int(time_stamp.pc_ptr)]
                                     )
                 last_cycle = int(time_stamp.sys_cycle)
-
-    def write_time_stamp(self, core_output_dir):
-        self._write_time_stamp(core_output_dir)
-
-    def write_to_dir(self, output_dir):
-        core_id = self._get_core_id()
-        core_output_dir = os.path.join(output_dir, str(core_id))
-        os.makedirs(core_output_dir, exist_ok=True)
-        DUMP_PARSER_LOG.info(f'write core {core_id} dump data to dir: {core_output_dir}')
-        if self.dump_tensor_map:
-            self._write_dump_tensor_by_index(core_output_dir)
-        if self.time_stamp_list:
-            self._write_time_stamp(core_output_dir)
-
-    def show_print(self):
-        if len(self.print_list) > 0:
-            core_id = self._get_core_id()
-            print(f"================ block.{core_id} begin ==============")
-            print(''.join(self.print_list), end='', flush=True)
-            print(f"================ block.{core_id} end ================")
-            DUMP_PARSER_LOG.info(f"================ block.{core_id} begin ==============")
-            DUMP_PARSER_LOG.info(''.join(self.print_list))
-            DUMP_PARSER_LOG.info(f"================ block.{core_id} end ================")
 
 
 @dataclass
@@ -981,13 +983,6 @@ class FifoDumpBinFile:
             for loop, dump_tensor in enumerate(tensors):
                 yield index, loop, dump_tensor
 
-    def _write_simt_print_by_thread(self, core_content, parse_output_dir):
-        for thread_id, print_list in core_content.simt_print_map.items():
-            name_prefix = f'asc_kernel_data_{self.core_type}_{self.core_id}_thread_{thread_id}'
-            parsed_dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.txt')
-            with open(parsed_dump_file_path, 'w+') as f:
-                f.write(''.join(print_list))
-
     def parse(self):
         file_size = os.path.getsize(self.dump_bin)
         core_content = FifoDumpCoreContent()
@@ -1010,8 +1005,13 @@ class FifoDumpBinFile:
                     raise RuntimeError('FifoDumpBinFile: incomplete TLV header')
                 tlv = TLV()
                 tlv.tag, tlv.length = struct.unpack(tlv.get_tl_format(), tl_head)
-                if tlv.length < 0:
-                    raise RuntimeError(f'FifoDumpBinFile: invalid TLV length {tlv.length}')
+                if tlv.length > file_size:
+                    raise RuntimeError(f'FifoDumpBinFile: TLV length overflow, length={tlv.length}')
+                remain_size = file_size - bin_file.tell()
+                if tlv.length > remain_size:
+                    raise RuntimeError(
+                        f'FifoDumpBinFile: TLV length overflow, length={tlv.length}, remain={remain_size}'
+                    )
                 tlv.value = bin_file.read(tlv.length)
                 if len(tlv.value) < tlv.length:
                     raise RuntimeError('FifoDumpBinFile: incomplete TLV value')
@@ -1038,7 +1038,7 @@ class FifoDumpBinFile:
         DUMP_PARSER_LOG.info(f'write dump workspace result: {parse_output_dir}')
         os.makedirs(parse_output_dir, exist_ok=True)
         for core_content in self.dump_core_contents:
-            core_output_dir = os.path.join(parse_output_dir, str(core_content._get_core_id()))
+            core_output_dir = os.path.join(parse_output_dir, str(core_content.get_core_id()))
             os.makedirs(core_output_dir, exist_ok=True)
             for index, loop, dump_tensor in self._iter_core_tensors(core_content):
                 name_prefix = f'asc_kernel_data_{self.core_type}_{self.core_id}_index_{index}_loop_{loop}'
@@ -1064,6 +1064,13 @@ class FifoDumpBinFile:
     def show_print(self):
         for core_content in self.dump_core_contents:
             core_content.show_print()
+
+    def _write_simt_print_by_thread(self, core_content, parse_output_dir):
+        for thread_id, print_list in core_content.simt_print_map.items():
+            name_prefix = f'asc_kernel_data_{self.core_type}_{self.core_id}_thread_{thread_id}'
+            parsed_dump_file_path = os.path.join(parse_output_dir, f'{name_prefix}.txt')
+            with open(parsed_dump_file_path, 'w+') as f:
+                f.write(''.join(print_list))
 
 
 def _make_parser_output_dir(output_path):
@@ -1163,8 +1170,16 @@ def execute_parse():
     if not bin_file_path or not os.path.exists(bin_file_path):
         raise RuntimeError(f'({bin_file_path}) file does not exist or permission denied!!!')
 
-    if not output_path or not os.path.isdir(output_path) or not os.path.exists(output_path):
+    if not output_path:
         raise RuntimeError(f'({output_path}) directory does not exist or permission denied!!!')
+    if os.path.exists(output_path):
+        if not os.path.isdir(output_path):
+            raise RuntimeError(f'({output_path}) is not a directory!!!')
+    else:
+        try:
+            os.makedirs(output_path, exist_ok=True)
+        except OSError as err:
+            raise RuntimeError(f'({output_path}) directory does not exist or permission denied!!!') from err
 
     if not os.path.isfile(bin_file_path) and not os.path.isdir(bin_file_path):
         raise RuntimeError(f'({bin_file_path}) is neither a file nor a directory!!!')
