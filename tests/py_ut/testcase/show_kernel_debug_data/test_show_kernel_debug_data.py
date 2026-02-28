@@ -40,16 +40,24 @@ class TestAscendump(unittest.TestCase):
         # 每个测试用例执行之前做操作
         print("---------------------set up case----------------------------------")
         self.test_dir = tempfile.mkdtemp()
-        logger = dump_parser.DUMP_PARSER_LOG.logger
-        for handler in list(logger.handlers):
+        self.logger = dump_parser.DUMP_PARSER_LOG.logger
+        self.original_handlers = list(self.logger.handlers)
+        for handler in self.original_handlers:
             if isinstance(handler, logging.FileHandler):
-                logger.removeHandler(handler)
-                handler.close()
+                self.logger.removeHandler(handler)
         dump_parser.DUMP_PARSER_LOG.set_log_file(os.path.join(self.test_dir, "parser.log"))
 
     def tearDown(self):
         # 每个测试用例执行之后做操作
         print("---------------------tear down case-------------------------------")
+        for handler in list(self.logger.handlers):
+            if handler not in self.original_handlers:
+                self.logger.removeHandler(handler)
+                if isinstance(handler, logging.FileHandler):
+                    handler.close()
+        for handler in self.original_handlers:
+            if handler not in self.logger.handlers:
+                self.logger.addHandler(handler)
         if os.path.exists(self.test_dir):
             shutil.rmtree(self.test_dir)
 
@@ -84,10 +92,11 @@ class TestAscendump(unittest.TestCase):
                 patch('sys.exit'),\
                     self.assertRaises(RuntimeError):
             dump_parser.execute_parse()
-        with patch('sys.argv', ["show_kernel_debug_data", test_dump_file, "./out"]), \
-                patch('sys.exit'),\
-                    self.assertRaises(RuntimeError):
+        auto_create_out = os.path.join(output_path, "auto_create_out")
+        with patch('sys.argv', ["show_kernel_debug_data", test_dump_file, auto_create_out]), \
+                patch('sys.exit'):
             dump_parser.execute_parse()
+        self.assertTrue(os.path.isdir(auto_create_out))
 
         args = ["show_kernel_debug_data", "-h"]
         with patch('sys.argv', args), \
@@ -350,6 +359,15 @@ class TestAscendump(unittest.TestCase):
         tensor = FifoDumpTensor()
         tlv = TLV(tag=DumpType.TENSOR_TYPE.value, length=10, value=b'\x00' * 10)
         with self.assertRaises(RuntimeError):
+            tensor.parse_from(tlv)
+
+    def test_parse_from_fifo_dump_tensor_dump_size_out_of_range(self):
+        tensor = FifoDumpTensor()
+        tensor_bytes = struct.pack('i', 100)
+        # dump_size is intentionally larger than actual payload length.
+        header = struct.pack('IIIIHHI8III', 4096, 3, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, len(tensor_bytes) + 8)
+        tlv = TLV(tag=DumpType.TENSOR_TYPE.value, length=len(header + tensor_bytes), value=header + tensor_bytes)
+        with self.assertRaisesRegex(RuntimeError, 'FifoDumpTensor: dump_size out of range'):
             tensor.parse_from(tlv)
 
     def _merged_PrintStruct__create_print_tlv(self, fmt, args):
@@ -1090,17 +1108,28 @@ class TestAscendump(unittest.TestCase):
         with open(test_file, 'wb') as f:
             f.write(content)
         fifo_dump = FifoDumpBinFile(test_file, 'vec', '0')
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, 'FifoDumpBinFile: incomplete TLV header'):
             fifo_dump.parse()
 
     def test_invalid_tlv_length(self):
         content = struct.pack(FifoBlockInfo.get_format(), 128, 0, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-        content += struct.pack('ii', 1, -1)
+        # length=0xFFFFFFFF validates unsigned TLV length overflow path after ii -> II change.
+        content += struct.pack(TLV.get_tl_format(), 1, 0xFFFFFFFF)
         test_file = os.path.join(self.test_dir, 'invalid_length.bin')
         with open(test_file, 'wb') as f:
             f.write(content)
         fifo_dump = FifoDumpBinFile(test_file, 'vec', '0')
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, 'TLV length overflow'):
+            fifo_dump.parse()
+
+    def test_tlv_length_overflow_without_value(self):
+        content = struct.pack(FifoBlockInfo.get_format(), 128, 0, 1, 0, 44678, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        content += struct.pack(TLV.get_tl_format(), 2, 16)
+        test_file = os.path.join(self.test_dir, 'length_overflow_without_value.bin')
+        with open(test_file, 'wb') as f:
+            f.write(content)
+        fifo_dump = FifoDumpBinFile(test_file, 'vec', '0')
+        with self.assertRaisesRegex(RuntimeError, 'TLV length overflow'):
             fifo_dump.parse()
 if __name__ == "__main__":
     unittest.main()
