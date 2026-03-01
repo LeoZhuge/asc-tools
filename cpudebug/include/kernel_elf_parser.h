@@ -23,7 +23,7 @@ const uint16_t FUNC_META_TYPE_KERNEL_TYPE = 1U;
 const uint16_t FUNC_META_TYPE_MIX_TASK_RATION = 3U;
 const std::string KERNEL_SECTION_NAME_PREFIX = ".ascend.meta.";
 const std::string KERNEL_MIX_AIV_POSTFIX = "_mix_aiv";
-const std::string KERNEL_MIX_AIC_POSTFIX = "_mix_aiv";
+const std::string KERNEL_MIX_AIC_POSTFIX = "_mix_aic";
 
 typedef struct {
     uint16_t type;
@@ -308,7 +308,7 @@ inline KernelMode ToKernelMode(ElfKernelInfo kernelInfo) {
     } else if (kernelInfo.kernelType == K_TYPE_AIV || kernelInfo.kernelType == K_TYPE_AIV_ROLLBACK || kernelInfo.kernelType == K_TYPE_MIX_AIV_MAIN) {
         return KernelMode::AIV_MODE; // AIV_MODE
     }
-    return KernelMode::AIV_MODE; // TODO 待确认
+    return KernelMode::MIX_MODE;
 }
 
 inline void ParseKernelSections(const uint8_t* const elfData, size_t dataSize, Elf64_Ehdr header, Elf64_Shdr shStrTabHdr) {
