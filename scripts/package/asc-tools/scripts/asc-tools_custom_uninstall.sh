@@ -135,6 +135,7 @@ whlUninstallPackage() {
     else
         unset PYTHONPATH
     fi
+    export PIP_BREAK_SYSTEM_PACKAGES=1  # 强制卸载系统包
     pip3 uninstall -y "${module_}" > /dev/null 2>&1
     if [ $? -ne 0 ]; then
         log_and_print ${LEVEL_ERROR} "uninstall ${module_} failed."
@@ -246,7 +247,7 @@ removeSoftLink()
 
 log_file=""
 is_quiet=n
-pylocal=n
+pylocal=y # 子包安装默认将Python包安装到CANN包目录下
 install_path=""
 version_dir=""
 
