@@ -27,7 +27,7 @@ inline void AscCPUKernelLaunch(unsigned numBlocks, void* dynicsize, aclrtStream 
 {
     __asc_LaunchAndProfiling(mangling, numBlocks, stream, nullptr, 0, 0);
     AscendC::SetKernelMode(KernelModeRegister::GetInstance().GetKenelMode(mangling));
-    AscendC::_ICPU_RUN_KF_(kernelFunc, mangling, numBlocks, args...);
+    AscendC::RunKernelFunctionOnCpu(kernelFunc, mangling, numBlocks, args...);
 }
 }
 

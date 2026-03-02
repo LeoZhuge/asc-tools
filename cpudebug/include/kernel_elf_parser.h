@@ -19,8 +19,8 @@
 
 namespace AscendC{
 
-const uint16_t FUNC_META_TYPE_KERNEL_TYPE = 1U;
-const uint16_t FUNC_META_TYPE_MIX_TASK_RATION = 3U;
+constexpr uint16_t FUNC_META_TYPE_KERNEL_TYPE = 1U;
+constexpr uint16_t FUNC_META_TYPE_MIX_TASK_RATION = 3U;
 const std::string KERNEL_SECTION_NAME_PREFIX = ".ascend.meta.";
 const std::string KERNEL_MIX_AIV_POSTFIX = "_mix_aiv";
 const std::string KERNEL_MIX_AIC_POSTFIX = "_mix_aic";

@@ -75,7 +75,7 @@ inline void AscendCNpuCheckEnInterruptExit(void)
 
 namespace AscendC{
 template<typename T, typename... Args>
-void _ICPU_RUN_KF_(T kernelFunc, const char* funcName, unsigned numBlocks, Args... args)
+void RunKernelFunctionOnCpu(T kernelFunc, const char* funcName, unsigned numBlocks, Args... args)
 {
     g_mainPid = getpid();
     AscendC::CheckNumBlocksForFfts(numBlocks);
@@ -190,7 +190,7 @@ void _ICPU_RUN_KF_(T kernelFunc, const char* funcName, unsigned numBlocks, Args.
 
 #define ICPU_RUN_KF(func, numBlocks, ...)                                                                   \
     do {                                                                                                 \
-        AscendC::_ICPU_RUN_KF_(func, #func, numBlocks, ##__VA_ARGS__);                                      \
+        AscendC::RunKernelFunctionOnCpu(func, #func, numBlocks, ##__VA_ARGS__);                                      \
     } while (0)
 
 #endif // ASCENDC_ICPU_FWK_H
