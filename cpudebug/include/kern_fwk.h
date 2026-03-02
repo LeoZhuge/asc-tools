@@ -145,7 +145,7 @@ inline void Handler(int sig)
         g_processNum = processNum;                                                                       \
         int blks[processNum];                                                                            \
         std::unordered_map<int, std::string> procNameMap;                                                \
-        AscendC::ConstDefiner::Instance();                                                               \
+        AscendC::ConstDefiner::Instance().Allocate();                                                    \
         int idx = 0;                                                                                     \
         AscendC::KernelPrintLock::GetLock();                                                             \
         AscendC::ProcessLock::GetProcessLock();                                                          \
@@ -154,7 +154,7 @@ inline void Handler(int sig)
             set_block_dim(idx);                                                                          \
             int pid = fork();                                                                            \
             blks[idx] = pid;                                                                             \
-            GetProcessId().push_back(pid);                                                                  \
+            GetProcessId().push_back(pid);                                                               \
             procNameMap.insert({ pid, AscendC::GetCoreName(idx) });                                      \
             if (pid == 0) {                                                                              \
                 struct sigaction act;                                                                    \
@@ -200,6 +200,8 @@ inline void Handler(int sig)
         AscendC::GmFree((void*)sysWorkSpacePtr);                                                         \
         g_sysWorkspaceReserved = nullptr;                                                                \
         AscendC::GmFree(ffts_addr);                                                                      \
+        ffts_addr = nullptr;                                                                             \
+        AscendC::ConstDefiner::Instance().Free();                                                        \
     } while (0)
 
 #else
@@ -237,7 +239,7 @@ inline void AscendCNpuCheckEnInterruptExit(void)
         g_processNum = processNum;                                                                       \
         int blks[processNum];                                                                            \
         std::unordered_map<int, std::string> procNameMap;                                                \
-        AscendC::ConstDefiner::Instance();                                                               \
+        AscendC::ConstDefiner::Instance().Allocate();                                                    \
         int idx = 0;                                                                                     \
         AscendC::KernelPrintLock::GetLock();                                                             \
         AscendC::ProcessLock::GetProcessLock();                                                          \
@@ -246,7 +248,7 @@ inline void AscendCNpuCheckEnInterruptExit(void)
             set_block_dim(idx);                                                                          \
             int pid = fork();                                                                            \
             blks[idx] = pid;                                                                             \
-            GetProcessId().push_back(pid);                                                                  \
+            GetProcessId().push_back(pid);                                                               \
             procNameMap.insert({ pid, AscendC::GetCoreName(idx) });                                      \
             if (pid == 0) {                                                                              \
                 struct sigaction act;                                                                    \
@@ -301,6 +303,8 @@ inline void AscendCNpuCheckEnInterruptExit(void)
         AscendC::GmFree((void*)sysWorkSpacePtr);                                                         \
         g_sysWorkspaceReserved = nullptr;                                                                \
         AscendC::GmFree(ffts_addr);                                                                      \
+        ffts_addr = nullptr;                                                                             \
+        AscendC::ConstDefiner::Instance().Free();                                                        \
         AscendC::KernelPrintLock::FreeLock();                                                            \
         AscendC::ProcessLock::FreeLock();                                                                \
     } while (0)
