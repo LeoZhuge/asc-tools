@@ -301,6 +301,11 @@ aclError aclrtBinaryLoadFromData(const void *data, size_t length, const aclrtBin
 {
     (void)options;
     (void)binHandle;
+    if (data == nullptr || length == 0) {
+        printf("[ERROR] Get invalid elfData or data length.\n");
+        return ACL_ERROR_INVALID_PARAM;
+    }
+
     try{
         AscendC::RegisterKernelElf(reinterpret_cast<const uint8_t*>(data), length);
     } catch(std::invalid_argument &e){

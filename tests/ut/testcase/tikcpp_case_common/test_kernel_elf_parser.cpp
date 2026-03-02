@@ -141,8 +141,19 @@ TEST_F(TestKernelElfParserSuite, GetSectionHeader_Success)
     elfData[EI_DATA] = ELFDATA2LSB;
     
     elfData[40] = 64; // e_shoff
+    elfData[41] = 0;
+    elfData[42] = 0;
+    elfData[43] = 0;
+    elfData[44] = 0;
+    elfData[45] = 0;
+    elfData[46] = 0;
+    elfData[47] = 0;
+    
     elfData[58] = 64; // e_shentsize
+    elfData[59] = 0;
+    
     elfData[60] = 2; // e_shnum
+    elfData[61] = 0;
     
     Elf64_Ehdr header = AscendC::ParseElfHeader(elfData, sizeof(elfData));
     Elf64_Shdr shdr = AscendC::GetSectionHeader(elfData, sizeof(elfData), header, 0);
@@ -161,8 +172,19 @@ TEST_F(TestKernelElfParserSuite, GetSectionHeader_InvalidIndex)
     elfData[EI_DATA] = ELFDATA2LSB;
     
     elfData[40] = 64; // e_shoff
+    elfData[41] = 0;
+    elfData[42] = 0;
+    elfData[43] = 0;
+    elfData[44] = 0;
+    elfData[45] = 0;
+    elfData[46] = 0;
+    elfData[47] = 0;
+    
     elfData[58] = 64; // e_shentsize
+    elfData[59] = 0;
+    
     elfData[60] = 2; // e_shnum
+    elfData[61] = 0;
     
     Elf64_Ehdr header = AscendC::ParseElfHeader(elfData, sizeof(elfData));
     EXPECT_THROW(AscendC::GetSectionHeader(elfData, sizeof(elfData), header, 5), std::invalid_argument);
@@ -402,38 +424,32 @@ TEST_F(TestKernelElfParserSuite, RegisterKernelElf_Integration)
     
     elfData[40] = 64; // e_shoff
     elfData[58] = 64; // e_shentsize
-    elfData[60] = 3; // e_shnum
-    elfData[62] = 2; // e_shstrndx
+    elfData[60] = 2; // e_shnum
+    elfData[62] = 1; // e_shstrndx
     
     Elf64_Shdr* shdr0 = reinterpret_cast<Elf64_Shdr*>(elfData + 64);
     shdr0->sh_name = 0;
     shdr0->sh_type = 0;
-    shdr0->sh_offset = 0;
-    shdr0->sh_size = 0;
+    shdr0->sh_offset = 192;
+    shdr0->sh_size = 64;
     
     Elf64_Shdr* shdr1 = reinterpret_cast<Elf64_Shdr*>(elfData + 128);
-    shdr1->sh_name = 0;
+    shdr1->sh_name = 1;
     shdr1->sh_type = 0;
     shdr1->sh_offset = 256;
-    shdr1->sh_size = 0;
+    shdr1->sh_size = 64;
     
-    Elf64_Shdr* shdr2 = reinterpret_cast<Elf64_Shdr*>(elfData + 192);
-    shdr2->sh_name = 0;
-    shdr2->sh_type = 0;
-    shdr2->sh_offset = 320;
-    shdr2->sh_size = 16;
+    const char* strTab = ".ascend.meta.test_kernel\0.shstrtab\n";
+    memcpy(elfData + 256, strTab, strlen(strTab) + 1);
     
-    const char* strTab = ".ascend.meta.test_kernel\0";
-    memcpy(elfData + 320, strTab, strlen(strTab) + 1);
-    
-    uint8_t* metaSection = elfData + 256;
+    uint8_t* metaSection = elfData + 192;
     AscendC::ElfTlvHead* head = reinterpret_cast<AscendC::ElfTlvHead*>(metaSection);
     head->type = AscendC::FUNC_META_TYPE_KERNEL_TYPE;
     head->length = 4;
     uint32_t kernelType = AscendC::K_TYPE_AIC;
     memcpy(metaSection + sizeof(AscendC::ElfTlvHead), &kernelType, sizeof(uint32_t));
     
-    shdr1->sh_size = sizeof(AscendC::ElfTlvHead) + 4;
+    shdr0->sh_size = sizeof(AscendC::ElfTlvHead) + 4;
 
     AscendC::KernelModeRegister& reg = AscendC::KernelModeRegister::GetInstance();
     reg.Clear();
