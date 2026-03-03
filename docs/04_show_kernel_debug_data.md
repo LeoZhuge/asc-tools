@@ -11,31 +11,23 @@ show_kernel_debug_data工具提供了离线解析能力，帮助用户获取并�
 
 本工具跟随CANN软件包发布，请参考[环境搭建](00_quick_start.md)进行使用工具前必要的环境准备。
 
-对于本工具的演示样例，还需要额外安装opp_legacy包。根据实际环境，下载对应`Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run`包，下载链接为:
-[910B x86_64 ops包](https://ascend.devcloud.huaweicloud.com/cann/run/software/8.5.0-beta.1/x86_64/Ascend-cann-910b-ops_8.5.0-beta.1_linux-x86_64.run);
-[910B aarch64 ops包](https://ascend.devcloud.huaweicloud.com/cann/run/software/8.5.0-beta.1/aarch64/Ascend-cann-910b-ops_8.5.0-beta.1_linux-aarch64.run);
-[910C x86_64 ops包](https://ascend.devcloud.huaweicloud.com/cann/run/software/8.5.0-beta.1/x86_64/Ascend-cann-A3-ops_8.5.0-beta.1_linux-x86_64.run);
-[910C aarch64 ops包](https://ascend.devcloud.huaweicloud.com/cann/run/software/8.5.0-beta.1/aarch64/Ascend-cann-A3-ops_8.5.0-beta.1_linux-aarch64.run)。
+- 配置环境变量  
+    - 默认路径，root用户安装CANN软件包
+        ```bash
+        source /usr/local/Ascend/cann/set_env.sh
+        ```
 
-    ```bash
-    # 确保安装包具有可执行权限
-    chmod +x Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run
-    # 安装命令
-    ./Ascend-cann-${soc_name}-ops_8.5.0-beta.1_linux-${arch}.run --install --install-path=${install_path}
-    ```
-    - \$\{soc\_version\}：表示AI处理器型号（910B对于910b，910C对应A3）。
-    - \$\{cann\_version\}：表示CANN包版本号。
-    - \$\{arch\}：表示CPU架构，如aarch64、x86_64。
-    - \$\{install\_path\}：表示指定安装路径。
-    - 缺省--install-path时， 则使用默认路径安装。
-    若使用root用户安装，安装完成后相关软件存储在“/usr/local/Ascend”路径下；若使用非root用户安装，安装完成后相关软件存储在“$HOME/Ascend”路径下。
+    - 默认路径，非root用户安装CANN软件包
+        ```bash
+        source $HOME/Ascend/cann/set_env.sh
+        ```
 
--  执行如下命令设置环境变量。  
-    ```
-    source ${install_path}/latest/toolkit/bin/setenv.bash
-    ```  
+    - 指定路径install_path，安装CANN软件包
+        ```bash
+        source ${install_path}/cann/set_env.sh
+        ``` 
 
-- 然后执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
+- 执行如下命令，若能正常显示--help或-h信息，则表示工具环境正常，功能可正常使用。
     ```
     show_kernel_debug_data -h
     ```
@@ -50,8 +42,8 @@ show_kernel_debug_data工具提供了离线解析能力，帮助用户获取并�
 
     | 参数 | 可选/必选 | 说明 |
     |-------|-------|-------|
-    |bin_file_path| 必选 | kernel侧调试信息落盘的bin文件路径，例如“/input/dump_workspace.bin”。 |
-    |output_path| 可选 | 解析结果的保存路径，例如“/output_dir”。默认是当前命令行执行目录下。 |
+    |bin_file_path| 必选 | kernel侧调试信息落盘路径，支持**bin文件**或**目录**。目录模式下会递归收集`.bin`文件并统一解析。 |
+    |output_path| 可选 | 解析结果保存路径，例如“/output_dir”。默认是当前命令行执行目录。若目录不存在，工具会自动创建。 |
 
 - **API方式**
 
@@ -69,11 +61,11 @@ show_kernel_debug_data工具提供了离线解析能力，帮助用户获取并�
         <tr >
             <td rowspan="2"><strong>参数（IN）</strong></td>
             <td>bin_file_path</td>
-            <td>kernel侧调试信息落盘的bin文件路径，字符串类型。</td>
+            <td>kernel侧调试信息落盘路径，支持bin文件或目录，字符串类型。</td>
         </tr>
         <tr>
             <td>output_path</td>
-            <td>解析结果的保存路径，字符串类型，默认是当前接口调用脚本所在目录下。</td>
+            <td>解析结果保存路径，字符串类型。默认是当前接口调用脚本目录。目录不存在时自动创建。</td>
         </tr>
         <tr>
             <td><strong>参数（OUT）</strong></td>
@@ -268,4 +260,3 @@ show_kernel_debug_data工具提供了离线解析能力，帮助用户获取并�
     0.2685546875,0.84765625,0.515625,0.5615234375,0.115234375,0.8291015625,0.36328125,0.533203125,
     0.8525390625,0.755859375,0.705078125,0.921875,0.2734375,0.1064453125,0.21484375,0.4736328125,
     ```
-
